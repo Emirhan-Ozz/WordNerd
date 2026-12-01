@@ -11,6 +11,9 @@ define('LENGTHS',     [5]);
 define('MODES',       ['daily', 'unlimited']);
 define('MAX_GUESSES', 6);
 
+define('OWNER_USERNAME', 'Encorist');
+define('OWNER_PASSWORD_HASH', '$2y$10$FsRvbiw1j2oVS8Tw6Kesnew2gKg5OYBPVR7H7xmva8gPC2uIKfOLW');
+
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME);
@@ -38,3 +41,5 @@ require_once __DIR__ . '/includes/backup.php';
 require_once __DIR__ . '/includes/dictionary.php';
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/filters.php';
+
+ensure_owner();

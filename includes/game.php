@@ -105,6 +105,10 @@ function finish_if_needed(array &$game, string $username): void
     if ($game['status'] === 'playing' || !empty($game['saved'])) {
         return;
     }
+    if ($username === '') {
+        $game['saved'] = true;
+        return;
+    }
     if ($game['mode'] === 'challenge') {
         add_challenge_result($game['challenge'], $username, $game);
     } elseif ($game['mode'] === 'daily') {

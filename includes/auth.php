@@ -13,6 +13,9 @@ function register_user(string $username, string $password, string $password2): ?
 {
     $username = trim($username);
 
+    if ($username === '' || $password === '' || $password2 === '') {
+        return 'err_required';
+    }
     if (!preg_match('/^[A-Za-z0-9_]{3,20}$/', $username)) {
         return 'err_username_format';
     }
@@ -30,22 +33,71 @@ function register_user(string $username, string $password, string $password2): ?
     $users[] = [
         'username'   => $username,
         'password'   => password_hash($password, PASSWORD_DEFAULT),
-        'role'       => count($users) === 0 ? 'admin' : 'user',
+        'role'       => 'user',
         'created_at' => date('c'),
     ];
     write_json('users.json', $users);
     return null;
 }
 
-function login_user(string $username, string $password): bool
+function is_owner(string $username): bool
+{
+    return strcasecmp($username, OWNER_USERNAME) === 0;
+}
+
+function ensure_owner(): void
+{
+    $users = read_json('users.json');
+    foreach ($users as $i => $u) {
+        if (is_owner($u['username'])) {
+            if ($u['role'] !== 'admin') {
+                $users[$i]['role'] = 'admin';
+                write_json('users.json', $users);
+            }
+            return;
+        }
+    }
+    $users[] = [
+        'username'   => OWNER_USERNAME,
+        'password'   => OWNER_PASSWORD_HASH,
+        'role'       => 'admin',
+        'created_at' => date('c'),
+    ];
+    write_json('users.json', $users);
+}
+
+function login_user(string $username, string $password, string $role): ?string
 {
     $user = find_user(trim($username));
     if ($user === null || !password_verify($password, $user['password'])) {
-        return false;
+        return 'err_login';
+    }
+    if ($role === 'admin' && $user['role'] !== 'admin') {
+        return 'err_not_admin';
+    }
+    if ($role === 'user' && $user['role'] === 'admin') {
+        return 'err_use_admin_login';
     }
     session_regenerate_id(true);
+    unset($_SESSION['guest']);
     $_SESSION['username'] = $user['username'];
-    return true;
+    return null;
+}
+
+function login_guest(): void
+{
+    session_regenerate_id(true);
+    $_SESSION['guest'] = true;
+}
+
+function guest_user(): array
+{
+    return ['username' => '', 'role' => 'guest'];
+}
+
+function is_guest(): bool
+{
+    return current_user() === null && !empty($_SESSION['guest']);
 }
 
 function logout_user(): void
@@ -74,6 +126,19 @@ function require_login(): array
         exit;
     }
     return $user;
+}
+
+function require_player(): array
+{
+    $user = current_user();
+    if ($user !== null) {
+        return $user;
+    }
+    if (!empty($_SESSION['guest'])) {
+        return guest_user();
+    }
+    header('Location: login.php');
+    exit;
 }
 
 function require_admin(): array

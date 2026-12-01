@@ -12,8 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = $err === null ? ['msg_password_changed', 'success'] : [$err, 'error'];
     } elseif (($_POST['action'] ?? '') === 'delete') {
         $admins = array_filter(read_json('users.json'), fn($u) => $u['role'] === 'admin');
-        if (!password_verify((string)($_POST['password'] ?? ''), $me['password'])) {
+        if ((string)($_POST['password'] ?? '') === '') {
+            $message = ['err_required', 'error'];
+        } elseif (!password_verify((string)($_POST['password'] ?? ''), $me['password'])) {
             $message = ['err_current_password', 'error'];
+        } elseif (is_owner($me['username'])) {
+            $message = ['err_owner_protected', 'error'];
         } elseif ($me['role'] === 'admin' && count($admins) <= 1) {
             $message = ['err_last_admin', 'error'];
         } else {

@@ -2,13 +2,27 @@
 
 Türkçe ve İngilizce kelime tahmin oyunu. 5 harfli gizli kelimeyi 6 denemede bul.
 
+## Çalıştırma
+
+1. XAMPP'i kur ve Apache'yi başlat (PHP 7.4 veya üstü).
+2. Proje klasörünü `C:\xampp\htdocs\WordNerd` olarak kopyala.
+3. Tarayıcıda `http://localhost/WordNerd` adresini aç.
+4. Giriş ekranında üç seçenek var:
+   - **Kullanıcı:** `register.php` ile kayıt olup giriş yapılır.
+   - **Yönetici:** "Yönetici" sekmesinden `Encorist` hesabıyla giriş yapılır. Hesap ilk açılışta otomatik oluşturulur.
+   - **Misafir:** "Misafir olarak devam et" ile kayıt olmadan oynanır, skorlar kaydedilmez.
+
+XAMPP olmadan: proje klasöründe `php -S localhost:8000 router.php` çalıştırıp `http://localhost:8000` adresini aç.
+
 ## Klasör yapısı
 
 ```
 WordNerd/
 ├── index.php            Oyun ekranı
-├── login.php            Giriş
-├── register.php         Kayıt (ilk kayıt olan kullanıcı yönetici olur)
+├── login.php            Kullanıcı girişi
+├── admin_login.php      Yönetici girişi
+├── guest.php            Misafir girişi
+├── register.php         Kayıt
 ├── logout.php           Çıkış
 ├── profile.php          Profil, avatar, ödüller, istatistikler
 ├── leaderboard.php      Günlük liderlik tablosu
@@ -18,7 +32,7 @@ WordNerd/
 ├── challenge.php        Meydan okuma sonuçları
 ├── notifications.php    Bildirimler
 ├── settings.php         Hesap ayarları (şifre, hesabı silme)
-├── admin.php            Yönetim paneli (kelimeler, sözlük, kullanıcılar, yedekleme, skorlar)
+├── admin.php            Yönetim paneli (kelime ekle/düzenle/sil, sözlük, kullanıcılar, yedekleme, skorlar)
 ├── router.php           Sadece php -S için erişim kuralları
 ├── config.php           Ayarlar, session, include'lar
 ├── api/

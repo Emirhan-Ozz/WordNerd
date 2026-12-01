@@ -1,6 +1,9 @@
 <?php
 function change_password(string $username, string $current, string $new, string $repeat): ?string
 {
+    if ($current === '' || $new === '' || $repeat === '') {
+        return 'err_required';
+    }
     $user = find_user($username);
     if ($user === null || !password_verify($current, $user['password'])) {
         return 'err_current_password';

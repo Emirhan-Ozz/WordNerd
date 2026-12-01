@@ -1,7 +1,8 @@
 <?php
 function page_header(string $titleKey, string $titleTr, string $active = ''): void
 {
-    $user = current_user();
+    $user  = current_user();
+    $guest = $user === null && !empty($_SESSION['guest']);
     $nav = [
         'index.php'       => ['nav_play', 'Oyna'],
         'profile.php'     => ['nav_profile', 'Profil'],
@@ -33,6 +34,13 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 <body>
 <header class="topbar">
     <a class="brand" href="index.php">Word<span>Nerd</span></a>
+
+    <?php if ($guest): ?>
+    <nav class="nav">
+        <a href="index.php" class="<?= $active === 'index.php' ? 'active' : '' ?>" data-i18n="nav_play">Oyna</a>
+        <a href="leaderboard.php" class="<?= $active === 'leaderboard.php' ? 'active' : '' ?>" data-i18n="nav_leaderboard">Liderlik</a>
+    </nav>
+    <?php endif; ?>
 
     <?php if ($user !== null): ?>
     <nav class="nav">
@@ -72,6 +80,13 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
             </a>
+            <form method="post" action="logout.php" class="logout-form">
+                <?= csrf_field() ?>
+                <button class="btn small ghost" data-i18n="logout">Çıkış</button>
+            </form>
+        <?php elseif ($guest): ?>
+            <span class="badge" data-i18n="guest_badge">Misafir</span>
+            <a class="btn small primary" href="register.php" data-i18n="register_link">Kayıt ol</a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
                 <button class="btn small ghost" data-i18n="logout">Çıkış</button>

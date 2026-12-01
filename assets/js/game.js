@@ -341,7 +341,7 @@
     WN.renderAvatars(dialog);
     $('shareText').textContent = shareText() + (state.mode === 'daily' ? '\n\n' + WN.t('daily_done') : '');
     $('newGameBtn').hidden = state.mode !== 'unlimited';
-    $('challengeBtn').hidden = state.mode !== 'unlimited';
+    $('challengeBtn').hidden = state.mode !== 'unlimited' || dialog.dataset.guest === '1';
     $('challengeLink').hidden = true;
     updateChallengeLink();
     if (!dialog.open) dialog.showModal();

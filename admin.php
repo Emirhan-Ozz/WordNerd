@@ -29,6 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     switch ($action) {
         case 'add_word':
             $word = lower((string)($_POST['word'] ?? ''), $lang);
+            if ($word === '') {
+                back('err_required', 'error');
+            }
             if (mb_strlen($word, 'UTF-8') !== $length || !preg_match($alphabet[$lang], $word)) {
                 back('err_word_format', 'error');
             }
@@ -44,9 +47,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             write_json($file, $words);
             back('msg_word_added');
 
+        case 'edit_word':
+            $old = lower((string)($_POST['old_word'] ?? ''), $lang);
+            $new = lower((string)($_POST['new_word'] ?? ''), $lang);
+            if ($old === '' || $new === '') {
+                back('err_required', 'error');
+            }
+            $words = load_words($lang, $length);
+            $pos   = array_search($old, $words['answers'], true);
+            if ($pos === false) {
+                back('err_word_not_found', 'error');
+            }
+            if (mb_strlen($new, 'UTF-8') !== $length || !preg_match($alphabet[$lang], $new)) {
+                back('err_word_format', 'error');
+            }
+            if (in_array($new, $words['answers'], true)) {
+                back('err_word_exists', 'error');
+            }
+            $words['answers'][$pos] = $new;
+            if (!in_array($new, $words['valid'], true)) {
+                $words['valid'][] = $new;
+                sort($words['valid']);
+            }
+            write_json($file, $words);
+            back('msg_word_updated');
+
         case 'remove_word':
             $word  = (string)($_POST['word'] ?? '');
             $words = load_words($lang, $length);
+            if ($word === '') {
+                back('err_required', 'error');
+            }
+            if (!in_array($word, $words['answers'], true)) {
+                back('err_word_not_found', 'error');
+            }
             if (count($words['answers']) <= 1) {
                 back('err_last_word', 'error');
             }
@@ -103,6 +137,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             back('msg_backup_restored');
 
         case 'toggle_role':
+            $name = (string)($_POST['username'] ?? '');
+            if ($name === $me['username']) {
+                back('err_self_role', 'error');
+            }
+            if (find_user($name) === null) {
+                back('err_user_not_found', 'error');
+            }
+            if (is_owner($name)) {
+                back('err_owner_protected', 'error');
+            }
             $users = read_json('users.json');
             foreach ($users as &$u) {
                 if ($u['username'] === ($_POST['username'] ?? '') && $u['username'] !== $me['username']) {
@@ -111,19 +155,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             unset($u);
             write_json('users.json', $users);
-            back('msg_saved');
+            back('msg_role_changed');
 
         case 'delete_user':
             $name = (string)($_POST['username'] ?? '');
             if ($name === $me['username']) {
                 back('err_self_delete', 'error');
             }
+            if (find_user($name) === null) {
+                back('err_user_not_found', 'error');
+            }
+            if (is_owner($name)) {
+                back('err_owner_protected', 'error');
+            }
             delete_account($name);
             back('msg_deleted');
 
         case 'delete_score':
-            $id = (string)($_POST['id'] ?? '');
-            write_json('scores.json', array_values(array_filter(read_json('scores.json'), fn($s) => $s['id'] !== $id)));
+            $id     = (string)($_POST['id'] ?? '');
+            $scores = read_json('scores.json');
+            $kept   = array_values(array_filter($scores, fn($s) => $s['id'] !== $id));
+            if (count($kept) === count($scores)) {
+                back('err_score_not_found', 'error');
+            }
+            write_json('scores.json', $kept);
             back('msg_deleted');
     }
     back('err_bad_request', 'error');
@@ -178,6 +233,20 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
                placeholder="Yeni kelime" data-i18n-placeholder="new_word">
         <button class="btn primary small" data-i18n="add">Ekle</button>
     </form>
+
+    <form method="post" class="filters">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="edit_word">
+        <input name="old_word" required maxlength="<?= $length ?>" minlength="<?= $length ?>"
+               placeholder="Değişecek kelime" data-i18n-placeholder="old_word">
+        <input name="new_word" required maxlength="<?= $length ?>" minlength="<?= $length ?>"
+               placeholder="Yeni hali" data-i18n-placeholder="new_word_value">
+        <button class="btn small" data-i18n="update">Güncelle</button>
+    </form>
+
+    <?php if (!$answers): ?>
+        <p class="muted" data-i18n="no_word_results">Aramana uyan kelime bulunamadı.</p>
+    <?php endif; ?>
 
     <form method="post" class="chips" onsubmit="return confirm(WN.t('confirm_delete'))">
         <?= csrf_field() ?>
@@ -288,7 +357,7 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
                 <td><?= $counts[$u['username']] ?? 0 ?></td>
                 <td><?= e(substr($u['created_at'], 0, 10)) ?></td>
                 <td class="row-actions">
-                    <?php if ($u['username'] !== $me['username']): ?>
+                    <?php if ($u['username'] !== $me['username'] && !is_owner($u['username'])): ?>
                     <form method="post">
                         <?= csrf_field() ?>
                         <input type="hidden" name="username" value="<?= e($u['username']) ?>">

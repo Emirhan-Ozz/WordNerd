@@ -5,7 +5,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_response(['ok' => false, 'error' => 'err_method'], 405);
 }
 
-$user = current_user();
+$user = current_user() ?? (is_guest() ? guest_user() : null);
 if ($user === null) {
     json_response(['ok' => false, 'error' => 'err_auth'], 401);
 }
@@ -21,6 +21,10 @@ if (!is_array($in)) {
 $lang   = (string)($in['lang'] ?? '');
 $length = (int)($in['length'] ?? 0);
 $mode   = (string)($in['mode'] ?? '');
+
+if ($user['role'] === 'guest' && ($mode === 'challenge' || ($in['action'] ?? '') === 'create_challenge')) {
+    json_response(['ok' => false, 'error' => 'err_guest'], 403);
+}
 
 $challenge = null;
 if ($mode === 'challenge') {
