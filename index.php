@@ -39,7 +39,7 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 
-<dialog id="resultDialog" class="dialog" data-avatar="<?= e(json_encode(avatar_of($user))) ?>">
+<dialog id="resultDialog" class="dialog" data-user="<?= e($user['username']) ?>" data-avatar="<?= e(json_encode(avatar_of($user))) ?>">
     <div class="result-head">
         <span class="avatar" id="resultAvatar" style="width:72px;height:72px"></span>
         <div>
@@ -55,6 +55,7 @@ page_header('nav_play', 'Oyna', 'index.php');
         <button type="button" class="btn primary" id="nextRoundBtn" hidden data-i18n="next_round">Sonraki tur</button>
         <a class="btn" id="seriesLink" href="#" hidden data-i18n="back_to_series">Seriye dön</a>
         <?php if (!is_guest($user)): ?>
+            <button type="button" class="btn" id="noteBtn" data-i18n="note_add_btn">Deftere ekle</button>
             <a class="btn ghost" href="profile.php" data-i18n="nav_profile">Profil</a>
         <?php endif; ?>
         <button type="button" class="btn ghost" id="closeDialogBtn" data-i18n="close">Kapat</button>

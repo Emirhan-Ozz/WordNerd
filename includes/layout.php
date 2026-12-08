@@ -115,6 +115,23 @@ function page_footer(array $scripts = []): void
     <?php
 }
 
+// Adresteki kullanıcıyı bulur. Yoksa 404 sayfası gösterip durur.
+function find_user_or_404($username): array
+{
+    $username = is_string($username) ? $username : '';
+    $user = find_user($username);
+    if ($user !== null) {
+        return $user;
+    }
+    http_response_code(404);
+    page_header('nav_profile', 'Profil');
+    echo '<section class="card"><div class="alert error" data-i18n="err_user_not_found" data-i18n-params="'
+        . e(json_encode(['u' => '@' . $username], JSON_UNESCAPED_UNICODE)) . '">err_user_not_found</div>'
+        . '<a class="btn" href="search.php" data-i18n="search_users">Kullanıcı ara</a></section>';
+    page_footer();
+    exit;
+}
+
 function guest_box(string $next): string
 {
     return '<form method="post" action="guest.php" class="guest-form">' . csrf_field()

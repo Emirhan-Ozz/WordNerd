@@ -23,6 +23,7 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
     <?php if (!$rows): ?>
         <p class="muted" data-i18n="no_games">Henüz oyun yok.</p>
     <?php else: ?>
+        <div class="table-wrap">
         <table class="table leaderboard">
             <thead><tr>
                 <th>#</th><th data-i18n="player">Oyuncu</th><th data-i18n="points">Puan</th>
@@ -53,6 +54,7 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     <?php endif; ?>
 </section>
 <?php page_footer(); ?>

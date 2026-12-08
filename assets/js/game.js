@@ -30,7 +30,8 @@
   const locale = () => (settings.lang === 'tr' ? 'tr-TR' : 'en-US');
   const up = s => s.toLocaleUpperCase(locale());
   const low = s => s.toLocaleLowerCase(locale());
-  const dailyKey = () => `wn_daily_${settings.lang}_${settings.length}`;
+  // Kullanıcı adı anahtarda olmalı, yoksa aynı tarayıcıdaki başka hesaba geçer.
+  const dailyKey = () => `wn_daily_${dialog.dataset.user}_${settings.lang}_${settings.length}`;
 
   function showToast(text, ms = 1800) {
     toast.textContent = text;
@@ -337,6 +338,45 @@
     if (dialog.open) renderDefinition(definitions[key]);
   }
 
+  // Misafirlerde düğme yoktur, bu yüzden noteBtn null olabilir.
+  const noteBtn = $('noteBtn');
+  const noteResults = {};
+
+  function setNoteButton(textKey, disabled) {
+    if (!noteBtn) return;
+    noteBtn.dataset.i18n = textKey;
+    noteBtn.textContent = WN.t(textKey);
+    noteBtn.disabled = disabled;
+  }
+
+  async function addToNotebook() {
+    const word = state.answer;
+    const key = state.lang + ':' + word;
+    const def = definitions[key];
+    if (!def || !def.found) {
+      // Sözlükte anlam yoksa kullanıcı anlamı defter sayfasında kendisi yazar.
+      location.href = 'notebook.php?word=' + encodeURIComponent(word);
+      return;
+    }
+    setNoteButton('note_adding', true);
+    let result = 'err_network';
+    try {
+      const res = await fetch('api/notebook.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF': document.querySelector('meta[name="csrf"]').content,
+        },
+        body: JSON.stringify({ word, meaning: [...def.meanings[0].text].slice(0, 200).join('') }),
+      });
+      const data = await res.json();
+      result = data.ok ? 'note_added' : data.error;
+    } catch (e) { }
+    const done = result === 'note_added' || result === 'note_exists';
+    if (done) noteResults[key] = result;
+    if (key === state.lang + ':' + state.answer) setNoteButton(result, done);
+  }
+
   function openResult() {
     if (!state || state.status === 'playing') return;
     $('resultTitle').textContent = state.status === 'won'
@@ -355,7 +395,9 @@
     series.hidden = state.mode !== 'challenge';
     if (state.mode === 'challenge') series.href = 'challenge.php?id=' + encodeURIComponent(state.challenge);
     if (!dialog.open) dialog.showModal();
-    loadDefinition();
+    const noted = noteResults[state.lang + ':' + state.answer];
+    setNoteButton('note_add_btn', true);
+    loadDefinition().then(() => setNoteButton(noted || 'note_add_btn', !!noted));
   }
 
 
@@ -370,10 +412,15 @@
       document.execCommand('copy');
       ta.remove();
     }
-    showToast(WN.t('copied'));
+    // Bildirim pencerenin arkasında kaldığı için mesaj düğmenin üzerinde gösterilir.
+    const btn = $('shareBtn');
+    btn.textContent = WN.t('copied');
+    clearTimeout(copy.timer);
+    copy.timer = setTimeout(() => { btn.textContent = WN.t('share'); }, 1800);
   }
 
   $('shareBtn').addEventListener('click', () => copy(shareText()));
+  if (noteBtn) noteBtn.addEventListener('click', addToNotebook);
   $('newGameBtn').addEventListener('click', () => { dialog.close(); start(true); });
 
   $('nextRoundBtn').addEventListener('click', () => { dialog.close(); start(true); });

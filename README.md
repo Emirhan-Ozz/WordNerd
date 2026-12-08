@@ -8,7 +8,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 
 ## Özellikler
 
-- **Kelime defteri (CRUD):** kelime, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir.
+- **Kelime defteri (CRUD):** kelime, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, şifre değiştirme, hesap silme, çıkış.
 - **Sosyal:** profil ve avatar, ödüller, liderlik tablosu, takip, bildirimler.
@@ -93,9 +93,100 @@ Aşağıdaki tercihler tarayıcıda saklanır ve site yeniden açıldığında u
 | `wn_colorblind` | Renk körü modu |
 | `wn_game_settings` | Oyun dili, modu ve zor mod |
 | `wn_lb_filter`, `wn_profile_*` | Liderlik ve profil filtreleri |
-| `wn_daily_*` | O günkü günlük oyunun tahminleri |
+| `wn_daily_*` | O günkü günlük oyunun tahminleri (her kullanıcı için ayrı) |
 
 Şifre, şifre hashi ve giriş yetkisi localStorage'da tutulmaz; giriş durumu PHP session ile yönetilir.
+
+## Kod nasıl çalışıyor?
+
+Her sayfa önce `config.php` dosyasını yükler. Bu dosya ayarları tanımlar, session'ı başlatır ve `includes/` içindeki fonksiyonları dahil eder. Sayfalar isteği karşılayıp HTML üretir, asıl işi `includes/` içindeki fonksiyonlar yapar.
+
+```
+Tarayıcı → sayfa (.php) → giriş ve CSRF kontrolü → doğrulama → includes/ fonksiyonu → data/*.json
+```
+
+### Kelime defteri (CRUD)
+
+Sayfa: [notebook.php](notebook.php) · Fonksiyonlar: [includes/notebook.php](includes/notebook.php)
+
+| İşlem | Fonksiyon | Ne yapar? |
+|---|---|---|
+| Ekleme | `add_note()` | Rastgele bir `id` üretir, kaydı listenin sonuna ekler. |
+| Listeleme | `notes_of()` | Sadece giriş yapan kullanıcının kayıtlarını, en yeni üstte olacak şekilde getirir. |
+| Güncelleme | `update_note()` | Kaydı `id` ile bulur ve aynı kaydı değiştirir, kopya oluşturmaz. |
+| Silme | `delete_note()` | Kaydı `id` ile bulup çıkarır, diğer kayıtlar kalır. |
+
+Bir kelime eklenirken sırayla şunlar olur:
+
+1. Form, veriyi POST ile `notebook.php` sayfasına gönderir.
+2. `require_member()` giriş yapılmış mı diye bakar. Misafirler bu sayfayı kullanamaz.
+3. `check_csrf()` isteğin gerçekten sitedeki formdan geldiğini doğrular.
+4. `note_input()` alanları temizler, `validate_note()` boş, çok uzun veya uygunsuz değerleri yakalar.
+5. Hata varsa kayıt yapılmaz; form, yazılanlar silinmeden hata mesajıyla tekrar gösterilir.
+6. Hata yoksa `add_note()` kaydı hazırlar, `write_json()` dosyaya yazar.
+7. Sayfa yönlendirilir ve başarı mesajı çıkar. Yönlendirme sayesinde sayfa yenilenince aynı kayıt ikinci kez eklenmez.
+
+**Oyun sonundaki "Deftere ekle" düğmesi:** `game.js` kelimeyi ve sözlükteki ilk anlamı `fetch` ile [api/notebook.php](api/notebook.php) adresine gönderir. API aynı `validate_note()` ve `add_note()` fonksiyonlarını kullanır, sonucu JSON olarak döndürür. Kelime zaten defterdeyse tekrar eklenmez. Sözlükte anlam bulunamadıysa defter sayfası, kelime forma yazılmış halde açılır.
+
+### Kayıt, giriş ve çıkış
+
+Fonksiyonlar: [includes/auth.php](includes/auth.php)
+
+- **Kayıt:** `register_user()` bilgileri kontrol eder ve şifreyi `password_hash()` ile hashleyip `users.json` dosyasına yazar.
+- **Giriş:** `login_user()` kullanıcıyı bulur, şifreyi `password_verify()` ile doğrular ve kullanıcı adını session'a yazar. Admin girişinde hesabın rolüne de bakılır.
+- **Koruma:** `require_login()` giriş yapmayanı giriş sayfasına gönderir. `require_member()` misafirleri, `require_admin()` yönetici olmayanları durdurur.
+- **Çıkış:** `logout_user()` session'ı temizler, korunan sayfalar tekrar kapanır.
+- **Adminler:** `sync_admins()` kullanıcı dosyasını `config.php` içindeki `ADMINS` listesiyle eşitler.
+
+### JSON okuma ve yazma
+
+Fonksiyonlar: [includes/storage.php](includes/storage.php)
+
+- `read_json()` dosya yoksa boş liste döndürür. Dosya var ama bozuksa hata verir, böylece bozuk dosyanın üzerine boş liste yazılmaz.
+- `write_json()` veriyi JSON'a çevirip yazar. `LOCK_EX`, iki isteğin dosyaya aynı anda yazmasını önler.
+
+### Oyun
+
+Arayüz: [assets/js/game.js](assets/js/game.js) · API: [api/game.php](api/game.php) · Kurallar: [includes/game.php](includes/game.php)
+
+1. Oyuncu kelimeyi yazar, `game.js` tahmini `fetch` ile `api/game.php` adresine gönderir.
+2. `apply_guess()` kelimenin uzunluğunu, listede olup olmadığını ve zor mod kurallarını kontrol eder.
+3. `evaluate_guess()` renkleri bulur. Önce doğru yerdeki harfleri yeşil yapar, sonra kalan harflerden sarıları işaretler. Bu sıra sayesinde aynı harf fazladan sarı olmaz.
+4. Sonuç JSON olarak döner ve `game.js` tahtayı boyar.
+
+Gizli kelime session'da, yani sunucuda durur; oyun bitene kadar tarayıcıya gönderilmez. Günlük kelime `daily_word()` içinde tarihten hesaplandığı için aynı gün herkese aynı kelime çıkar.
+
+Puan `game_points()` ile hesaplanır: 1. denemede 6, 6. denemede 1 puan, zor modda +1.
+
+### Tercihlerin saklanması
+
+Tema değişince [assets/js/common.js](assets/js/common.js) seçimi `localStorage` içine yazar. Sayfa açılırken [includes/layout.php](includes/layout.php) içindeki kısa script bu değeri okuyup temayı uygular. Script sayfanın başında olduğu için önce varsayılan tema görünüp sonra değişmez.
+
+### Sık sorulan sorular
+
+**HTML'de `required` varken PHP'de neden tekrar kontrol var?**
+HTML kontrolü tarayıcıda çalışır ve atlatılabilir. Sunucudaki kontrol atlatılamaz.
+
+**Aynı adlı iki kayıt karışır mı?**
+Hayır. Düzenleme ve silme kelimeye veya liste sırasına göre değil, `id` değerine göre yapılır.
+
+**Bir kullanıcı başkasının kaydını silebilir mi?**
+Hayır. Kayıt aranırken hem `id` hem kullanıcı adı kontrol edilir. Başkasının kaydı "bulunamadı" sayılır.
+
+**Hash ile şifreleme aynı şey mi?**
+Değil. Şifrelenen veri anahtarla geri açılabilir, hash geri çevrilemez. Girişte hash çözülmez, yazılan şifre hash ile karşılaştırılır.
+
+**CSRF kontrolü ne işe yarar?**
+Başka bir sitenin, giriş yapmış kullanıcı adına gizlice form göndermesini engeller. Her formda session'a özel bir anahtar bulunur ve sunucu bunu karşılaştırır.
+
+**`e()` fonksiyonu neden her yerde var?**
+Kullanıcının yazdığı metni `htmlspecialchars()` ile güvenli hale getirir. Böylece deftere yazılan `<script>` çalışmaz, düz yazı olarak görünür.
+
+**Session ile localStorage farkı nedir?**
+Session verisi sunucuda durur ve giriş bilgisi için kullanılır. localStorage tarayıcıdadır ve kullanıcı değiştirebilir, bu yüzden sadece tema gibi tercihler için kullanılır.
+
+**Neden veritabanı yerine JSON?**
+Projenin boyutu için yeterlidir ve ek kurulum gerektirmez. Çok kullanıcılı gerçek bir sitede veritabanı daha uygun olurdu.
 
 ## Bilinen eksikler
 
@@ -127,7 +218,8 @@ WordNerd/
 ├── config.php           Ayarlar, session, include'lar
 ├── api/
 │   ├── game.php         Oyun API'si (start, guess)
-│   └── define.php       Kelime anlamı API'si
+│   ├── define.php       Kelime anlamı API'si
+│   └── notebook.php     Oyundan deftere kelime ekleme API'si
 ├── includes/
 │   ├── helpers.php      e(), lower(), upper(), letters(), json_response()
 │   ├── storage.php      read_json(), write_json()

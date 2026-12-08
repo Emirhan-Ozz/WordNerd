@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config.php';
 $me = require_login();
 
-$owner = find_user((string)($_GET['u'] ?? '')) ?? $me;
+$owner = isset($_GET['u']) ? find_user_or_404($_GET['u']) : $me;
 $type = ($_GET['type'] ?? '') === 'following' ? 'following' : 'followers';
 $names = $type === 'following' ? following_of($owner['username']) : followers_of($owner['username']);
 $list = users_by_names($names);

@@ -30,6 +30,14 @@ function find_daily_score(string $username, string $lang, int $length, string $d
     return null;
 }
 
+// Başkasının bugünkü günlük kelimesi, bakan kişi kendi oyununu bitirene kadar gizlenir.
+function can_see_answer(array $score, string $viewer): bool
+{
+    return $score['mode'] !== 'daily'
+        || $score['date'] !== date('Y-m-d')
+        || find_daily_score($viewer, $score['lang'], $score['length'], $score['date']) !== null;
+}
+
 function filter_scores(array $f): array
 {
     $since = null;

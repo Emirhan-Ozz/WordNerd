@@ -47,6 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($form === null) {
         notebook_back('err_not_found', 'error');
     }
+} else {
+    $form = note_input($_GET); // oyundan gelen kelime forma hazır yazılır
 }
 
 $flash = $_SESSION['flash'] ?? null;

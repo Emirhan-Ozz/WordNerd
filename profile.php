@@ -1,12 +1,11 @@
 <?php
 require_once __DIR__ . '/config.php';
 $me = require_login();
-$user = isset($_GET['u']) ? find_user((string)$_GET['u']) : null;
-if ($user === null && is_guest($me)) {
-    header('Location: register.php?guest=1');
-    exit;
+if (isset($_GET['u'])) {
+    $user = find_user_or_404($_GET['u']);
+} else {
+    $user = require_member();
 }
-$user = $user ?? $me;
 $isMe = $user['username'] === $me['username'];
 
 $allDaily = daily_scores($user['username']);
@@ -222,7 +221,7 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
                 <tr>
                     <td><?= e($s['date']) ?></td>
                     <td><?= e(strtoupper($s['lang'])) ?><?= $s['hard'] ? ' · <span data-i18n="hard_short">zor</span>' : '' ?></td>
-                    <td class="mono"><?= e(upper($s['answer'] ?? (end($s['words']) ?: ''), $s['lang'])) ?></td>
+                    <td class="mono"><?= can_see_answer($s, $me['username']) ? e(upper($s['answer'] ?? (end($s['words']) ?: ''), $s['lang'])) : '?????' ?></td>
                     <td><?= $s['won'] ? '✅ ' . $s['attempts'] . '/' . MAX_GUESSES : '❌ X/' . MAX_GUESSES ?></td>
                     <?php if ($tab === 'daily'): ?><td><?= game_points($s) ?></td><?php endif; ?>
                 </tr>

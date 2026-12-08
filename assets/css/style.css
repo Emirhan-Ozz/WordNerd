@@ -382,7 +382,10 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
     display: grid;
     grid-template-rows: repeat(6, 1fr);
     gap: 6px;
-    width: min(calc(var(--cols) * 78px), 92vw);
+    /* Tahta, altındaki klavye ekrana sığacak kadar küçülür. --around: tahta dışındaki yükseklik */
+    --around: 400px;
+    --board-w: min(calc(var(--cols) * 78px), 92vw, max(210px, calc((100vh - var(--around)) * 5 / 6)));
+    width: var(--board-w);
     margin: 8px auto 20px;
 }
 .row { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; }
@@ -403,6 +406,8 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 .tile.present { background: var(--present); box-shadow: 0 0 10px var(--present-glow, transparent); }
 .tile.absent  { background: var(--absent); }
 .tile.reveal  { animation: flip .5s ease both; }
+
+.board .tile { font-size: calc(var(--board-w) / 10); }
 
 @keyframes pop { 50% { transform: scale(1.08); } }
 @keyframes flip {
@@ -771,3 +776,12 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 
 .notes-table td { overflow-wrap: anywhere; min-width: 90px; }
 .login-tabs { margin-bottom: 16px; }
+.btn:disabled { opacity: .65; cursor: default; }
+
+@media (max-height: 820px) {
+    .key { min-height: 44px; }
+    .keyboard { gap: 6px; }
+    .board { --around: 360px; margin-bottom: 12px; }
+}
+@media (max-width: 1300px) { .board { --around: 415px; } }
+@media (max-width: 640px) { .board { --around: 555px; } }
