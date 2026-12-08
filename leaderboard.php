@@ -1,10 +1,10 @@
 <?php
 require_once __DIR__ . '/config.php';
-$user = require_player();
+$user = require_login();
 
 $f = read_filters(['lang', 'period', 'scope']);
 $query = $f + ['mode' => 'daily'];
-if ($f['scope'] === 'following' && $user['role'] !== 'guest') {
+if ($f['scope'] === 'following') {
     $query['usernames'] = array_merge(following_of($user['username']), [$user['username']]);
 }
 $rows = daily_leaderboard(filter_scores($query));

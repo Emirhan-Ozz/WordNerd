@@ -139,7 +139,7 @@ function validate_avatar(array $input, array $achievements): array
 {
     $clean = [];
     foreach (AVATAR_DEFAULT as $slot => $default) {
-        $value = (string)($input[$slot] ?? $default);
+        $value = is_string($input[$slot] ?? null) ? $input[$slot] : $default;
         if (!array_key_exists($value, AVATAR_CATALOG[$slot])) {
             $value = $default;
         }

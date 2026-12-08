@@ -1,25 +1,20 @@
 <?php
 require_once __DIR__ . '/config.php';
-$me = require_login();
+$me = require_member();
 
 $message = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!check_csrf()) {
         $message = ['err_csrf', 'error'];
+    } elseif ($me['role'] === 'admin') {
+        $message = ['err_admin_fixed', 'error'];
     } elseif (($_POST['action'] ?? '') === 'password') {
-        $err = change_password($me['username'], (string)($_POST['current'] ?? ''), (string)($_POST['new'] ?? ''), (string)($_POST['repeat'] ?? ''));
+        $err = change_password($me['username'], post_text('current'), post_text('new'), post_text('repeat'));
         $message = $err === null ? ['msg_password_changed', 'success'] : [$err, 'error'];
     } elseif (($_POST['action'] ?? '') === 'delete') {
-        $admins = array_filter(read_json('users.json'), fn($u) => $u['role'] === 'admin');
-        if ((string)($_POST['password'] ?? '') === '') {
-            $message = ['err_required', 'error'];
-        } elseif (!password_verify((string)($_POST['password'] ?? ''), $me['password'])) {
+        if (!password_verify(post_text('password'), $me['password'])) {
             $message = ['err_current_password', 'error'];
-        } elseif (is_owner($me['username'])) {
-            $message = ['err_owner_protected', 'error'];
-        } elseif ($me['role'] === 'admin' && count($admins) <= 1) {
-            $message = ['err_last_admin', 'error'];
         } else {
             delete_account($me['username']);
             logout_user();
@@ -33,6 +28,12 @@ page_header('settings', 'Ayarlar', '');
 ?>
 <?= $message ? alert_box($message[0], $message[1]) : '' ?>
 
+<?php if ($me['role'] === 'admin'): ?>
+<section class="card auth">
+    <h2 data-i18n="settings">Ayarlar</h2>
+    <p class="muted" data-i18n="err_admin_fixed">Yönetici hesabı sabittir; şifresi değiştirilemez ve hesap silinemez.</p>
+</section>
+<?php else: ?>
 <section class="card auth">
     <h2 data-i18n="change_password">Şifre değiştir</h2>
     <form method="post" class="form">
@@ -59,4 +60,5 @@ page_header('settings', 'Ayarlar', '');
         <button class="btn danger" data-i18n="delete_account">Hesabı sil</button>
     </form>
 </section>
+<?php endif; ?>
 <?php page_footer(); ?>

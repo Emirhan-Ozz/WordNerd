@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-if (current_user() !== null) {
-    header('Location: index.php');
+$current = current_user();
+$next = safe_next((string)($_POST['next'] ?? $_GET['next'] ?? 'index.php'));
+if ($current !== null && !is_guest($current)) {
+    header('Location: ' . $next);
     exit;
 }
 
@@ -10,13 +12,13 @@ $error = null;
 $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'] ?? '';
+    $username = post_text('username');
     if (!check_csrf()) {
         $error = 'err_csrf';
     } else {
-        $error = register_user($username, $_POST['password'] ?? '', $_POST['password2'] ?? '');
+        $error = register_user($username, post_text('password'), post_text('password2'));
         if ($error === null) {
-            header('Location: login.php?registered=1');
+            header('Location: login.php?registered=1&next=' . rawurlencode($next));
             exit;
         }
     }
@@ -27,9 +29,13 @@ page_header('register_title', 'Kayıt ol');
 <section class="card auth">
     <h2 data-i18n="register_title">Kayıt ol</h2>
     <?= alert_box($error) ?>
+    <?php if (isset($_GET['guest'])): ?>
+        <?= alert_box('msg_guest_only', 'success') ?>
+    <?php endif; ?>
 
     <form method="post" class="form">
         <?= csrf_field() ?>
+        <input type="hidden" name="next" value="<?= e($next) ?>">
         <label>
             <span data-i18n="username">Kullanıcı adı</span>
             <input name="username" value="<?= e($username) ?>" required pattern="[A-Za-z0-9_]{3,20}"
@@ -47,6 +53,9 @@ page_header('register_title', 'Kayıt ol');
         <button class="btn primary" data-i18n="register_btn">Kayıt ol</button>
     </form>
     <p class="muted"><span data-i18n="have_account">Zaten hesabın var mı?</span>
-        <a href="login.php" data-i18n="login_link">Giriş yap</a></p>
+        <a href="login.php?next=<?= e(rawurlencode($next)) ?>" data-i18n="login_link">Giriş yap</a></p>
+    <?php if ($current === null): ?>
+        <?= guest_box($next) ?>
+    <?php endif; ?>
 </section>
 <?php page_footer(); ?>

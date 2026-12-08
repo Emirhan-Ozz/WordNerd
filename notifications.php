@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
-$me = require_login();
+$me = require_member();
 
 $list = notifications_for($me['username']);
 $actors = [];
@@ -20,9 +20,14 @@ page_header('notifications', 'Bildirimler', '');
                 $actor = $n['actor'];
                 $href = 'profile.php?u=' . rawurlencode($actor);
                 $params = ['u' => '@' . $actor];
-                if ($n['type'] === 'challenge_done') {
+                if (strpos($n['type'], 'challenge_') === 0) {
                     $href = 'challenge.php?id=' . rawurlencode($n['data']['id']);
+                }
+                if ($n['type'] === 'challenge_done') {
                     $params['r'] = $n['data']['won'] ? $n['data']['attempts'] . '/' . MAX_GUESSES : 'X/' . MAX_GUESSES;
+                } elseif ($n['type'] === 'challenge_invite') {
+                    $params['f'] = format_label($n['data']['format']);
+                    $params['n'] = $n['data']['size'];
                 } elseif ($n['type'] === 'passed') {
                     $href = 'leaderboard.php';
                     $params['p'] = $n['data']['points'];

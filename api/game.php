@@ -5,7 +5,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_response(['ok' => false, 'error' => 'err_method'], 405);
 }
 
-$user = current_user() ?? (is_guest() ? guest_user() : null);
+$user = current_user();
 if ($user === null) {
     json_response(['ok' => false, 'error' => 'err_auth'], 401);
 }
@@ -22,15 +22,14 @@ $lang   = (string)($in['lang'] ?? '');
 $length = (int)($in['length'] ?? 0);
 $mode   = (string)($in['mode'] ?? '');
 
-if ($user['role'] === 'guest' && ($mode === 'challenge' || ($in['action'] ?? '') === 'create_challenge')) {
-    json_response(['ok' => false, 'error' => 'err_guest'], 403);
-}
-
 $challenge = null;
 if ($mode === 'challenge') {
     $challenge = get_challenge((string)($in['challenge'] ?? ''));
     if ($challenge === null) {
         json_response(['ok' => false, 'error' => 'err_challenge_not_found'], 404);
+    }
+    if (!is_player($challenge, $user['username'])) {
+        json_response(['ok' => false, 'error' => 'err_challenge_join', 'id' => $challenge['id']], 409);
     }
     $lang = $challenge['lang'];
     $length = 5;
@@ -42,23 +41,17 @@ $key = $challenge !== null ? 'challenge_' . $challenge['id'] : game_key($mode, $
 switch ($in['action'] ?? '') {
 
     case 'start':
+        if ($challenge !== null) {
+            $game = start_challenge($user, $challenge);
+            if ($game === null) {
+                json_response(['ok' => false, 'error' => 'err_challenge_wait', 'id' => $challenge['id']], 409);
+            }
+            json_response(['ok' => true, 'state' => challenge_state($game, $user['username'])]);
+        }
         $saved = (is_array($in['saved'] ?? null) && ($in['savedDate'] ?? '') === date('Y-m-d'))
             ? $in['saved'] : [];
-        $state = $challenge !== null
-            ? start_challenge($user, $challenge, !empty($in['hard']))
-            : start_game($user, $lang, $length, $mode, !empty($in['hard']), $saved, !empty($in['new']));
+        $state = start_game($user, $lang, $length, $mode, !empty($in['hard']), $saved, !empty($in['new']));
         json_response(['ok' => true, 'state' => $state]);
-
-    case 'create_challenge':
-        $game = $_SESSION['games'][$key] ?? null;
-        if ($mode !== 'unlimited' || $game === null || $game['status'] === 'playing') {
-            json_response(['ok' => false, 'error' => 'err_bad_request'], 400);
-        }
-        if (empty($game['challenge_id'])) {
-            $game['challenge_id'] = create_challenge($user['username'], $game);
-            $_SESSION['games'][$key] = $game;
-        }
-        json_response(['ok' => true, 'id' => $game['challenge_id']]);
 
     case 'guess':
         if (!isset($_SESSION['games'][$key])) {
@@ -75,9 +68,9 @@ switch ($in['action'] ?? '') {
             json_response(['ok' => false, 'error' => $err[0], 'params' => $err[1]]);
         }
 
-        finish_if_needed($game, $user['username']);
+        finish_if_needed($game, $user);
         $_SESSION['games'][$key] = $game;
-        json_response(['ok' => true, 'state' => public_state($game)]);
+        json_response(['ok' => true, 'state' => $challenge !== null ? challenge_state($game, $user['username']) : public_state($game)]);
 
     default:
         json_response(['ok' => false, 'error' => 'err_bad_request'], 400);

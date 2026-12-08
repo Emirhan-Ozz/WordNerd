@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
 
-if (current_user() === null && !is_guest()) {
+if (current_user() === null) {
     json_response(['ok' => false, 'error' => 'err_auth'], 401);
 }
 

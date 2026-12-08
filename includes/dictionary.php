@@ -22,9 +22,16 @@ function http_get_json(string $url): array
             'ignore_errors' => true,
             'header'        => "User-Agent: WordNerd/1.0 (student project)\r\nAccept: application/json\r\n",
         ]]);
-        $body = @file_get_contents($url, false, $ctx);
-        if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) {
-            $status = (int)$m[1];
+        $fp = @fopen($url, 'r', false, $ctx);
+        if ($fp !== false) {
+            $headers = stream_get_meta_data($fp)['wrapper_data'] ?? [];
+            $body = stream_get_contents($fp);
+            fclose($fp);
+            foreach ($headers as $line) {
+                if (preg_match('/^HTTP\/\S+\s(\d{3})/', $line, $m)) {
+                    $status = (int)$m[1];
+                }
+            }
         }
     }
 
@@ -163,12 +170,13 @@ function missing_definitions(): array
     return $list;
 }
 
-function mark_definition_reviewed(string $lang, string $word): void
+function mark_definition_reviewed(string $lang, string $word): bool
 {
     $cache = read_json('definitions.json');
     $key = "{$lang}:{$word}";
-    if (isset($cache[$key])) {
-        $cache[$key]['reviewed'] = true;
-        write_json('definitions.json', $cache);
+    if (!isset($cache[$key])) {
+        return false;
     }
+    $cache[$key]['reviewed'] = true;
+    return write_json('definitions.json', $cache);
 }

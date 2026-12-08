@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
-$user = require_player();
+$user = require_login();
 
 page_header('nav_play', 'Oyna', 'index.php');
 ?>
@@ -39,7 +39,7 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 
-<dialog id="resultDialog" class="dialog" data-avatar="<?= e(json_encode(avatar_of($user))) ?>" data-guest="<?= $user['role'] === 'guest' ? '1' : '0' ?>">
+<dialog id="resultDialog" class="dialog" data-avatar="<?= e(json_encode(avatar_of($user))) ?>">
     <div class="result-head">
         <span class="avatar" id="resultAvatar" style="width:72px;height:72px"></span>
         <div>
@@ -48,19 +48,13 @@ page_header('nav_play', 'Oyna', 'index.php');
         </div>
     </div>
     <div class="definition" id="definitionBox" aria-live="polite"></div>
-    <?php if ($user['role'] === 'guest'): ?>
-        <p class="alert info" data-i18n="guest_note">Misafir olarak oynuyorsun, bu oyun kaydedilmedi. Kayıt olursan skorların, serilerin ve ödüllerin tutulur.</p>
-    <?php endif; ?>
     <pre id="shareText" class="share-text"></pre>
-    <input type="text" id="challengeLink" class="challenge-link" readonly hidden aria-label="Meydan okuma linki">
     <div class="dialog-actions">
         <button type="button" class="btn primary" id="shareBtn" data-i18n="share">Sonucu kopyala</button>
         <button type="button" class="btn" id="newGameBtn" data-i18n="new_game">Yeni oyun</button>
-        <button type="button" class="btn" id="challengeBtn" data-i18n="challenge_friend">Arkadaşına meydan oku</button>
-        <a class="btn ghost" id="challengeResults" href="#" hidden data-i18n="challenge_results">Meydan okuma sonuçları</a>
-        <?php if ($user['role'] === 'guest'): ?>
-            <a class="btn ghost" href="register.php" data-i18n="register_link">Kayıt ol</a>
-        <?php else: ?>
+        <button type="button" class="btn primary" id="nextRoundBtn" hidden data-i18n="next_round">Sonraki tur</button>
+        <a class="btn" id="seriesLink" href="#" hidden data-i18n="back_to_series">Seriye dön</a>
+        <?php if (!is_guest($user)): ?>
             <a class="btn ghost" href="profile.php" data-i18n="nav_profile">Profil</a>
         <?php endif; ?>
         <button type="button" class="btn ghost" id="closeDialogBtn" data-i18n="close">Kapat</button>

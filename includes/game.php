@@ -100,22 +100,19 @@ function apply_guess(array &$game, string $word): ?array
     return null;
 }
 
-function finish_if_needed(array &$game, string $username): void
+function finish_if_needed(array &$game, array $user): void
 {
     if ($game['status'] === 'playing' || !empty($game['saved'])) {
         return;
     }
-    if ($username === '') {
-        $game['saved'] = true;
-        return;
-    }
+    $username = $user['username'];
     if ($game['mode'] === 'challenge') {
-        add_challenge_result($game['challenge'], $username, $game);
-    } elseif ($game['mode'] === 'daily') {
+        record_round($game['challenge'], $username, $game);
+    } elseif (!is_guest($user) && $game['mode'] === 'daily') {
         $before = daily_points($username);
         add_score($username, $game);
         notify_passed($username, $before, daily_points($username));
-    } else {
+    } elseif (!is_guest($user)) {
         add_score($username, $game);
     }
     $game['saved'] = true;
@@ -139,9 +136,7 @@ function public_state(array $game): array
     if ($game['mode'] === 'challenge') {
         $state['challenge'] = $game['challenge'];
         $state['creator'] = $game['creator'];
-    }
-    if (!empty($game['challenge_id'])) {
-        $state['challenge'] = $game['challenge_id'];
+        $state['round'] = $game['round'] + 1;
     }
     return $state;
 }
@@ -168,7 +163,7 @@ function start_game(array $user, string $lang, int $length, string $mode, bool $
                     break;
                 }
             }
-            finish_if_needed($game, $user['username']);
+            finish_if_needed($game, $user);
         }
     } else {
         if ($game === null || ($forceNew && $game['status'] !== 'playing')) {
@@ -184,28 +179,54 @@ function start_game(array $user, string $lang, int $length, string $mode, bool $
     return public_state($game);
 }
 
-function start_challenge(array $user, array $challenge, bool $hard): array
+function challenge_game(array &$c, int $i): array
 {
-    $key = 'challenge_' . $challenge['id'];
-    $done = $challenge['results'][$user['username']] ?? null;
-    $game = $_SESSION['games'][$key] ?? null;
+    $game = new_game($c['lang'], 5, 'challenge', $c['hard'], round_answer($c, $i));
+    $game['challenge'] = $c['id'];
+    $game['creator'] = $c['creator'];
+    $game['round'] = $i;
+    return $game;
+}
 
-    if ($done !== null) {
-        $game = new_game($challenge['lang'], 5, 'challenge', $done['hard'], $challenge['answer']);
-        foreach ($done['words'] as $w) {
+function start_challenge(array $user, array $c): ?array
+{
+    $key = 'challenge_' . $c['id'];
+    $name = $user['username'];
+    $game = $_SESSION['games'][$key] ?? null;
+    $next = next_round($c, challenge_series($c), $name);
+    $played = $c['results'][$name] ?? [];
+
+    if ($game !== null && $game['status'] === 'playing' && !isset($played[$game['round']])) {
+        return $game;
+    }
+    if ($next !== null) {
+        $game = challenge_game($c, $next);
+    } elseif ($played) {
+        $last = count($played) - 1;
+        $game = challenge_game($c, $last);
+        foreach ($played[$last]['words'] as $w) {
             $game['rows'][] = ['word' => $w, 'marks' => evaluate_guess($w, $game['answer'])];
         }
-        $game['status'] = $done['won'] ? 'won' : 'lost';
+        $game['status'] = $played[$last]['won'] ? 'won' : 'lost';
         $game['saved'] = true;
-    } elseif ($game === null) {
-        $game = new_game($challenge['lang'], 5, 'challenge', $hard, $challenge['answer']);
-    }
-    $game['challenge'] = $challenge['id'];
-    $game['creator'] = $challenge['creator'];
-
-    if ($game['status'] === 'playing' && count($game['rows']) === 0) {
-        $game['hard'] = $hard;
+    } else {
+        return null;
     }
     $_SESSION['games'][$key] = $game;
-    return public_state($game);
+    return $game;
+}
+
+function challenge_state(array $game, string $username): array
+{
+    $state = public_state($game);
+    $c = get_challenge($game['challenge']);
+    if ($c === null) {
+        return $state;
+    }
+    $series = challenge_series($c);
+    $state['format'] = $c['format'];
+    $state['rounds'] = $series['length'];
+    $state['next'] = next_round($c, $series, $username) !== null;
+    $state['seriesOver'] = $series['finished'];
+    return $state;
 }

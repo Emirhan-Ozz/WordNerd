@@ -1,13 +1,17 @@
 <?php
 function page_header(string $titleKey, string $titleTr, string $active = ''): void
 {
-    $user  = current_user();
-    $guest = $user === null && !empty($_SESSION['guest']);
+    $user = current_user();
+    $guest = $user !== null && is_guest($user);
     $nav = [
-        'index.php'       => ['nav_play', 'Oyna'],
-        'profile.php'     => ['nav_profile', 'Profil'],
-        'leaderboard.php' => ['nav_leaderboard', 'Liderlik'],
+        'index.php'      => ['nav_play', 'Oyna'],
+        'challenges.php' => ['nav_challenges', 'Meydan oku'],
     ];
+    if (!$guest) {
+        $nav['notebook.php'] = ['nav_notebook', 'Kelime defteri'];
+        $nav['profile.php'] = ['nav_profile', 'Profil'];
+    }
+    $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
     if ($user !== null && $user['role'] === 'admin') {
         $nav['admin.php'] = ['nav_admin', 'Yönetim'];
     }
@@ -35,13 +39,6 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 <header class="topbar">
     <a class="brand" href="index.php">Word<span>Nerd</span></a>
 
-    <?php if ($guest): ?>
-    <nav class="nav">
-        <a href="index.php" class="<?= $active === 'index.php' ? 'active' : '' ?>" data-i18n="nav_play">Oyna</a>
-        <a href="leaderboard.php" class="<?= $active === 'leaderboard.php' ? 'active' : '' ?>" data-i18n="nav_leaderboard">Liderlik</a>
-    </nav>
-    <?php endif; ?>
-
     <?php if ($user !== null): ?>
     <nav class="nav">
         <?php foreach ($nav as $href => [$key, $label]): ?>
@@ -67,7 +64,17 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
         <button id="uiLangBtn" class="btn small" type="button" title="Arayüz dili">EN</button>
-        <?php if ($user !== null): ?>
+        <?php if ($guest): ?>
+            <span class="who guest-who" title="Misafir" data-i18n-title="guest">
+                <?= avatar_tag(avatar_of($user), 30) ?>
+                <span>@<?= e($user['username']) ?></span>
+            </span>
+            <a class="btn small primary" href="register.php" data-i18n="register_link">Kayıt ol</a>
+            <form method="post" action="logout.php" class="logout-form">
+                <?= csrf_field() ?>
+                <button class="btn small ghost" data-i18n="logout">Çıkış</button>
+            </form>
+        <?php elseif ($user !== null): ?>
             <?php $unread = unread_count($user['username']); ?>
             <a class="icon-btn" href="notifications.php" title="Bildirimler" data-i18n-title="notifications" aria-label="Bildirimler">
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -80,13 +87,6 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
             </a>
-            <form method="post" action="logout.php" class="logout-form">
-                <?= csrf_field() ?>
-                <button class="btn small ghost" data-i18n="logout">Çıkış</button>
-            </form>
-        <?php elseif ($guest): ?>
-            <span class="badge" data-i18n="guest_badge">Misafir</span>
-            <a class="btn small primary" href="register.php" data-i18n="register_link">Kayıt ol</a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
                 <button class="btn small ghost" data-i18n="logout">Çıkış</button>
@@ -113,6 +113,15 @@ function page_footer(array $scripts = []): void
 </body>
 </html>
     <?php
+}
+
+function guest_box(string $next): string
+{
+    return '<form method="post" action="guest.php" class="guest-form">' . csrf_field()
+        . '<input type="hidden" name="next" value="' . e($next) . '">'
+        . '<span class="muted" data-i18n="or">veya</span>'
+        . '<button class="btn" data-i18n="guest_continue">Misafir olarak devam et</button>'
+        . '<small class="muted" data-i18n="guest_hint">Kayıt olmadan oynarsın, skorların kaydedilmez.</small></form>';
 }
 
 function alert_box(?string $key, string $type = 'error'): string

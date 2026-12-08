@@ -1,6 +1,6 @@
 <?php
 const BACKUP_FILES = [
-    'users.json', 'scores.json', 'definitions.json', 'challenges.json', 'notifications.json',
+    'users.json', 'scores.json', 'definitions.json', 'challenges.json', 'notifications.json', 'notebook.json',
     'words/words_tr_5.json', 'words/words_en_5.json',
 ];
 const BACKUP_KEEP = 10;
@@ -65,8 +65,8 @@ function validate_backup($data): ?string
         }
     }
     $users = $data['files']['users.json'] ?? null;
-    if (!is_array($users) || !array_filter($users, fn($u) => ($u['role'] ?? '') === 'admin')) {
-        return 'err_backup_no_admin';
+    if (!is_array($users) || count(array_column($users, 'username')) !== count($users)) {
+        return 'err_backup_invalid';
     }
     foreach (['words/words_tr_5.json', 'words/words_en_5.json'] as $w) {
         if (empty($data['files'][$w]['answers'])) {

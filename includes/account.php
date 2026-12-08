@@ -1,9 +1,6 @@
 <?php
 function change_password(string $username, string $current, string $new, string $repeat): ?string
 {
-    if ($current === '' || $new === '' || $repeat === '') {
-        return 'err_required';
-    }
     $user = find_user($username);
     if ($user === null || !password_verify($current, $user['password'])) {
         return 'err_current_password';
@@ -33,4 +30,5 @@ function delete_account(string $username): void
     remove_from_all_follows($username);
     remove_notifications_of($username);
     remove_challenges_of($username);
+    remove_notes_of($username);
 }

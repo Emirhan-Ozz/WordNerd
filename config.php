@@ -6,13 +6,20 @@ date_default_timezone_set('Europe/Istanbul');
 
 define('DATA_DIR',  __DIR__ . '/data');
 
+// Yönetici hesapları: 'kullanıcı adı' => password_hash çıktısı.
+// Yeni yönetici eklemek için buraya bir satır ekle; hesap ilk sayfa açılışında oluşur.
+// Aynı adlı bir oyuncu varsa yönetici olur ve şifresi buradaki şifreye döner.
+define('ADMINS', [
+    'Encorist' => '$2y$12$6kM8FXI2Rlt.6d7MWf/AMeWyWufiNk3lDjQPocI8e.kD9IhnDdRLO',
+]);
+
 define('LANGS',       ['tr', 'en']);
 define('LENGTHS',     [5]);
 define('MODES',       ['daily', 'unlimited']);
 define('MAX_GUESSES', 6);
 
-define('OWNER_USERNAME', 'Encorist');
-define('OWNER_PASSWORD_HASH', '$2y$10$FsRvbiw1j2oVS8Tw6Kesnew2gKg5OYBPVR7H7xmva8gPC2uIKfOLW');
+define('CHALLENGE_FORMATS', ['bo1' => 1, 'bo3' => 3, 'bo5' => 5, 'endless' => 0]);
+define('CHALLENGE_SIZES',   [2, 3, 4]);
 
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 if (session_status() === PHP_SESSION_NONE) {
@@ -36,10 +43,18 @@ require_once __DIR__ . '/includes/rewards.php';
 require_once __DIR__ . '/includes/social.php';
 require_once __DIR__ . '/includes/notifications.php';
 require_once __DIR__ . '/includes/challenges.php';
+require_once __DIR__ . '/includes/notebook.php';
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/includes/backup.php';
 require_once __DIR__ . '/includes/dictionary.php';
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/filters.php';
 
-ensure_owner();
+set_exception_handler(function (Throwable $ex): void {
+    if (!$ex instanceof StorageException) {
+        throw $ex;
+    }
+    show_storage_error($ex);
+});
+
+sync_admins();

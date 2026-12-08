@@ -1,7 +1,12 @@
 <?php
 require_once __DIR__ . '/config.php';
 $me = require_login();
-$user = isset($_GET['u']) ? (find_user((string)$_GET['u']) ?? $me) : $me;
+$user = isset($_GET['u']) ? find_user((string)$_GET['u']) : null;
+if ($user === null && is_guest($me)) {
+    header('Location: register.php?guest=1');
+    exit;
+}
+$user = $user ?? $me;
 $isMe = $user['username'] === $me['username'];
 
 $allDaily = daily_scores($user['username']);
@@ -9,7 +14,7 @@ $ach = achievements($allDaily);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isMe) {
     if (check_csrf() && ($_POST['action'] ?? '') === 'save_avatar') {
-        save_avatar($user['username'], validate_avatar($_POST['avatar'] ?? [], $ach));
+        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $ach));
         $_SESSION['flash'] = ['msg_avatar_saved', 'success'];
     } else {
         $_SESSION['flash'] = ['err_csrf', 'error'];
@@ -42,6 +47,7 @@ foreach (AVATAR_CATALOG as $slot => $items) {
     }
 }
 
+$cStats = challenge_stats($user['username']);
 $followers = followers_of($user['username']);
 $following = following_of($user['username']);
 $qs = $isMe ? '' : 'u=' . rawurlencode($user['username']) . '&';
@@ -74,7 +80,10 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     <?php if ($isMe): ?>
         <button type="button" class="btn primary" id="editAvatarBtn" data-i18n="edit_avatar">Avatarı düzenle</button>
     <?php else: ?>
-        <?= follow_button($me['username'], $user['username']) ?>
+        <div class="profile-actions">
+            <?= follow_button($me['username'], $user['username']) ?>
+            <a class="btn small" href="challenges.php?invite=<?= e(rawurlencode($user['username'])) ?>" data-i18n="challenge_friend">Meydan oku</a>
+        </div>
     <?php endif; ?>
 </section>
 
@@ -129,6 +138,24 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     </form>
 </section>
 <?php endif; ?>
+
+<section class="card">
+    <div class="card-head">
+        <h2 data-i18n="challenges">Meydan okumalar</h2>
+        <?php if ($isMe): ?><a class="btn small" href="challenges.php" data-i18n="see_all">tümünü gör</a><?php endif; ?>
+    </div>
+    <div class="tiles">
+        <div class="tile"><b><?= $cStats['played'] ?></b><span data-i18n="ch_played">Biten seri</span></div>
+        <div class="tile"><b><?= $cStats['won'] ?></b><span data-i18n="ch_won">Kazanılan</span></div>
+        <div class="tile"><b><?= $cStats['draw'] ?></b><span data-i18n="ch_draw">Berabere</span></div>
+        <div class="tile"><b><?= $cStats['lost'] ?></b><span data-i18n="ch_lost">Kaybedilen</span></div>
+    </div>
+    <p class="muted small">
+        <span data-i18n="ch_active">Devam eden</span>: <b><?= $cStats['active'] ?></b>
+        · <span data-i18n="ch_rounds">Oynanan tur</span>: <b><?= $cStats['rounds'] ?></b>
+        · <span data-i18n="ch_round_wins">Kazanılan tur</span>: <b><?= $cStats['round_wins'] ?></b>
+    </p>
+</section>
 
 <section class="card">
     <h2 data-i18n="rewards">Ödüller</h2>

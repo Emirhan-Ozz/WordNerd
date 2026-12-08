@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
-$me = require_login();
+$me = require_member();
 
 $target = (string)($_POST['target'] ?? '');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_csrf()) {

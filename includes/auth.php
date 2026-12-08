@@ -1,4 +1,32 @@
 <?php
+// users.json içindeki yöneticileri config.php'deki ADMINS listesiyle eşitler:
+// eksik yöneticiyi ekler, listede olmayanı oyuncu yapar. Fark yoksa dosyaya yazmaz.
+function sync_admins(): void
+{
+    $users   = read_json('users.json');
+    $missing = ADMINS;
+    $synced  = [];
+
+    foreach ($users as $u) {
+        $u['role'] = 'user';
+        foreach (ADMINS as $name => $hash) {
+            if (strcasecmp($u['username'], $name) === 0) {
+                $u['role']     = 'admin';
+                $u['password'] = $hash;
+                unset($missing[$name]);
+            }
+        }
+        $synced[] = $u;
+    }
+    foreach ($missing as $name => $hash) {
+        $synced[] = ['username' => $name, 'password' => $hash, 'role' => 'admin', 'created_at' => date('c')];
+    }
+
+    if ($synced != $users) {
+        write_json('users.json', $synced);
+    }
+}
+
 function find_user(string $username): ?array
 {
     foreach (read_json('users.json') as $user) {
@@ -13,9 +41,6 @@ function register_user(string $username, string $password, string $password2): ?
 {
     $username = trim($username);
 
-    if ($username === '' || $password === '' || $password2 === '') {
-        return 'err_required';
-    }
     if (!preg_match('/^[A-Za-z0-9_]{3,20}$/', $username)) {
         return 'err_username_format';
     }
@@ -24,6 +49,9 @@ function register_user(string $username, string $password, string $password2): ?
     }
     if ($password !== $password2) {
         return 'err_password_match';
+    }
+    if (is_guest_name($username)) {
+        return 'err_username_reserved';
     }
     if (find_user($username) !== null) {
         return 'err_username_taken';
@@ -40,64 +68,53 @@ function register_user(string $username, string $password, string $password2): ?
     return null;
 }
 
-function is_owner(string $username): bool
-{
-    return strcasecmp($username, OWNER_USERNAME) === 0;
-}
-
-function ensure_owner(): void
-{
-    $users = read_json('users.json');
-    foreach ($users as $i => $u) {
-        if (is_owner($u['username'])) {
-            if ($u['role'] !== 'admin') {
-                $users[$i]['role'] = 'admin';
-                write_json('users.json', $users);
-            }
-            return;
-        }
-    }
-    $users[] = [
-        'username'   => OWNER_USERNAME,
-        'password'   => OWNER_PASSWORD_HASH,
-        'role'       => 'admin',
-        'created_at' => date('c'),
-    ];
-    write_json('users.json', $users);
-}
-
-function login_user(string $username, string $password, string $role): ?string
+// $adminOnly true ise (admin girişi) yönetici olmayan hesaplar kabul edilmez.
+function login_user(string $username, string $password, bool $adminOnly = false): bool
 {
     $user = find_user(trim($username));
     if ($user === null || !password_verify($password, $user['password'])) {
-        return 'err_login';
+        return false;
     }
-    if ($role === 'admin' && $user['role'] !== 'admin') {
-        return 'err_not_admin';
-    }
-    if ($role === 'user' && $user['role'] === 'admin') {
-        return 'err_use_admin_login';
+    if ($adminOnly && $user['role'] !== 'admin') {
+        return false;
     }
     session_regenerate_id(true);
-    unset($_SESSION['guest']);
+    unset($_SESSION['guest'], $_SESSION['games']);
     $_SESSION['username'] = $user['username'];
-    return null;
+    return true;
 }
 
-function login_guest(): void
+function is_guest_name(string $name): bool
 {
+    return stripos($name, 'guest') === 0;
+}
+
+function is_guest(array $user): bool
+{
+    return !empty($user['guest']);
+}
+
+function start_guest(): void
+{
+    $taken = challenge_player_names();
+    do {
+        $name = 'Guest' . str_pad((string)random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+    } while (in_array($name, $taken, true));
+
     session_regenerate_id(true);
-    $_SESSION['guest'] = true;
+    unset($_SESSION['username'], $_SESSION['games']);
+    $_SESSION['guest'] = $name;
 }
 
-function guest_user(): array
+function safe_next(string $next): string
 {
-    return ['username' => '', 'role' => 'guest'];
+    return preg_match('/^[a-z_]+\.php(\?[A-Za-z0-9_=&%.\-]*)?$/', $next) ? $next : 'index.php';
 }
 
-function is_guest(): bool
+function current_page(): string
 {
-    return current_user() === null && !empty($_SESSION['guest']);
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    return basename($_SERVER['SCRIPT_NAME'] ?? 'index.php') . ($query !== '' ? '?' . $query : '');
 }
 
 function logout_user(): void
@@ -108,6 +125,9 @@ function logout_user(): void
 
 function current_user(): ?array
 {
+    if (!empty($_SESSION['guest'])) {
+        return ['username' => $_SESSION['guest'], 'role' => 'guest', 'guest' => true];
+    }
     if (empty($_SESSION['username'])) {
         return null;
     }
@@ -122,28 +142,25 @@ function require_login(): array
 {
     $user = current_user();
     if ($user === null) {
-        header('Location: login.php');
+        header('Location: login.php?next=' . rawurlencode(current_page()));
         exit;
     }
     return $user;
 }
 
-function require_player(): array
+function require_member(): array
 {
-    $user = current_user();
-    if ($user !== null) {
-        return $user;
+    $user = require_login();
+    if (is_guest($user)) {
+        header('Location: register.php?guest=1');
+        exit;
     }
-    if (!empty($_SESSION['guest'])) {
-        return guest_user();
-    }
-    header('Location: login.php');
-    exit;
+    return $user;
 }
 
 function require_admin(): array
 {
-    $user = require_login();
+    $user = require_member();
     if ($user['role'] !== 'admin') {
         http_response_code(403);
         exit('403 - Bu sayfa sadece yöneticiler içindir.');

@@ -28,10 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     switch ($action) {
         case 'add_word':
-            $word = lower((string)($_POST['word'] ?? ''), $lang);
-            if ($word === '') {
-                back('err_required', 'error');
-            }
+            $word = lower(post_text('word'), $lang);
             if (mb_strlen($word, 'UTF-8') !== $length || !preg_match($alphabet[$lang], $word)) {
                 back('err_word_format', 'error');
             }
@@ -48,15 +45,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             back('msg_word_added');
 
         case 'edit_word':
-            $old = lower((string)($_POST['old_word'] ?? ''), $lang);
-            $new = lower((string)($_POST['new_word'] ?? ''), $lang);
-            if ($old === '' || $new === '') {
-                back('err_required', 'error');
-            }
+            $old   = lower(post_text('old_word'), $lang);
+            $new   = lower(post_text('new_word'), $lang);
             $words = load_words($lang, $length);
             $pos   = array_search($old, $words['answers'], true);
             if ($pos === false) {
-                back('err_word_not_found', 'error');
+                back('err_not_found', 'error');
             }
             if (mb_strlen($new, 'UTF-8') !== $length || !preg_match($alphabet[$lang], $new)) {
                 back('err_word_format', 'error');
@@ -73,13 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             back('msg_word_updated');
 
         case 'remove_word':
-            $word  = (string)($_POST['word'] ?? '');
+            $word  = post_text('word');
             $words = load_words($lang, $length);
-            if ($word === '') {
-                back('err_required', 'error');
-            }
             if (!in_array($word, $words['answers'], true)) {
-                back('err_word_not_found', 'error');
+                back('err_not_found', 'error');
             }
             if (count($words['answers']) <= 1) {
                 back('err_last_word', 'error');
@@ -89,18 +80,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             back('msg_word_removed');
 
         case 'dict_ok':
-            mark_definition_reviewed((string)($_POST['lang'] ?? ''), (string)($_POST['word'] ?? ''));
+            if (!mark_definition_reviewed(post_text('lang'), post_text('word'))) {
+                back('err_not_found', 'error');
+            }
             back('msg_saved');
 
         case 'dict_remove':
             $dlang = in_array($_POST['lang'] ?? '', LANGS, true) ? $_POST['lang'] : 'tr';
-            $word  = (string)($_POST['word'] ?? '');
+            $word  = post_text('word');
             $words = load_words($dlang, 5);
-            if (count($words['answers']) > 1) {
+            $inList = in_array($word, $words['answers'], true);
+            if ($inList && count($words['answers']) <= 1) {
+                back('err_last_word', 'error');
+            }
+            if ($inList) {
                 $words['answers'] = array_values(array_diff($words['answers'], [$word]));
                 write_json("words/words_{$dlang}_5.json", $words);
             }
-            mark_definition_reviewed($dlang, $word);
+            if (!mark_definition_reviewed($dlang, $word) && !$inList) {
+                back('err_not_found', 'error');
+            }
             back('msg_word_removed');
 
         case 'backup_download':
@@ -136,49 +135,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             restore_backup($data);
             back('msg_backup_restored');
 
-        case 'toggle_role':
-            $name = (string)($_POST['username'] ?? '');
-            if ($name === $me['username']) {
-                back('err_self_role', 'error');
-            }
-            if (find_user($name) === null) {
-                back('err_user_not_found', 'error');
-            }
-            if (is_owner($name)) {
-                back('err_owner_protected', 'error');
-            }
-            $users = read_json('users.json');
-            foreach ($users as &$u) {
-                if ($u['username'] === ($_POST['username'] ?? '') && $u['username'] !== $me['username']) {
-                    $u['role'] = $u['role'] === 'admin' ? 'user' : 'admin';
-                }
-            }
-            unset($u);
-            write_json('users.json', $users);
-            back('msg_role_changed');
-
         case 'delete_user':
-            $name = (string)($_POST['username'] ?? '');
-            if ($name === $me['username']) {
+            $target = find_user(post_text('username'));
+            if ($target === null) {
+                back('err_not_found', 'error');
+            }
+            if ($target['username'] === $me['username']) {
                 back('err_self_delete', 'error');
             }
-            if (find_user($name) === null) {
-                back('err_user_not_found', 'error');
+            if ($target['role'] === 'admin') {
+                back('err_admin_fixed', 'error');
             }
-            if (is_owner($name)) {
-                back('err_owner_protected', 'error');
-            }
-            delete_account($name);
+            delete_account($target['username']);
             back('msg_deleted');
 
         case 'delete_score':
-            $id     = (string)($_POST['id'] ?? '');
+            $id     = post_text('id');
             $scores = read_json('scores.json');
-            $kept   = array_values(array_filter($scores, fn($s) => $s['id'] !== $id));
-            if (count($kept) === count($scores)) {
-                back('err_score_not_found', 'error');
+            if (!in_array($id, array_column($scores, 'id'), true)) {
+                back('err_not_found', 'error');
             }
-            write_json('scores.json', $kept);
+            write_json('scores.json', array_values(array_filter($scores, fn($s) => $s['id'] !== $id)));
             back('msg_deleted');
     }
     back('err_bad_request', 'error');
@@ -245,9 +222,8 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
     </form>
 
     <?php if (!$answers): ?>
-        <p class="muted" data-i18n="no_word_results">Aramana uyan kelime bulunamadı.</p>
-    <?php endif; ?>
-
+        <p class="muted" data-i18n="words_no_match">Aramana uygun kelime bulunamadı.</p>
+    <?php else: ?>
     <form method="post" class="chips" onsubmit="return confirm(WN.t('confirm_delete'))">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="remove_word">
@@ -257,6 +233,7 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
             </button>
         <?php endforeach; ?>
     </form>
+    <?php endif; ?>
     <?php if (count($answers) > count($shown)): ?>
         <p class="muted"><?= count($shown) ?> / <?= count($answers) ?> — <span data-i18n="use_search">daha fazlası için arama yap</span></p>
     <?php endif; ?>
@@ -306,7 +283,7 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
         </div>
         <div>
             <h3 data-i18n="backup_restore_title">Yedekten geri yükle</h3>
-            <p class="muted" data-i18n="backup_restore_hint">Geri yüklemeden önce mevcut veriler otomatik olarak yedeklenir. Yedekte en az bir yönetici olmalı.</p>
+            <p class="muted" data-i18n="backup_restore_hint">Geri yüklemeden önce mevcut veriler otomatik olarak yedeklenir.</p>
             <form method="post" enctype="multipart/form-data" onsubmit="return confirm(WN.t('confirm_restore'))">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="backup_restore">
@@ -357,12 +334,10 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
                 <td><?= $counts[$u['username']] ?? 0 ?></td>
                 <td><?= e(substr($u['created_at'], 0, 10)) ?></td>
                 <td class="row-actions">
-                    <?php if ($u['username'] !== $me['username'] && !is_owner($u['username'])): ?>
+                    <?php if ($u['role'] !== 'admin'): ?>
                     <form method="post">
                         <?= csrf_field() ?>
                         <input type="hidden" name="username" value="<?= e($u['username']) ?>">
-                        <button class="btn small" name="action" value="toggle_role"
-                                data-i18n="<?= $u['role'] === 'admin' ? 'make_user' : 'make_admin' ?>">Rol değiştir</button>
                         <button class="btn small danger" name="action" value="delete_user"
                                 onclick="return confirm(WN.t('confirm_delete'))" data-i18n="delete">Sil</button>
                     </form>

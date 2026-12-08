@@ -49,7 +49,12 @@
       body: JSON.stringify(Object.assign({ action }, settings, challengeId ? { mode: 'challenge', challenge: challengeId } : {}, data)),
     });
     if (res.status === 401) { location.href = 'login.php'; return null; }
-    return res.json();
+    const json = await res.json();
+    if (json.error === 'err_challenge_join' || json.error === 'err_challenge_wait') {
+      location.href = 'challenge.php?id=' + encodeURIComponent(json.id);
+      return null;
+    }
+    return json;
   }
 
   function bindSegment(id, field, parse = v => v) {
@@ -212,10 +217,10 @@
 
   function renderSub(animate) {
     const label = state.mode === 'challenge'
-      ? WN.t('sub_challenge', { u: '@' + state.creator })
+      ? WN.t('sub_challenge', { u: '@' + state.creator }) + ' · ' + roundLabel()
       : WN.t(state.mode === 'daily' ? 'sub_daily' : 'sub_unlimited');
     const tail = state.mode === 'daily' ? state.date
-      : state.mode === 'challenge' ? (state.lang === 'tr' ? 'Türkçe' : 'English')
+      : state.mode === 'challenge' ? (state.lang === 'tr' ? 'Türkçe' : 'English') + (state.hard ? ' · ' + WN.t('hard_mode') : '')
       : WN.t('sub_unlimited_tail');
     sub.innerHTML = '';
     sub.append(label);
@@ -227,6 +232,10 @@
       sub.append(' · ', ans);
     }
     sub.append(' · ' + tail);
+  }
+
+  function roundLabel() {
+    return WN.t('round_of', { r: state.round, n: state.rounds === null ? '∞' : state.rounds });
   }
 
   function renderCurrentRow() {
@@ -281,7 +290,7 @@
   }
 
   function shareText() {
-    const kind = { daily: `${WN.t('share_daily')} ${state.date}`, unlimited: WN.t('share_unlimited'), challenge: WN.t('share_challenge') };
+    const kind = { daily: `${WN.t('share_daily')} ${state.date}`, unlimited: WN.t('share_unlimited'), challenge: state.mode === 'challenge' ? `${WN.t('share_challenge')} · ${roundLabel()}` : '' };
     const head = `WordNerd ${state.lang.toUpperCase()} ${state.length} · ${kind[state.mode]}`;
     const score = (state.status === 'won' ? state.rows.length : 'X') + '/' + state.max + (state.hard ? '*' : '');
     const grid = state.rows.map(r => r.marks.map(m => emoji()[m]).join('')).join('\n');
@@ -341,9 +350,10 @@
     WN.renderAvatars(dialog);
     $('shareText').textContent = shareText() + (state.mode === 'daily' ? '\n\n' + WN.t('daily_done') : '');
     $('newGameBtn').hidden = state.mode !== 'unlimited';
-    $('challengeBtn').hidden = state.mode !== 'unlimited' || dialog.dataset.guest === '1';
-    $('challengeLink').hidden = true;
-    updateChallengeLink();
+    $('nextRoundBtn').hidden = !(state.mode === 'challenge' && state.next);
+    const series = $('seriesLink');
+    series.hidden = state.mode !== 'challenge';
+    if (state.mode === 'challenge') series.href = 'challenge.php?id=' + encodeURIComponent(state.challenge);
     if (!dialog.open) dialog.showModal();
     loadDefinition();
   }
@@ -366,33 +376,7 @@
   $('shareBtn').addEventListener('click', () => copy(shareText()));
   $('newGameBtn').addEventListener('click', () => { dialog.close(); start(true); });
 
-  function updateChallengeLink() {
-    const a = $('challengeResults');
-    a.hidden = !state.challenge;
-    if (state.challenge) a.href = 'challenge.php?id=' + encodeURIComponent(state.challenge);
-  }
-
-  $('challengeBtn').addEventListener('click', async () => {
-    if (busy) return;
-    busy = true;
-    try {
-      const data = await api('create_challenge', {});
-      if (!data || !data.ok) { showToast(WN.t(data ? data.error : 'err_network')); return; }
-      state.challenge = data.id;
-      const url = new URL('index.php?challenge=' + data.id, location.href).href;
-      const input = $('challengeLink');
-      input.value = url;
-      input.hidden = false;
-      input.select();
-      updateChallengeLink();
-      await copy(url);
-      showToast(WN.t('challenge_copied'));
-    } catch (e) {
-      showToast(WN.t('err_network'));
-    } finally {
-      busy = false;
-    }
-  });
+  $('nextRoundBtn').addEventListener('click', () => { dialog.close(); start(true); });
   $('closeDialogBtn').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     if (state && state.status === 'lost' && !revealed) {

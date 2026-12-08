@@ -1,42 +1,132 @@
 # WordNerd
 
-Türkçe ve İngilizce kelime tahmin oyunu. 5 harfli gizli kelimeyi 6 denemede bul.
+Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 denemede bulmak. Oyuncular skorlarını biriktirir, birbirine meydan okur ve öğrendikleri kelimeleri kendi **kelime defterine** kaydeder.
 
-## Çalıştırma
+İzmir Ekonomi Üniversitesi, İnternet Programcılığı II dersi projesi · Emirhan Öz
 
-1. XAMPP'i kur ve Apache'yi başlat (PHP 7.4 veya üstü).
-2. Proje klasörünü `C:\xampp\htdocs\WordNerd` olarak kopyala.
-3. Tarayıcıda `http://localhost/WordNerd` adresini aç.
-4. Giriş ekranında üç seçenek var:
-   - **Kullanıcı:** `register.php` ile kayıt olup giriş yapılır.
-   - **Yönetici:** "Yönetici" sekmesinden `Encorist` hesabıyla giriş yapılır. Hesap ilk açılışta otomatik oluşturulur.
-   - **Misafir:** "Misafir olarak devam et" ile kayıt olmadan oynanır, skorlar kaydedilmez.
+**Teknolojiler:** PHP, HTML, CSS, JavaScript (fetch), JSON dosyaları. Framework ve veritabanı kullanılmadı.
 
-XAMPP olmadan: proje klasöründe `php -S localhost:8000 router.php` çalıştırıp `http://localhost:8000` adresini aç.
+## Özellikler
+
+- **Kelime defteri (CRUD):** kelime, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir.
+- **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
+- **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, şifre değiştirme, hesap silme, çıkış.
+- **Sosyal:** profil ve avatar, ödüller, liderlik tablosu, takip, bildirimler.
+- **Meydan okuma:** 2-4 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri.
+- **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme.
+- **Arayüz:** 6 tema, Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
+
+## Kurulum (XAMPP)
+
+1. Projeyi indir ve klasörü `C:\xampp\htdocs\WordNerd` olarak yerleştir.
+   ```
+   cd C:\xampp\htdocs
+   git clone https://github.com/Emirhan-Ozz/WordNerd.git
+   ```
+2. XAMPP Control Panel'den **Apache**'yi başlat. MySQL gerekmez.
+3. Tarayıcıda aç: <http://localhost/WordNerd/>
+
+Apache 80 dışında bir portta çalışıyorsa portu adrese ekle, örneğin `http://localhost:8080/WordNerd/`. MAMP'ta klasör `htdocs` içine konur, varsayılan adres `http://localhost:8888/WordNerd/` olur.
+
+Proje PHP 8 ile çalışır (8.5 ile denendi). Ayrı bir kurulum veya ayar dosyası yoktur; eksik veri dosyaları kendiliğinden oluşur.
+
+## Giriş
+
+- **Kullanıcı:** Hazır bir oyuncu hesabı yoktur. Giriş ekranındaki **Kayıt ol** bağlantısıyla birkaç saniyede hesap açılır. Kullanıcı adı 3-20 karakter, şifre en az 6 karakter olmalıdır.
+- **Admin:** Giriş ekranındaki **Admin girişi** sekmesi sadece yönetici hesaplarını kabul eder. Yöneticiler `config.php` içindeki `ADMINS` listesindedir ve oyunu normal kullanıcı gibi de oynayabilir.
+
+Yeni admin eklemek için önce şifrenin hash değeri üretilir, sonra listeye bir satır eklenir:
+
+```
+C:\xampp\php\php.exe -r "echo password_hash('yeni-sifre', PASSWORD_DEFAULT);"
+```
+
+```php
+define('ADMINS', [
+    'Encorist'  => '...',
+    'YeniAdmin' => 'üretilen hash',
+]);
+```
+
+Şifreler düz metin saklanmaz: `password_hash` ile hashlenir, girişte `password_verify` ile doğrulanır.
+
+## Veriler
+
+Bütün veriler `data/` klasöründeki JSON dosyalarında tutulur ve sadece PHP tarafından okunup yazılır.
+
+| Dosya | İçerik |
+|---|---|
+| `data/users.json` | Kullanıcılar ve şifre hashleri |
+| `data/notebook.json` | Kelime defteri kayıtları |
+| `data/scores.json` | Oyun sonuçları |
+| `data/challenges.json` | Meydan okumalar |
+| `data/notifications.json` | Bildirimler |
+| `data/definitions.json` | Sözlük önbelleği |
+| `data/words/` | Türkçe ve İngilizce kelime listeleri |
+
+- `data/` ve `includes/` klasörleri `.htaccess` ile tarayıcıdan erişime kapalıdır.
+- Bir JSON dosyası bozulursa üzerine yazılmaz, hangi dosyanın okunamadığı ekranda gösterilir.
+- Kullanıcı verileri `.gitignore` ile depo dışında tutulur; depoda sadece kelime listeleri vardır.
+
+Örnek kelime defteri kaydı:
+
+```json
+{
+    "id": "d9c3049ea088",
+    "username": "ornek_oyuncu",
+    "word": "elma",
+    "meaning": "Bir meyve",
+    "note": "",
+    "created_at": "2026-12-08T17:00:00+03:00",
+    "updated_at": null
+}
+```
+
+## localStorage
+
+Aşağıdaki tercihler tarayıcıda saklanır ve site yeniden açıldığında uygulanır:
+
+| Anahtar | Tercih |
+|---|---|
+| `wn_theme` | Tema |
+| `wn_ui_lang` | Arayüz dili |
+| `wn_colorblind` | Renk körü modu |
+| `wn_game_settings` | Oyun dili, modu ve zor mod |
+| `wn_lb_filter`, `wn_profile_*` | Liderlik ve profil filtreleri |
+| `wn_daily_*` | O günkü günlük oyunun tahminleri |
+
+Şifre, şifre hashi ve giriş yetkisi localStorage'da tutulmaz; giriş durumu PHP session ile yönetilir.
+
+## Bilinen eksikler
+
+- Kelime anlamları TDK ve Free Dictionary API'den gelir. İnternet yoksa oyun çalışır ama yeni anlamlar gösterilemez.
+- Veriler JSON dosyalarında olduğu için proje, aynı anda çok sayıda kullanıcının yazdığı bir ortam için tasarlanmamıştır.
+- Şifremi unuttum özelliği yoktur.
 
 ## Klasör yapısı
 
 ```
 WordNerd/
 ├── index.php            Oyun ekranı
-├── login.php            Kullanıcı girişi
-├── admin_login.php      Yönetici girişi
-├── guest.php            Misafir girişi
-├── register.php         Kayıt
+├── login.php            Kullanıcı girişi ve admin girişi
+├── register.php         Kayıt (yeni hesaplar oyuncu olur, yöneticiler config.php içindeki ADMINS listesindedir)
 ├── logout.php           Çıkış
+├── guest.php            Misafir girişi (GuestXXXX)
 ├── profile.php          Profil, avatar, ödüller, istatistikler
 ├── leaderboard.php      Günlük liderlik tablosu
 ├── search.php           @kullanıcı arama
 ├── follow.php           Takip et / takipten çık
 ├── follows.php          Takipçi ve takip edilen listeleri
-├── challenge.php        Meydan okuma sonuçları
+├── challenges.php       Meydan okuma oluşturma ve listeler
+├── challenge.php        Meydan okuma serisi: skor, turlar, katılma
 ├── notifications.php    Bildirimler
+├── notebook.php         Kelime defteri (ekleme, listeleme, düzenleme, silme)
 ├── settings.php         Hesap ayarları (şifre, hesabı silme)
-├── admin.php            Yönetim paneli (kelime ekle/düzenle/sil, sözlük, kullanıcılar, yedekleme, skorlar)
+├── admin.php            Yönetim paneli (kelimeler, sözlük, kullanıcılar, yedekleme, skorlar)
 ├── router.php           Sadece php -S için erişim kuralları
 ├── config.php           Ayarlar, session, include'lar
 ├── api/
-│   ├── game.php         Oyun API'si (start, guess, create_challenge)
+│   ├── game.php         Oyun API'si (start, guess)
 │   └── define.php       Kelime anlamı API'si
 ├── includes/
 │   ├── helpers.php      e(), lower(), upper(), letters(), json_response()
@@ -48,7 +138,8 @@ WordNerd/
 │   ├── rewards.php      Avatar, seri, puan, ödüller, liderlik
 │   ├── social.php       Takip sistemi ve kullanıcı arama
 │   ├── notifications.php Bildirimler
-│   ├── challenges.php   Meydan okumalar
+│   ├── challenges.php   Meydan okuma serileri (Bo1/Bo3/Bo5/Sınırsız, 2-4 oyuncu)
+│   ├── notebook.php     Kelime defteri kayıtları ve doğrulama
 │   ├── account.php      Şifre değiştirme, hesap silme
 │   ├── backup.php       Yedekleme ve geri yükleme
 │   ├── dictionary.php   TDK ve Free Dictionary API, önbellek
@@ -60,6 +151,7 @@ WordNerd/
 │   ├── definitions.json
 │   ├── challenges.json
 │   ├── notifications.json
+│   ├── notebook.json    Kelime defteri kayıtları (ilk kayıtta oluşur)
 │   ├── backups/         Sunucudaki otomatik yedekler
 │   └── words/words_{tr|en}_5.json
 └── assets/

@@ -96,7 +96,7 @@ function search_users(string $query): array
 
 function follow_button(string $me, string $target): string
 {
-    if ($me === $target) {
+    if ($me === $target || is_guest_name($me)) {
         return '';
     }
     $following = is_following($me, $target);
