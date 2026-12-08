@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config.php';
 $me = require_login();
 if (isset($_GET['u'])) {
-    $user = find_user_or_404($_GET['u']);
+    $user = find_user_or_404(get_text('u'));
 } else {
     $user = require_member();
 }

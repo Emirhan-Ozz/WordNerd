@@ -150,7 +150,7 @@ function start_game(array $user, string $lang, int $length, string $mode, bool $
     if ($mode === 'daily') {
         $done = find_daily_score($user['username'], $lang, $length, $today);
         if ($done !== null) {
-            $game = new_game($lang, $length, 'daily', $done['hard']);
+            $game = new_game($lang, $length, 'daily', $done['hard'], $done['answer'] ?? null);
             foreach ($done['words'] as $w) {
                 $game['rows'][] = ['word' => $w, 'marks' => evaluate_guess($w, $game['answer'])];
             }

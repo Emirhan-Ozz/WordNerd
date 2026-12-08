@@ -25,10 +25,8 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     <title><?= e($titleTr) ?> · WordNerd</title>
     <script>
         try {
-            var theme = localStorage.getItem('wn_theme') || 'classic';
-            if (theme === 'claude') { theme = 'chill'; localStorage.setItem('wn_theme', theme); }
-            document.documentElement.dataset.theme = theme;
-            if (localStorage.getItem('wn_colorblind') === 'on' || localStorage.getItem('wn_contrast') === 'high') { document.documentElement.dataset.colorblind = 'on'; }
+            document.documentElement.dataset.theme = localStorage.getItem('wn_theme') || 'classic';
+            if (localStorage.getItem('wn_colorblind') === 'on') { document.documentElement.dataset.colorblind = 'on'; }
             document.documentElement.lang = localStorage.getItem('wn_ui_lang') || 'tr';
         } catch (e) {}
     </script>
@@ -116,9 +114,8 @@ function page_footer(array $scripts = []): void
 }
 
 // Adresteki kullanıcıyı bulur. Yoksa 404 sayfası gösterip durur.
-function find_user_or_404($username): array
+function find_user_or_404(string $username): array
 {
-    $username = is_string($username) ? $username : '';
     $user = find_user($username);
     if ($user !== null) {
         return $user;

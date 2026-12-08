@@ -62,6 +62,7 @@ Bütün veriler `data/` klasöründeki JSON dosyalarında tutulur ve sadece PHP 
 | `data/challenges.json` | Meydan okumalar |
 | `data/notifications.json` | Bildirimler |
 | `data/definitions.json` | Sözlük önbelleği |
+| `data/daily.json` | Bugünün günlük kelimeleri |
 | `data/words/` | Türkçe ve İngilizce kelime listeleri |
 
 - `data/` ve `includes/` klasörleri `.htaccess` ile tarayıcıdan erişime kapalıdır.
@@ -143,7 +144,7 @@ Fonksiyonlar: [includes/auth.php](includes/auth.php)
 Fonksiyonlar: [includes/storage.php](includes/storage.php)
 
 - `read_json()` dosya yoksa boş liste döndürür. Dosya var ama bozuksa hata verir, böylece bozuk dosyanın üzerine boş liste yazılmaz.
-- `write_json()` veriyi JSON'a çevirip yazar. `LOCK_EX`, iki isteğin dosyaya aynı anda yazmasını önler.
+- `write_json()` veriyi JSON'a çevirip yazar. `LOCK_EX`, iki isteğin dosyaya aynı anda yazmasını önler. Yazma başarısız olursa hata verir ve kullanıcı "Kaydedilemedi" mesajını görür.
 
 ### Oyun
 
@@ -154,7 +155,7 @@ Arayüz: [assets/js/game.js](assets/js/game.js) · API: [api/game.php](api/game.
 3. `evaluate_guess()` renkleri bulur. Önce doğru yerdeki harfleri yeşil yapar, sonra kalan harflerden sarıları işaretler. Bu sıra sayesinde aynı harf fazladan sarı olmaz.
 4. Sonuç JSON olarak döner ve `game.js` tahtayı boyar.
 
-Gizli kelime session'da, yani sunucuda durur; oyun bitene kadar tarayıcıya gönderilmez. Günlük kelime `daily_word()` içinde tarihten hesaplandığı için aynı gün herkese aynı kelime çıkar.
+Gizli kelime session'da, yani sunucuda durur; oyun bitene kadar tarayıcıya gönderilmez. Günlük kelime `daily_word()` içinde tarihten hesaplanır ve `daily.json` dosyasına kaydedilir. Bu yüzden aynı gün herkese aynı kelime çıkar ve admin kelime listesini değiştirse bile o günün kelimesi değişmez.
 
 Puan `game_points()` ile hesaplanır: 1. denemede 6, 6. denemede 1 puan, zor modda +1.
 
@@ -241,6 +242,7 @@ WordNerd/
 │   ├── users.json
 │   ├── scores.json
 │   ├── definitions.json
+│   ├── daily.json       Bugünün günlük kelimeleri
 │   ├── challenges.json
 │   ├── notifications.json
 │   ├── notebook.json    Kelime defteri kayıtları (ilk kayıtta oluşur)

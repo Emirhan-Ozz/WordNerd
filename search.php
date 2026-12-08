@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config.php';
 $me = require_login();
 
-$q = trim((string)($_GET['q'] ?? ''));
+$q = trim(get_text('q'));
 $results = search_users($q);
 
 page_header('search', 'Ara', '');

@@ -7,13 +7,13 @@ $error = null;
 $old = ['kind' => '', 'lang' => 'tr', 'format' => 'bo3', 'size' => 3, 'hard' => false, 'invite' => []];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $kind = (string)($_POST['kind'] ?? '');
-    $invite = array_values(array_filter(array_map('strval', (array)($_POST['invite'] ?? [])), fn($n) => trim($n) !== ''));
+    $kind = post_text('kind');
+    $invite = array_values(array_filter((array)($_POST['invite'] ?? []), fn($n) => is_string($n) && trim($n) !== ''));
     $size = $kind === 'group' ? (int)($_POST['size'] ?? 3) : 2;
     $old = [
         'kind'   => $kind,
-        'lang'   => (string)($_POST['lang'] ?? 'tr'),
-        'format' => (string)($_POST['format'] ?? 'bo3'),
+        'lang'   => post_text('lang'),
+        'format' => post_text('format'),
         'size'   => $size,
         'hard'   => !empty($_POST['hard']),
         'invite' => $invite,
@@ -33,9 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (!$old['invite'] && isset($_GET['invite'])) {
+if (!$old['invite'] && get_text('invite') !== '') {
     $old['kind'] = 'friend';
-    $old['invite'] = [(string)$_GET['invite']];
+    $old['invite'] = [get_text('invite')];
 }
 
 $friends = $guest ? [] : array_values(array_unique(array_merge(following_of($me['username']), followers_of($me['username']))));

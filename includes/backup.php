@@ -23,10 +23,10 @@ function save_auto_backup(): string
 {
     $dir = DATA_DIR . '/backups';
     if (!is_dir($dir)) {
-        mkdir($dir, 0775, true);
+        @mkdir($dir, 0775, true);
     }
     $name = 'auto-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.json';
-    file_put_contents($dir . '/' . $name, json_encode(make_backup(), JSON_UNESCAPED_UNICODE), LOCK_EX);
+    write_json('backups/' . $name, make_backup());
 
     $all = list_auto_backups();
     foreach (array_slice($all, BACKUP_KEEP) as $old) {

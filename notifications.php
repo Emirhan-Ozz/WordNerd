@@ -23,9 +23,7 @@ page_header('notifications', 'Bildirimler', '');
                 if (strpos($n['type'], 'challenge_') === 0) {
                     $href = 'challenge.php?id=' . rawurlencode($n['data']['id']);
                 }
-                if ($n['type'] === 'challenge_done') {
-                    $params['r'] = $n['data']['won'] ? $n['data']['attempts'] . '/' . MAX_GUESSES : 'X/' . MAX_GUESSES;
-                } elseif ($n['type'] === 'challenge_invite') {
+                if ($n['type'] === 'challenge_invite') {
                     $params['f'] = format_label($n['data']['format']);
                     $params['n'] = $n['data']['size'];
                 } elseif ($n['type'] === 'passed') {

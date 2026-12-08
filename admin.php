@@ -5,7 +5,7 @@ $me = require_admin();
 $tab    = in_array($_GET['tab'] ?? '', ['words', 'dict', 'users', 'scores', 'backup'], true) ? $_GET['tab'] : 'words';
 $lang   = in_array($_GET['lang'] ?? '', LANGS, true) ? $_GET['lang'] : 'tr';
 $length = 5;
-$q      = trim((string)($_GET['q'] ?? ''));
+$q      = trim(get_text('q'));
 
 $alphabet = [
     'tr' => '/^[abcçdefgğhıijklmnoöprsştuüvyz]+$/u',
@@ -109,12 +109,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
 
         case 'backup_get':
-            $content = read_auto_backup((string)($_POST['name'] ?? ''));
+            $content = read_auto_backup(post_text('name'));
             if ($content === null) {
                 back('err_backup_invalid', 'error');
             }
             header('Content-Type: application/json; charset=utf-8');
-            header('Content-Disposition: attachment; filename="wordnerd-' . basename((string)$_POST['name']) . '"');
+            header('Content-Disposition: attachment; filename="wordnerd-' . basename(post_text('name')) . '"');
             echo $content;
             exit;
 

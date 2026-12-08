@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config.php';
 
 $current = current_user();
-$next = safe_next((string)($_POST['next'] ?? $_GET['next'] ?? 'index.php'));
+$next = safe_next(post_text('next') ?: get_text('next'));
 if ($current !== null && !is_guest($current)) {
     header('Location: ' . $next);
     exit;

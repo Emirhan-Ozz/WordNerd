@@ -11,6 +11,13 @@ function post_text(string $key): string
     return is_string($value) ? $value : '';
 }
 
+// Adresteki (GET) değeri metin olarak okur. Yanlış tipte gelen değer boş sayılır.
+function get_text(string $key): string
+{
+    $value = $_GET[$key] ?? '';
+    return is_string($value) ? $value : '';
+}
+
 function lower(string $text, string $lang): string
 {
     $text = trim($text);

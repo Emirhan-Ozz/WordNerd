@@ -11,7 +11,7 @@ function notebook_back(string $msgKey, string $type = 'success'): void
 }
 
 $error  = null;
-$editId = is_string($_GET['edit'] ?? null) ? $_GET['edit'] : '';
+$editId = get_text('edit');
 $form   = ['word' => '', 'meaning' => '', 'note' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'delete') {
-        delete_note($id, $name) ? notebook_back('msg_note_deleted') : notebook_back('err_note_save', 'error');
+        delete_note($id, $name) ? notebook_back('msg_note_deleted') : notebook_back('err_not_found', 'error');
     }
 
     $form   = note_input($_POST);
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ok) {
             notebook_back($action === 'add' ? 'msg_note_added' : 'msg_note_updated');
         }
-        $error = 'err_note_save';
+        $error = 'err_not_found';
     }
 } elseif ($editId !== '') {
     $form = find_note($editId, $name);
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
-$q     = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$q     = trim(get_text('q'));
 $all   = notes_of($name);
 $notes = $q === '' ? $all : array_filter($all, fn($n) => mb_stripos($n['word'] . ' ' . $n['meaning'], $q, 0, 'UTF-8') !== false);
 

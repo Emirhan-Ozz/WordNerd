@@ -1,6 +1,7 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', '1');
+ini_set('display_errors', '0'); // hatalar ekrana değil, sunucunun hata kaydına yazılır
+ini_set('log_errors', '1');
 
 date_default_timezone_set('Europe/Istanbul');
 
@@ -51,10 +52,13 @@ require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/filters.php';
 
 set_exception_handler(function (Throwable $ex): void {
-    if (!$ex instanceof StorageException) {
-        throw $ex;
+    if ($ex instanceof StorageException) {
+        show_storage_error($ex);
+        return;
     }
-    show_storage_error($ex);
+    error_log((string)$ex);
+    http_response_code(500);
+    echo 'Beklenmeyen bir hata oluştu. Sayfayı yenileyip tekrar dene.';
 });
 
 sync_admins();

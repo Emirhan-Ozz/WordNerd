@@ -3,13 +3,13 @@ require_once __DIR__ . '/config.php';
 $me = require_login();
 $name = $me['username'];
 
-$challenge = get_challenge((string)($_GET['id'] ?? ''));
+$challenge = get_challenge(get_text('id'));
 if ($challenge === null) {
     http_response_code(404);
 }
 
 if ($challenge !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = (string)($_POST['action'] ?? '');
+    $action = post_text('action');
     $ok = check_csrf();
     if ($ok && $action === 'join') {
         $ok = join_challenge($challenge, $me);

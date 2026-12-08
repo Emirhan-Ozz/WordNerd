@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config.php';
 $me = require_member();
 
-$target = (string)($_POST['target'] ?? '');
+$target = post_text('target');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_csrf()) {
     set_follow($me['username'], $target, ($_POST['action'] ?? '') === 'follow');
 }

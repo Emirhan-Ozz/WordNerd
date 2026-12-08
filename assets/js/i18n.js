@@ -188,7 +188,6 @@ const I18N = {
     notifications: "Bildirimler",
     no_notifications: "Henüz bildirim yok.",
     notif_follow: "{u} seni takip etmeye başladı.",
-    notif_challenge_done: "{u} meydan okumanı tamamladı: {r}",
     notif_passed: "{u} liderlikte seni geçti ({p} puan).",
     settings: "Ayarlar",
     change_password: "Şifre değiştir",
@@ -333,7 +332,7 @@ const I18N = {
     note_exists: "Zaten defterinde ✓",
     err_storage: "Veri dosyası okunamadı. Dosyanın üzerine yazılmadı.",
     err_not_found: "Kayıt bulunamadı, hiçbir şey değiştirilmedi.",
-    err_note_save: "Kayıt dosyaya yazılamadı, tekrar dene.",
+    err_storage_write: "Kaydedilemedi, veri dosyasına yazılamadı.",
   },
 
   en: {
@@ -525,7 +524,6 @@ const I18N = {
     notifications: "Notifications",
     no_notifications: "No notifications yet.",
     notif_follow: "{u} started following you.",
-    notif_challenge_done: "{u} finished your challenge: {r}",
     notif_passed: "{u} passed you on the leaderboard ({p} points).",
     settings: "Settings",
     change_password: "Change password",
@@ -670,7 +668,7 @@ const I18N = {
     note_exists: "Already in your notebook ✓",
     err_storage: "A data file could not be read. It was not overwritten.",
     err_not_found: "Entry not found, nothing was changed.",
-    err_note_save: "The entry could not be saved, try again.",
+    err_storage_write: "Not saved, the data file could not be written.",
   },
 };
 

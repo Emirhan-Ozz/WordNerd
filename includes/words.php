@@ -24,12 +24,24 @@ function is_valid_word(string $word, string $lang, int $length): bool
         && in_array($word, $words['valid'], true);
 }
 
-function daily_word(string $lang, int $length, ?string $date = null): string
+// Günün kelimesi tarihten hesaplanır ve ilk seçildiğinde daily.json'a yazılır.
+// Böylece admin gün içinde kelime eklese veya silse de o günün kelimesi değişmez.
+function daily_word(string $lang, int $length): string
 {
-    $date    = $date ?? date('Y-m-d');
-    $answers = load_words($lang, $length)['answers'];
-    $index   = crc32("wordnerd-{$date}-{$lang}-{$length}") % count($answers);
-    return $answers[$index];
+    $today = date('Y-m-d');
+    $key   = "{$lang}_{$length}";
+    $saved = read_json('daily.json');
+    if (($saved['date'] ?? '') !== $today) {
+        $saved = ['date' => $today, 'words' => []];
+    }
+
+    if (!isset($saved['words'][$key])) {
+        $answers = load_words($lang, $length)['answers'];
+        $index   = crc32("wordnerd-{$today}-{$lang}-{$length}") % count($answers);
+        $saved['words'][$key] = $answers[$index];
+        write_json('daily.json', $saved);
+    }
+    return $saved['words'][$key];
 }
 
 function random_word(string $lang, int $length): string

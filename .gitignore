@@ -3,5 +3,6 @@ data/scores.json
 data/challenges.json
 data/notifications.json
 data/notebook.json
+data/daily.json
 data/definitions.json
 data/backups/

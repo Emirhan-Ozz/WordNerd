@@ -27,10 +27,7 @@
       const on = root.dataset.colorblind !== 'on';
       if (on) root.dataset.colorblind = 'on';
       else delete root.dataset.colorblind;
-      try {
-        localStorage.setItem('wn_colorblind', on ? 'on' : 'off');
-        localStorage.removeItem('wn_contrast');
-      } catch (e) {}
+      try { localStorage.setItem('wn_colorblind', on ? 'on' : 'off'); } catch (e) {}
       sync();
       document.dispatchEvent(new Event('wn:colorblindchange'));
     });

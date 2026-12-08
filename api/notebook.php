@@ -28,7 +28,5 @@ if ($error !== null) {
 if (in_array($fields['word'], array_column(notes_of($user['username']), 'word'), true)) {
     json_response(['ok' => false, 'error' => 'note_exists'], 409);
 }
-if (!add_note($user['username'], $fields)) {
-    json_response(['ok' => false, 'error' => 'err_note_save'], 500);
-}
+add_note($user['username'], $fields);
 json_response(['ok' => true]);
