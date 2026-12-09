@@ -132,6 +132,8 @@ function find_user_or_404(string $username): array
 // Yönetici olmayan biri admin sayfasını açınca gösterilen 403 sayfası. Renkler o anki temadan gelir.
 function admin_denied_page(): void
 {
+    $user = current_user();
+    $guest = $user !== null && is_guest($user);
     http_response_code(403);
     page_header('denied_title', 'Yetkisiz giriş');
     ?>
@@ -144,6 +146,9 @@ function admin_denied_page(): void
     <p class="muted" data-i18n="denied_text">Bu sayfayı sadece yöneticiler görebilir. Sen en iyisi kelimene dön.</p>
     <div class="denied-actions">
         <a class="btn primary" href="index.php" data-i18n="denied_back">Oyuna dön</a>
+        <?php if ($guest): ?>
+            <a class="btn" href="register.php" data-i18n="register_link">Kayıt ol</a>
+        <?php endif; ?>
         <form method="post" action="logout.php">
             <?= csrf_field() ?>
             <input type="hidden" name="to" value="admin">

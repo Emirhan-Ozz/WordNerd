@@ -4,7 +4,7 @@ require_once __DIR__ . '/config.php';
 $current = current_user();
 $next = safe_next(post_text('next') ?: get_text('next'));
 if ($current !== null && !is_guest($current)) {
-    header('Location: ' . $next);
+    header('Location: ' . landing_page($next));
     exit;
 }
 
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!check_csrf()) {
         $error = 'err_csrf';
     } elseif (login_user($username, post_text('password'), $adminMode)) {
-        header('Location: ' . ($adminMode && $next === 'index.php' ? 'admin.php' : $next));
+        header('Location: ' . ($adminMode && $next === 'index.php' ? 'admin.php' : landing_page($next)));
         exit;
     } else {
         $error = $adminMode ? 'err_admin_login' : 'err_login';

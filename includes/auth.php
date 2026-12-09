@@ -111,6 +111,17 @@ function safe_next(string $next): string
     return preg_match('/^[a-z_]+\.php(\?[A-Za-z0-9_=&%.\-]*)?$/', $next) ? $next : 'index.php';
 }
 
+// Girişten sonra gidilecek sayfa. Yönetici olmayanı admin sayfasına değil ana sayfaya yollar;
+// HOP sayfası sadece admin.php adresi elle açıldığında çıkar.
+function landing_page(string $next): string
+{
+    $user = current_user();
+    if (strpos($next, 'admin.php') === 0 && ($user === null || $user['role'] !== 'admin')) {
+        return 'index.php';
+    }
+    return $next;
+}
+
 function current_page(): string
 {
     $query = $_SERVER['QUERY_STRING'] ?? '';
