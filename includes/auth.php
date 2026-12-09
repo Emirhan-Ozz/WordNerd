@@ -158,12 +158,12 @@ function require_member(): array
     return $user;
 }
 
+// Giriş yapmamış kişiyi girişe yollar; giriş yapmış ama yönetici olmayana temalı 403 sayfası gösterir.
 function require_admin(): array
 {
-    $user = require_member();
+    $user = require_login();
     if ($user['role'] !== 'admin') {
-        http_response_code(403);
-        exit('403 - Bu sayfa sadece yöneticiler içindir.');
+        admin_denied_page();
     }
     return $user;
 }

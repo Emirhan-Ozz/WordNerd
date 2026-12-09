@@ -785,3 +785,16 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 }
 @media (max-width: 1300px) { .board { --around: 415px; } }
 @media (max-width: 640px) { .board { --around: 555px; } }
+
+.denied { max-width: 520px; margin: 48px auto; text-align: center; padding: 32px 24px; box-shadow: var(--shadow), 0 0 40px var(--glow); }
+.denied h2 { margin: 14px 0 8px; }
+.denied-tiles { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.denied-tiles span { width: 52px; height: 52px; border: 2px solid var(--tile-border); display: grid; place-items: center; border-radius: 6px; font-size: 1.7rem; font-weight: 800; color: #fff; animation: flip .5s ease both; }
+.denied-tiles .absent { background: var(--absent); border-color: var(--absent); }
+[data-theme] .denied-tiles .absent { border-color: var(--tile-border); }
+.denied-tiles .present { background: var(--present); border-color: var(--present); box-shadow: 0 0 14px var(--present-glow, transparent); }
+.denied-tiles span:nth-child(2) { animation-delay: .12s; }
+.denied-tiles span:nth-child(3) { animation-delay: .24s; }
+.denied-tiles span:nth-child(4) { animation-delay: .36s; }
+.denied-lock { color: var(--accent); animation: shake .5s ease .6s; }
+.denied-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }

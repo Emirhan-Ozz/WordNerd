@@ -135,7 +135,7 @@ Fonksiyonlar: [includes/auth.php](includes/auth.php)
 
 - **Kayıt:** `register_user()` bilgileri kontrol eder ve şifreyi `password_hash()` ile hashleyip `users.json` dosyasına yazar.
 - **Giriş:** `login_user()` kullanıcıyı bulur, şifreyi `password_verify()` ile doğrular ve kullanıcı adını session'a yazar. Admin girişinde hesabın rolüne de bakılır.
-- **Koruma:** `require_login()` giriş yapmayanı giriş sayfasına gönderir. `require_member()` misafirleri, `require_admin()` yönetici olmayanları durdurur.
+- **Koruma:** `require_login()` giriş yapmayanı giriş sayfasına gönderir. `require_member()` misafirleri, `require_admin()` yönetici olmayanlara o anki temayla bir 403 sayfası gösterir ("HOP nereye kardeşim, burası admin girişi!").
 - **Çıkış:** `logout_user()` session'ı temizler, korunan sayfalar tekrar kapanır.
 - **Adminler:** `sync_admins()` kullanıcı dosyasını `config.php` içindeki `ADMINS` listesiyle eşitler.
 

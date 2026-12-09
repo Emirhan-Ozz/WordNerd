@@ -129,6 +129,33 @@ function find_user_or_404(string $username): array
     exit;
 }
 
+// Yönetici olmayan biri admin sayfasını açınca gösterilen 403 sayfası. Renkler o anki temadan gelir.
+function admin_denied_page(): void
+{
+    http_response_code(403);
+    page_header('denied_title', 'Yetkisiz giriş');
+    ?>
+<section class="card denied">
+    <div class="denied-tiles" aria-hidden="true">
+        <span class="absent">H</span><span class="present">O</span><span class="absent">P</span><span class="present">!</span>
+    </div>
+    <svg class="denied-lock" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <h2 data-i18n="denied_title">HOP nereye kardeşim, burası admin girişi!</h2>
+    <p class="muted" data-i18n="denied_text">Bu sayfayı sadece yöneticiler görebilir. Sen en iyisi kelimene dön.</p>
+    <div class="denied-actions">
+        <a class="btn primary" href="index.php" data-i18n="denied_back">Oyuna dön</a>
+        <form method="post" action="logout.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="to" value="admin">
+            <button class="btn ghost" data-i18n="denied_switch">Çıkış yap, admin olarak gir</button>
+        </form>
+    </div>
+</section>
+    <?php
+    page_footer();
+    exit;
+}
+
 function guest_box(string $next): string
 {
     return '<form method="post" action="guest.php" class="guest-form">' . csrf_field()
