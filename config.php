@@ -7,10 +7,15 @@ date_default_timezone_set('Europe/Istanbul');
 
 define('DATA_DIR',  __DIR__ . '/data');
 
+// Sunucuya özel ayarlar (GitHub'a gönderilmez). Varsa buradaki ADMINS yerine oradaki geçerli olur.
+if (is_file(__DIR__ . '/config.local.php')) {
+    require __DIR__ . '/config.local.php';
+}
+
 // Yönetici hesapları: 'kullanıcı adı' => password_hash çıktısı.
 // Yeni yönetici eklemek için buraya bir satır ekle; hesap ilk sayfa açılışında oluşur.
 // Aynı adlı bir oyuncu varsa yönetici olur ve şifresi buradaki şifreye döner.
-define('ADMINS', [
+defined('ADMINS') || define('ADMINS', [
     'Encorist' => '$2y$12$6kM8FXI2Rlt.6d7MWf/AMeWyWufiNk3lDjQPocI8e.kD9IhnDdRLO',
 ]);
 
@@ -24,10 +29,12 @@ define('CHALLENGE_SIZES',   [2, 3, 4]);
 
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 if (session_status() === PHP_SESSION_NONE) {
+    $https = !in_array($_SERVER['HTTPS'] ?? '', ['', 'off'], true) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME);
     session_set_cookie_params([
         'lifetime' => SESSION_LIFETIME,
         'path'     => '/',
+        'secure'   => $https, // site https ile açıldıysa çerez sadece https'te gönderilir
         'httponly' => true,
         'samesite' => 'Lax',
     ]);

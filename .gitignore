@@ -6,3 +6,5 @@ data/notebook.json
 data/daily.json
 data/definitions.json
 data/backups/
+config.local.php
+yukle/
