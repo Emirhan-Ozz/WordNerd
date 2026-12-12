@@ -1,4 +1,12 @@
 <?php
+// CSS/JS adresine dosyanın değişme zamanını ekler (style.css?v=...). Dosya güncellenince adres değişir,
+// tarayıcı da önbellekteki eski dosya yerine yenisini indirir.
+function asset_url(string $path): string
+{
+    $time = @filemtime(__DIR__ . '/../' . $path);
+    return $path . ($time ? '?v=' . $time : '');
+}
+
 function page_header(string $titleKey, string $titleTr, string $active = ''): void
 {
     $user = current_user();
@@ -30,7 +38,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             document.documentElement.lang = localStorage.getItem('wn_ui_lang') || 'tr';
         } catch (e) {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%236aaa64'/><text x='16' y='23' font-size='20' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>">
 </head>
 <body>
@@ -108,12 +116,8 @@ function page_footer(array $scripts = []): void
     ?>
 </main>
 <footer class="footer">WordNerd · Made by Emirhan Öz</footer>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/common.js"></script>
-<script src="assets/js/avatar.js"></script>
-<script src="assets/js/suggest.js"></script>
-<?php foreach ($scripts as $src): ?>
-<script src="<?= e($src) ?>"></script>
+<?php foreach (array_merge(['assets/js/i18n.js', 'assets/js/common.js', 'assets/js/avatar.js', 'assets/js/suggest.js'], $scripts) as $src): ?>
+<script src="<?= e(asset_url($src)) ?>"></script>
 <?php endforeach; ?>
 </body>
 </html>
