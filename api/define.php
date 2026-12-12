@@ -8,7 +8,7 @@ if (current_user() === null) {
 $lang = get_text('lang');
 $word = lower(get_text('word'), $lang);
 
-if (!in_array($lang, LANGS, true) || !in_array($word, load_words($lang, 5)['answers'], true)) {
+if (!in_array($lang, LANGS, true) || !in_array($word, load_words($lang)['answers'], true)) {
     json_response(['ok' => false, 'error' => 'err_bad_request'], 400);
 }
 

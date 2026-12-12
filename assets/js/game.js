@@ -15,9 +15,8 @@
   const board = $('board'), keyboard = $('keyboard'), toast = $('toast'), sub = $('gameSub');
   const dialog = $('resultDialog');
 
-  const settings = Object.assign({ lang: 'tr', length: 5, mode: 'daily', hard: false },
-                                 WN.store.get('wn_game_settings', {}));
-  settings.length = 5;
+  const stored = WN.store.get('wn_game_settings', {});
+  const settings = { lang: stored.lang === 'en' ? 'en' : 'tr', mode: stored.mode === 'unlimited' ? 'unlimited' : 'daily', hard: !!stored.hard };
 
   const challengeId = new URLSearchParams(location.search).get('challenge');
   if (challengeId) document.body.classList.add('challenge-mode');
@@ -31,7 +30,7 @@
   const up = s => s.toLocaleUpperCase(locale());
   const low = s => s.toLocaleLowerCase(locale());
   // Kullanıcı adı anahtarda olmalı, yoksa aynı tarayıcıdaki başka hesaba geçer.
-  const dailyKey = () => `wn_daily_${dialog.dataset.user}_${settings.lang}_${settings.length}`;
+  const dailyKey = () => `wn_daily_${dialog.dataset.user}_${settings.lang}`;
 
   function showToast(text, ms = 1800) {
     toast.textContent = text;
@@ -177,9 +176,10 @@
 
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName) && e.key === 'Enter') return;
-    const ae = document.activeElement;
-    if (['SELECT', 'TEXTAREA'].includes(ae.tagName) || (ae.tagName === 'INPUT' && ae.type !== 'checkbox')) return;
+    // Odak bir form alanındaysa tuşlar oyuna gitmez; düğme ve onay kutusunda sadece Enter onlarındır.
+    const tag = document.activeElement.tagName;
+    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(tag) && e.key === 'Enter') return;
+    if (['SELECT', 'TEXTAREA'].includes(tag) || (tag === 'INPUT' && document.activeElement.type !== 'checkbox')) return;
     if (dialog.open) return;
     if (e.key === 'Enter') { e.preventDefault(); press('enter'); }
     else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
@@ -355,7 +355,7 @@
     const def = definitions[key];
     if (!def || !def.found) {
       // Sözlükte anlam yoksa kullanıcı anlamı defter sayfasında kendisi yazar.
-      location.href = 'notebook.php?word=' + encodeURIComponent(word);
+      location.href = 'notebook.php?lang=' + state.lang + '&word=' + encodeURIComponent(word);
       return;
     }
     setNoteButton('note_adding', true);
@@ -367,7 +367,7 @@
           'Content-Type': 'application/json',
           'X-CSRF': document.querySelector('meta[name="csrf"]').content,
         },
-        body: JSON.stringify({ word, meaning: [...def.meanings[0].text].slice(0, 200).join('') }),
+        body: JSON.stringify({ word, lang: state.lang, meaning: [...def.meanings[0].text].slice(0, 200).join('') }),
       });
       const data = await res.json();
       result = data.ok ? 'note_added' : data.error;
@@ -400,7 +400,6 @@
     loadDefinition().then(() => setNoteButton(noted || 'note_add_btn', !!noted));
   }
 
-
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -421,9 +420,10 @@
 
   $('shareBtn').addEventListener('click', () => copy(shareText()));
   if (noteBtn) noteBtn.addEventListener('click', addToNotebook);
-  $('newGameBtn').addEventListener('click', () => { dialog.close(); start(true); });
-
-  $('nextRoundBtn').addEventListener('click', () => { dialog.close(); start(true); });
+  // "Yeni oyun" (sınırsız mod) ve "Sonraki tur" (meydan okuma) aynı işi yapar: yeni kelimeyle başlar.
+  for (const id of ['newGameBtn', 'nextRoundBtn']) {
+    $(id).addEventListener('click', () => { dialog.close(); start(true); });
+  }
   $('closeDialogBtn').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     if (state && state.status === 'lost' && !revealed) {

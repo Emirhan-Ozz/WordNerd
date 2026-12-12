@@ -20,7 +20,9 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
         <?php filter_form($f, 'wn_lb_filter'); ?>
     </div>
 
-    <?php if (!$rows): ?>
+    <?php if (!$rows && array_filter($f)): ?>
+        <p class="muted" data-i18n="filter_no_match">Seçilen filtreye uygun kayıt bulunamadı.</p>
+    <?php elseif (!$rows): ?>
         <p class="muted" data-i18n="no_games">Henüz oyun yok.</p>
     <?php else: ?>
         <div class="table-wrap">

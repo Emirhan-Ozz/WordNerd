@@ -7,7 +7,8 @@ date_default_timezone_set('Europe/Istanbul');
 
 define('DATA_DIR',  __DIR__ . '/data');
 
-// Sunucuya özel ayarlar (GitHub'a gönderilmez). Varsa buradaki ADMINS yerine oradaki geçerli olur.
+// Sunucuya özel ayarlar (GitHub'a gönderilmez). Varsa buradaki ADMINS ve DEMO_USERS yerine oradakiler geçerli olur.
+// Örnek: config.local.example.php
 if (is_file(__DIR__ . '/config.local.php')) {
     require __DIR__ . '/config.local.php';
 }
@@ -19,8 +20,14 @@ defined('ADMINS') || define('ADMINS', [
     'Encorist' => '$2y$12$6kM8FXI2Rlt.6d7MWf/AMeWyWufiNk3lDjQPocI8e.kD9IhnDdRLO',
 ]);
 
+// Hazır deneme (demo) hesapları: rolü oyuncudur, şifresi buradaki şifrede sabit kalır.
+// GoncaHocam / php7227
+defined('DEMO_USERS') || define('DEMO_USERS', [
+    'GoncaHocam' => '$2y$10$MG2m5XxI0FD9HTPdNrixpOYWrw7iYreMB60qQH/5.WEsHRHcrHDe2',
+]);
+
 define('LANGS',       ['tr', 'en']);
-define('LENGTHS',     [5]);
+define('WORD_LENGTH', 5);
 define('MODES',       ['daily', 'unlimited']);
 define('MAX_GUESSES', 6);
 
@@ -68,4 +75,4 @@ set_exception_handler(function (Throwable $ex): void {
     echo 'Beklenmeyen bir hata oluştu. Sayfayı yenileyip tekrar dene.';
 });
 
-sync_admins();
+sync_accounts();

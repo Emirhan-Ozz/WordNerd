@@ -4,7 +4,6 @@ $me = require_admin();
 
 $tab    = in_array($_GET['tab'] ?? '', ['words', 'dict', 'users', 'scores', 'backup'], true) ? $_GET['tab'] : 'words';
 $lang   = in_array($_GET['lang'] ?? '', LANGS, true) ? $_GET['lang'] : 'tr';
-$length = 5;
 $q      = trim(get_text('q'));
 
 $alphabet = [
@@ -14,7 +13,7 @@ $alphabet = [
 
 function back(string $msgKey, string $type = 'success'): void
 {
-    $_SESSION['flash'] = [$msgKey, $type];
+    flash($msgKey, $type);
     header('Location: admin.php?' . ($_SERVER['QUERY_STRING'] ?? ''));
     exit;
 }
@@ -24,15 +23,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         back('err_csrf', 'error');
     }
     $action = $_POST['action'] ?? '';
-    $file   = "words/words_{$lang}_{$length}.json";
+    $file   = words_file($lang);
 
     switch ($action) {
         case 'add_word':
             $word = lower(post_text('word'), $lang);
-            if (mb_strlen($word, 'UTF-8') !== $length || !preg_match($alphabet[$lang], $word)) {
+            if (mb_strlen($word, 'UTF-8') !== WORD_LENGTH || !preg_match($alphabet[$lang], $word)) {
                 back('err_word_format', 'error');
             }
-            $words = load_words($lang, $length);
+            $words = load_words($lang);
             if (in_array($word, $words['answers'], true)) {
                 back('err_word_exists', 'error');
             }
@@ -47,12 +46,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'edit_word':
             $old   = lower(post_text('old_word'), $lang);
             $new   = lower(post_text('new_word'), $lang);
-            $words = load_words($lang, $length);
+            $words = load_words($lang);
             $pos   = array_search($old, $words['answers'], true);
             if ($pos === false) {
                 back('err_not_found', 'error');
             }
-            if (mb_strlen($new, 'UTF-8') !== $length || !preg_match($alphabet[$lang], $new)) {
+            if (mb_strlen($new, 'UTF-8') !== WORD_LENGTH || !preg_match($alphabet[$lang], $new)) {
                 back('err_word_format', 'error');
             }
             if (in_array($new, $words['answers'], true)) {
@@ -68,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         case 'remove_word':
             $word  = post_text('word');
-            $words = load_words($lang, $length);
+            $words = load_words($lang);
             if (!in_array($word, $words['answers'], true)) {
                 back('err_not_found', 'error');
             }
@@ -88,14 +87,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'dict_remove':
             $dlang = in_array($_POST['lang'] ?? '', LANGS, true) ? $_POST['lang'] : 'tr';
             $word  = post_text('word');
-            $words = load_words($dlang, 5);
+            $words = load_words($dlang);
             $inList = in_array($word, $words['answers'], true);
             if ($inList && count($words['answers']) <= 1) {
                 back('err_last_word', 'error');
             }
             if ($inList) {
                 $words['answers'] = array_values(array_diff($words['answers'], [$word]));
-                write_json("words/words_{$dlang}_5.json", $words);
+                write_json(words_file($dlang), $words);
             }
             if (!mark_definition_reviewed($dlang, $word) && !$inList) {
                 back('err_not_found', 'error');
@@ -146,6 +145,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($target['role'] === 'admin') {
                 back('err_admin_fixed', 'error');
             }
+            if (is_fixed_account($target['username'])) {
+                back('err_demo_fixed', 'error');
+            }
             delete_account($target['username']);
             back('msg_deleted');
 
@@ -161,9 +163,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     back('err_bad_request', 'error');
 }
 
-$flash = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
-
 page_header('nav_admin', 'Yönetim', 'admin.php');
 ?>
 <section class="card">
@@ -177,10 +176,9 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
             <a href="?tab=scores" class="<?= $tab === 'scores' ? 'active' : '' ?>" data-i18n="tab_scores">Skorlar</a>
         </nav>
     </div>
-    <?= $flash ? alert_box($flash[0], $flash[1]) : '' ?>
 
 <?php if ($tab === 'words'):
-    $words   = load_words($lang, $length);
+    $words   = load_words($lang);
     $answers = $words['answers'];
     if ($q !== '') {
         $needle  = lower($q, $lang);
@@ -206,7 +204,7 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
     <form method="post" class="filters">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="add_word">
-        <input name="word" required maxlength="<?= $length ?>" minlength="<?= $length ?>"
+        <input name="word" required maxlength="<?= WORD_LENGTH ?>" minlength="<?= WORD_LENGTH ?>"
                placeholder="Yeni kelime" data-i18n-placeholder="new_word">
         <button class="btn primary small" data-i18n="add">Ekle</button>
     </form>
@@ -214,9 +212,9 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
     <form method="post" class="filters">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="edit_word">
-        <input name="old_word" required maxlength="<?= $length ?>" minlength="<?= $length ?>"
+        <input name="old_word" required maxlength="<?= WORD_LENGTH ?>" minlength="<?= WORD_LENGTH ?>"
                placeholder="Değişecek kelime" data-i18n-placeholder="old_word">
-        <input name="new_word" required maxlength="<?= $length ?>" minlength="<?= $length ?>"
+        <input name="new_word" required maxlength="<?= WORD_LENGTH ?>" minlength="<?= WORD_LENGTH ?>"
                placeholder="Yeni hali" data-i18n-placeholder="new_word_value">
         <button class="btn small" data-i18n="update">Güncelle</button>
     </form>
@@ -334,7 +332,7 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
                 <td><?= $counts[$u['username']] ?? 0 ?></td>
                 <td><?= e(substr($u['created_at'], 0, 10)) ?></td>
                 <td class="row-actions">
-                    <?php if ($u['role'] !== 'admin'): ?>
+                    <?php if (!is_fixed_account($u['username'])): ?>
                     <form method="post">
                         <?= csrf_field() ?>
                         <input type="hidden" name="username" value="<?= e($u['username']) ?>">

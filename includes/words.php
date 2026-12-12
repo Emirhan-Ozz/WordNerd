@@ -1,51 +1,45 @@
 <?php
-function is_valid_mode(string $lang, int $length): bool
+// Kelime listesi: 'answers' cevap olabilecek kelimeler, 'valid' tahmin olarak kabul edilen kelimeler.
+function words_file(string $lang): string
 {
-    return in_array($lang, LANGS, true) && in_array($length, LENGTHS, true);
+    return "words/words_{$lang}_" . WORD_LENGTH . '.json';
 }
 
-function load_words(string $lang, int $length): array
+function load_words(string $lang): array
 {
     static $cache = [];
-    $key = "{$lang}_{$length}";
-
-    if (!isset($cache[$key])) {
-        $cache[$key] = read_json("words/words_{$key}.json", ['answers' => [], 'valid' => []]);
+    if (!isset($cache[$lang])) {
+        $cache[$lang] = read_json(words_file($lang), ['answers' => [], 'valid' => []]);
     }
-    return $cache[$key];
+    return $cache[$lang];
 }
 
-function is_valid_word(string $word, string $lang, int $length): bool
+function is_valid_word(string $word, string $lang): bool
 {
-    $words = load_words($lang, $length);
-    $word  = lower($word, $lang);
-
-    return mb_strlen($word, 'UTF-8') === $length
-        && in_array($word, $words['valid'], true);
+    return in_array(lower($word, $lang), load_words($lang)['valid'], true);
 }
 
 // Günün kelimesi tarihten hesaplanır ve ilk seçildiğinde daily.json'a yazılır.
 // Böylece admin gün içinde kelime eklese veya silse de o günün kelimesi değişmez.
-function daily_word(string $lang, int $length): string
+function daily_word(string $lang): string
 {
     $today = date('Y-m-d');
-    $key   = "{$lang}_{$length}";
     $saved = read_json('daily.json');
     if (($saved['date'] ?? '') !== $today) {
         $saved = ['date' => $today, 'words' => []];
     }
 
-    if (!isset($saved['words'][$key])) {
-        $answers = load_words($lang, $length)['answers'];
-        $index   = crc32("wordnerd-{$today}-{$lang}-{$length}") % count($answers);
-        $saved['words'][$key] = $answers[$index];
+    if (!isset($saved['words'][$lang])) {
+        $answers = load_words($lang)['answers'];
+        $index   = crc32("wordnerd-{$today}-{$lang}") % count($answers);
+        $saved['words'][$lang] = $answers[$index];
         write_json('daily.json', $saved);
     }
-    return $saved['words'][$key];
+    return $saved['words'][$lang];
 }
 
-function random_word(string $lang, int $length): string
+function random_word(string $lang): string
 {
-    $answers = load_words($lang, $length)['answers'];
+    $answers = load_words($lang)['answers'];
     return $answers[array_rand($answers)];
 }

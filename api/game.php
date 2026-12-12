@@ -18,9 +18,8 @@ if (!is_array($in)) {
     json_response(['ok' => false, 'error' => 'err_bad_request'], 400);
 }
 
-$lang   = (string)($in['lang'] ?? '');
-$length = (int)($in['length'] ?? 0);
-$mode   = (string)($in['mode'] ?? '');
+$lang = (string)($in['lang'] ?? '');
+$mode = (string)($in['mode'] ?? '');
 
 $challenge = null;
 if ($mode === 'challenge') {
@@ -32,11 +31,10 @@ if ($mode === 'challenge') {
         json_response(['ok' => false, 'error' => 'err_challenge_join', 'id' => $challenge['id']], 409);
     }
     $lang = $challenge['lang'];
-    $length = 5;
-} elseif (!is_valid_mode($lang, $length) || !in_array($mode, MODES, true)) {
+} elseif (!in_array($lang, LANGS, true) || !in_array($mode, MODES, true)) {
     json_response(['ok' => false, 'error' => 'err_bad_request'], 400);
 }
-$key = $challenge !== null ? 'challenge_' . $challenge['id'] : game_key($mode, $lang, $length);
+$key = $challenge !== null ? 'challenge_' . $challenge['id'] : game_key($mode, $lang);
 
 switch ($in['action'] ?? '') {
 
@@ -50,7 +48,7 @@ switch ($in['action'] ?? '') {
         }
         $saved = (is_array($in['saved'] ?? null) && ($in['savedDate'] ?? '') === date('Y-m-d'))
             ? $in['saved'] : [];
-        $state = start_game($user, $lang, $length, $mode, !empty($in['hard']), $saved, !empty($in['new']));
+        $state = start_game($user, $lang, $mode, !empty($in['hard']), $saved, !empty($in['new']));
         json_response(['ok' => true, 'state' => $state]);
 
     case 'guess':

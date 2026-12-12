@@ -12,18 +12,17 @@ $allDaily = daily_scores($user['username']);
 $ach = achievements($allDaily);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isMe) {
-    if (check_csrf() && ($_POST['action'] ?? '') === 'save_avatar') {
-        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $ach));
-        $_SESSION['flash'] = ['msg_avatar_saved', 'success'];
+    if (!check_csrf()) {
+        flash('err_csrf', 'error');
+    } elseif (post_text('action') !== 'save_avatar') {
+        flash('err_bad_request', 'error');
     } else {
-        $_SESSION['flash'] = ['err_csrf', 'error'];
+        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $ach));
+        flash('msg_avatar_saved');
     }
     header('Location: profile.php?' . ($_SERVER['QUERY_STRING'] ?? ''));
     exit;
 }
-
-$flash = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
 
 $avatar = avatar_of($user);
 $streak = streaks($allDaily);
@@ -56,8 +55,6 @@ $shapeSlots = ['hair', 'face', 'outfit', 'hat', 'glasses'];
 
 page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
 ?>
-<?= $flash ? alert_box($flash[0], $flash[1]) : '' ?>
-
 <section class="card profile-head">
     <div class="profile-avatar"><?= avatar_tag($avatar, 120) ?></div>
     <div class="profile-info">
@@ -207,7 +204,9 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     </div>
 
     <h3 data-i18n="recent_games">Son oyunlar</h3>
-    <?php if (!$recent): ?>
+    <?php if (!$recent && $f['lang'] !== ''): ?>
+        <p class="muted" data-i18n="filter_no_match">Seçilen filtreye uygun kayıt bulunamadı.</p>
+    <?php elseif (!$recent): ?>
         <p class="muted" data-i18n="no_games">Henüz oyun yok.</p>
     <?php else: ?>
         <table class="table">

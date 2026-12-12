@@ -1,7 +1,7 @@
 <?php
-function game_key(string $mode, string $lang, int $length): string
+function game_key(string $mode, string $lang): string
 {
-    return "{$mode}_{$lang}_{$length}";
+    return "{$mode}_{$lang}";
 }
 
 function evaluate_guess(string $guess, string $answer): array
@@ -52,14 +52,13 @@ function hard_mode_error(string $guess, array $rows, string $lang): ?array
     return null;
 }
 
-function new_game(string $lang, int $length, string $mode, bool $hard, ?string $answer = null): array
+function new_game(string $lang, string $mode, bool $hard, ?string $answer = null): array
 {
     if ($answer === null) {
-        $answer = $mode === 'daily' ? daily_word($lang, $length) : random_word($lang, $length);
+        $answer = $mode === 'daily' ? daily_word($lang) : random_word($lang);
     }
     return [
         'lang'   => $lang,
-        'length' => $length,
         'mode'   => $mode,
         'hard'   => $hard,
         'date'   => date('Y-m-d'),
@@ -76,10 +75,10 @@ function apply_guess(array &$game, string $word): ?array
     }
     $word = lower($word, $game['lang']);
 
-    if (mb_strlen($word, 'UTF-8') !== $game['length']) {
-        return ['err_length', ['n' => $game['length']]];
+    if (mb_strlen($word, 'UTF-8') !== WORD_LENGTH) {
+        return ['err_length', ['n' => WORD_LENGTH]];
     }
-    if (!is_valid_word($word, $game['lang'], $game['length'])) {
+    if (!is_valid_word($word, $game['lang'])) {
         return ['err_not_in_list', []];
     }
     if ($game['hard']) {
@@ -122,7 +121,7 @@ function public_state(array $game): array
 {
     $state = [
         'lang'   => $game['lang'],
-        'length' => $game['length'],
+        'length' => WORD_LENGTH,
         'mode'   => $game['mode'],
         'hard'   => $game['hard'],
         'date'   => $game['date'],
@@ -141,23 +140,23 @@ function public_state(array $game): array
     return $state;
 }
 
-function start_game(array $user, string $lang, int $length, string $mode, bool $hard, array $saved, bool $forceNew): array
+function start_game(array $user, string $lang, string $mode, bool $hard, array $saved, bool $forceNew): array
 {
-    $key   = game_key($mode, $lang, $length);
+    $key   = game_key($mode, $lang);
     $game  = $_SESSION['games'][$key] ?? null;
     $today = date('Y-m-d');
 
     if ($mode === 'daily') {
-        $done = find_daily_score($user['username'], $lang, $length, $today);
+        $done = find_daily_score($user['username'], $lang, $today);
         if ($done !== null) {
-            $game = new_game($lang, $length, 'daily', $done['hard'], $done['answer'] ?? null);
+            $game = new_game($lang, 'daily', $done['hard'], $done['answer']);
             foreach ($done['words'] as $w) {
                 $game['rows'][] = ['word' => $w, 'marks' => evaluate_guess($w, $game['answer'])];
             }
             $game['status'] = $done['won'] ? 'won' : 'lost';
             $game['saved']  = true;
         } elseif ($game === null || $game['date'] !== $today) {
-            $game = new_game($lang, $length, 'daily', $hard);
+            $game = new_game($lang, 'daily', $hard);
             foreach (array_slice($saved, 0, MAX_GUESSES) as $w) {
                 if (!is_string($w) || apply_guess($game, $w) !== null) {
                     break;
@@ -167,7 +166,7 @@ function start_game(array $user, string $lang, int $length, string $mode, bool $
         }
     } else {
         if ($game === null || ($forceNew && $game['status'] !== 'playing')) {
-            $game = new_game($lang, $length, 'unlimited', $hard);
+            $game = new_game($lang, 'unlimited', $hard);
         }
     }
 
@@ -181,7 +180,7 @@ function start_game(array $user, string $lang, int $length, string $mode, bool $
 
 function challenge_game(array &$c, int $i): array
 {
-    $game = new_game($c['lang'], 5, 'challenge', $c['hard'], round_answer($c, $i));
+    $game = new_game($c['lang'], 'challenge', $c['hard'], round_answer($c, $i));
     $game['challenge'] = $c['id'];
     $game['creator'] = $c['creator'];
     $game['round'] = $i;

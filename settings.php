@@ -3,12 +3,14 @@ require_once __DIR__ . '/config.php';
 $me = require_member();
 
 $message = null;
+// Yönetici ve demo hesaplarının şifresi config.php'den gelir; burada değiştirilemez ve silinemez.
+$fixedKey = $me['role'] === 'admin' ? 'err_admin_fixed' : (is_fixed_account($me['username']) ? 'err_demo_fixed' : null);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!check_csrf()) {
         $message = ['err_csrf', 'error'];
-    } elseif ($me['role'] === 'admin') {
-        $message = ['err_admin_fixed', 'error'];
+    } elseif ($fixedKey !== null) {
+        $message = [$fixedKey, 'error'];
     } elseif (($_POST['action'] ?? '') === 'password') {
         $err = change_password($me['username'], post_text('current'), post_text('new'), post_text('repeat'));
         $message = $err === null ? ['msg_password_changed', 'success'] : [$err, 'error'];
@@ -28,10 +30,10 @@ page_header('settings', 'Ayarlar', '');
 ?>
 <?= $message ? alert_box($message[0], $message[1]) : '' ?>
 
-<?php if ($me['role'] === 'admin'): ?>
+<?php if ($fixedKey !== null): ?>
 <section class="card auth">
     <h2 data-i18n="settings">Ayarlar</h2>
-    <p class="muted" data-i18n="err_admin_fixed">Yönetici hesabı sabittir; şifresi değiştirilemez ve hesap silinemez.</p>
+    <p class="muted" data-i18n="<?= $fixedKey ?>">Bu hesap sabittir; şifresi değiştirilemez ve hesap silinemez.</p>
 </section>
 <?php else: ?>
 <section class="card auth">

@@ -8,7 +8,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 
 ## Özellikler
 
-- **Kelime defteri (CRUD):** kelime, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
+- **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, şifre değiştirme, hesap silme, çıkış.
 - **Sosyal:** profil ve avatar, ödüller, liderlik tablosu, takip, bildirimler.
@@ -32,7 +32,14 @@ Proje PHP 8 ile çalışır (8.5 ile denendi). Ayrı bir kurulum veya ayar dosya
 
 ## Giriş
 
-- **Kullanıcı:** Hazır bir oyuncu hesabı yoktur. Giriş ekranındaki **Kayıt ol** bağlantısıyla birkaç saniyede hesap açılır. Kullanıcı adı 3-20 karakter, şifre en az 6 karakter olmalıdır.
+**Deneme hesabı** (sadece bu projeye aittir):
+
+| Kullanıcı adı | Şifre | Rol |
+|---|---|---|
+| `GoncaHocam` | `php7227` | Oyuncu |
+
+- Deneme hesabı ilk sayfa açılışında kendiliğinden oluşur. `config.php` içindeki `DEMO_USERS` listesinden gelir; şifresi değiştirilemez ve hesap silinemez.
+- **Yeni kullanıcı:** Giriş ekranındaki **Kayıt ol** bağlantısıyla birkaç saniyede hesap açılır. Kullanıcı adı 3-20 karakter, şifre en az 6 karakter olmalıdır.
 - **Admin:** Giriş ekranındaki **Admin girişi** sekmesi sadece yönetici hesaplarını kabul eder. Yöneticiler `config.php` içindeki `ADMINS` listesindedir ve oyunu normal kullanıcı gibi de oynayabilir.
 
 Yeni admin eklemek için önce şifrenin hash değeri üretilir, sonra listeye bir satır eklenir:
@@ -49,6 +56,10 @@ define('ADMINS', [
 ```
 
 Şifreler düz metin saklanmaz: `password_hash` ile hashlenir, girişte `password_verify` ile doğrulanır.
+
+### Sunucuya özel ayarlar (isteğe bağlı)
+
+Hosting gibi bir sunucuda farklı admin veya demo hesabı kullanmak için `config.local.example.php` dosyası `config.local.php` adıyla kopyalanır ve içindeki değerler değiştirilir. Bu dosya `.gitignore` ile depo dışında tutulur. Tanımlanan `ADMINS` ve `DEMO_USERS` listeleri `config.php` içindekilerin yerine geçer. Yerelde çalıştırmak için bu dosyaya gerek yoktur.
 
 ## Veriler
 
@@ -75,7 +86,8 @@ Bütün veriler `data/` klasöründeki JSON dosyalarında tutulur ve sadece PHP 
 {
     "id": "d9c3049ea088",
     "username": "ornek_oyuncu",
-    "word": "elma",
+    "lang": "tr",
+    "word": "ELMA",
     "meaning": "Bir meyve",
     "note": "",
     "created_at": "2026-12-08T17:00:00+03:00",
@@ -115,6 +127,7 @@ Sayfa: [notebook.php](notebook.php) · Fonksiyonlar: [includes/notebook.php](inc
 | Ekleme | `add_note()` | Rastgele bir `id` üretir, kaydı listenin sonuna ekler. |
 | Listeleme | `notes_of()` | Sadece giriş yapan kullanıcının kayıtlarını, en yeni üstte olacak şekilde getirir. |
 | Güncelleme | `update_note()` | Kaydı `id` ile bulur ve aynı kaydı değiştirir, kopya oluşturmaz. |
+| Arama | `search_notes()` | Kelime, anlam ve notta büyük/küçük harf ayırmadan arar. |
 | Silme | `delete_note()` | Kaydı `id` ile bulup çıkarır, diğer kayıtlar kalır. |
 
 Bir kelime eklenirken sırayla şunlar olur:
@@ -122,12 +135,12 @@ Bir kelime eklenirken sırayla şunlar olur:
 1. Form, veriyi POST ile `notebook.php` sayfasına gönderir.
 2. `require_member()` giriş yapılmış mı diye bakar. Misafirler bu sayfayı kullanamaz.
 3. `check_csrf()` isteğin gerçekten sitedeki formdan geldiğini doğrular.
-4. `note_input()` alanları temizler, `validate_note()` boş, çok uzun veya uygunsuz değerleri yakalar.
+4. `note_input()` alanları temizler, `validate_note()` boş, çok uzun veya uygunsuz değerleri ve geçersiz dili yakalar.
 5. Hata varsa kayıt yapılmaz; form, yazılanlar silinmeden hata mesajıyla tekrar gösterilir.
-6. Hata yoksa `add_note()` kaydı hazırlar, `write_json()` dosyaya yazar.
-7. Sayfa yönlendirilir ve başarı mesajı çıkar. Yönlendirme sayesinde sayfa yenilenince aynı kayıt ikinci kez eklenmez.
+6. Hata yoksa `add_note()` kelimeyi seçilen dilin kurallarıyla büyük harfe çevirir (`kalem` → `KALEM`), kaydı hazırlar ve `write_json()` dosyaya yazar.
+7. Sayfa yönlendirilir. `flash()` ile bırakılan başarı mesajını `page_header()` bir kez gösterir. Yönlendirme sayesinde sayfa yenilenince aynı kayıt ikinci kez eklenmez.
 
-**Oyun sonundaki "Deftere ekle" düğmesi:** `game.js` kelimeyi ve sözlükteki ilk anlamı `fetch` ile [api/notebook.php](api/notebook.php) adresine gönderir. API aynı `validate_note()` ve `add_note()` fonksiyonlarını kullanır, sonucu JSON olarak döndürür. Kelime zaten defterdeyse tekrar eklenmez. Sözlükte anlam bulunamadıysa defter sayfası, kelime forma yazılmış halde açılır.
+**Oyun sonundaki "Deftere ekle" düğmesi:** `game.js` kelimeyi ve sözlükteki ilk anlamı `fetch` ile [api/notebook.php](api/notebook.php) adresine gönderir. API aynı `validate_note()` ve `add_note()` fonksiyonlarını kullanır, sonucu JSON olarak döndürür. Kelime aynı dilde zaten defterdeyse (büyük/küçük harf fark etmez) `note_exists()` bunu yakalar ve tekrar eklenmez. Sözlükte anlam bulunamadıysa defter sayfası, kelime forma yazılmış halde açılır.
 
 ### Kayıt, giriş ve çıkış
 
@@ -137,7 +150,7 @@ Fonksiyonlar: [includes/auth.php](includes/auth.php)
 - **Giriş:** `login_user()` kullanıcıyı bulur, şifreyi `password_verify()` ile doğrular ve kullanıcı adını session'a yazar. Admin girişinde hesabın rolüne de bakılır.
 - **Koruma:** `require_login()` giriş yapmayanı giriş sayfasına gönderir. `require_member()` misafirleri, `require_admin()` yönetici olmayanlara o anki temayla bir 403 sayfası gösterir ("HOP nereye kardeşim, burası admin girişi!"); misafirlere ayrıca kayıt butonu çıkar. Girişten sonra `landing_page()` yönetici olmayanı admin sayfası yerine ana sayfaya yollar.
 - **Çıkış:** `logout_user()` session'ı temizler, korunan sayfalar tekrar kapanır.
-- **Adminler:** `sync_admins()` kullanıcı dosyasını `config.php` içindeki `ADMINS` listesiyle eşitler.
+- **Sabit hesaplar:** `sync_accounts()` kullanıcı dosyasını `config.php` içindeki `ADMINS` ve `DEMO_USERS` listeleriyle eşitler: eksik hesabı ekler, şifresini ve rolünü listedeki değere döndürür.
 
 ### JSON okuma ve yazma
 
@@ -217,6 +230,7 @@ WordNerd/
 ├── admin.php            Yönetim paneli (kelimeler, sözlük, kullanıcılar, yedekleme, skorlar)
 ├── router.php           Sadece php -S için erişim kuralları
 ├── config.php           Ayarlar, session, include'lar
+├── config.local.example.php  Sunucuya özel ayarlar için örnek (config.local.php olarak kopyalanır)
 ├── api/
 │   ├── game.php         Oyun API'si (start, guess)
 │   ├── define.php       Kelime anlamı API'si

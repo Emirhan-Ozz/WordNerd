@@ -25,14 +25,11 @@ if ($challenge !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $ok = end_challenge($challenge, $name);
     }
     if (!$ok) {
-        $_SESSION['flash'] = ['err_bad_request', 'error'];
+        flash('err_bad_request', 'error');
     }
     header('Location: ' . ($action === 'decline' && $ok ? 'challenges.php' : 'challenge.php?id=' . $challenge['id']));
     exit;
 }
-
-$flash = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
 
 if ($challenge !== null) {
     $c = $challenge;
@@ -54,7 +51,6 @@ if ($challenge !== null) {
 
 page_header('challenge_title', 'Meydan okuma', 'challenges.php');
 ?>
-<?= $flash ? alert_box($flash[0], $flash[1]) : '' ?>
 <?php if (isset($_GET['created'])): ?><?= alert_box('msg_challenge_created', 'success') ?><?php endif; ?>
 
 <section class="card">

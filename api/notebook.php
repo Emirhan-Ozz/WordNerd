@@ -24,8 +24,8 @@ $error  = validate_note($fields);
 if ($error !== null) {
     json_response(['ok' => false, 'error' => $error], 422);
 }
-// Düğmeye tekrar basılınca aynı kelime ikinci kez eklenmesin.
-if (in_array($fields['word'], array_column(notes_of($user['username']), 'word'), true)) {
+// Düğmeye tekrar basılınca aynı kelime ikinci kez eklenmesin (büyük/küçük harf fark etmez).
+if (note_exists($user['username'], $fields['word'], $fields['lang'])) {
     json_response(['ok' => false, 'error' => 'note_exists'], 409);
 }
 add_note($user['username'], $fields);

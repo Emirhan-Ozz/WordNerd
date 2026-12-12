@@ -1,25 +1,49 @@
 <?php
-// users.json içindeki yöneticileri config.php'deki ADMINS listesiyle eşitler:
-// eksik yöneticiyi ekler, listede olmayanı oyuncu yapar. Fark yoksa dosyaya yazmaz.
-function sync_admins(): void
+// config.php'deki sabit hesaplar: yöneticiler (ADMINS) ve demo hesapları (DEMO_USERS).
+// Sonuç: kullanıcı adı => [şifre hashi, rol]
+function fixed_accounts(): array
+{
+    $list = [];
+    foreach (DEMO_USERS as $name => $hash) {
+        $list[$name] = [$hash, 'user'];
+    }
+    foreach (ADMINS as $name => $hash) {
+        $list[$name] = [$hash, 'admin'];
+    }
+    return $list;
+}
+
+function is_fixed_account(string $username): bool
+{
+    foreach (array_keys(fixed_accounts()) as $name) {
+        if (strcasecmp($name, $username) === 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// users.json'u sabit hesaplarla eşitler: eksik hesabı ekler, şifresini ve rolünü config.php'deki
+// değere döndürür, ADMINS listesinde olmayanı oyuncu yapar. Fark yoksa dosyaya yazmaz.
+function sync_accounts(): void
 {
     $users   = read_json('users.json');
-    $missing = ADMINS;
+    $missing = fixed_accounts();
     $synced  = [];
 
     foreach ($users as $u) {
         $u['role'] = 'user';
-        foreach (ADMINS as $name => $hash) {
+        foreach ($missing as $name => [$hash, $role]) {
             if (strcasecmp($u['username'], $name) === 0) {
-                $u['role']     = 'admin';
+                $u['role']     = $role;
                 $u['password'] = $hash;
                 unset($missing[$name]);
             }
         }
         $synced[] = $u;
     }
-    foreach ($missing as $name => $hash) {
-        $synced[] = ['username' => $name, 'password' => $hash, 'role' => 'admin', 'created_at' => date('c')];
+    foreach ($missing as $name => [$hash, $role]) {
+        $synced[] = ['username' => $name, 'password' => $hash, 'role' => $role, 'created_at' => date('c')];
     }
 
     if ($synced != $users) {

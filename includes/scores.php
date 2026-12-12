@@ -3,10 +3,9 @@ function add_score(string $username, array $game): void
 {
     $scores = read_json('scores.json');
     $scores[] = [
-        'id'         => uniqid('', true),
+        'id'         => bin2hex(random_bytes(6)),
         'username'   => $username,
         'lang'       => $game['lang'],
-        'length'     => $game['length'],
         'mode'       => $game['mode'],
         'hard'       => $game['hard'],
         'won'        => $game['status'] === 'won',
@@ -19,11 +18,11 @@ function add_score(string $username, array $game): void
     write_json('scores.json', $scores);
 }
 
-function find_daily_score(string $username, string $lang, int $length, string $date): ?array
+function find_daily_score(string $username, string $lang, string $date): ?array
 {
     foreach (read_json('scores.json') as $s) {
         if ($s['username'] === $username && $s['mode'] === 'daily'
-            && $s['lang'] === $lang && $s['length'] === $length && $s['date'] === $date) {
+            && $s['lang'] === $lang && $s['date'] === $date) {
             return $s;
         }
     }
@@ -35,7 +34,7 @@ function can_see_answer(array $score, string $viewer): bool
 {
     return $score['mode'] !== 'daily'
         || $score['date'] !== date('Y-m-d')
-        || find_daily_score($viewer, $score['lang'], $score['length'], $score['date']) !== null;
+        || find_daily_score($viewer, $score['lang'], $score['date']) !== null;
 }
 
 function filter_scores(array $f): array
@@ -48,11 +47,9 @@ function filter_scores(array $f): array
     }
 
     return array_values(array_filter(read_json('scores.json'), function ($s) use ($f, $since) {
-        return in_array($s['length'], LENGTHS, true)
-            && (empty($f['username']) || $s['username'] === $f['username'])
+        return (empty($f['username']) || $s['username'] === $f['username'])
             && (!isset($f['usernames']) || in_array($s['username'], $f['usernames'], true))
             && (empty($f['lang'])     || $s['lang'] === $f['lang'])
-            && (empty($f['length'])   || $s['length'] === (int)$f['length'])
             && (empty($f['mode'])     || $s['mode'] === $f['mode'])
             && ($since === null       || $s['date'] >= $since);
     }));

@@ -1,37 +1,7 @@
 <?php
-function normalize_challenge(array $c): array
-{
-    if (isset($c['format'])) {
-        return $c;
-    }
-    $results = [];
-    foreach ($c['results'] ?? [] as $name => $r) {
-        $results[$name] = [$r];
-    }
-    $players = array_keys($results);
-    if (!in_array($c['creator'], $players, true)) {
-        array_unshift($players, $c['creator']);
-    }
-    return [
-        'id'          => $c['id'],
-        'creator'     => $c['creator'],
-        'lang'        => $c['lang'],
-        'format'      => 'bo1',
-        'size'        => max(2, count($players)),
-        'hard'        => false,
-        'players'     => $players,
-        'invited'     => [],
-        'answers'     => [$c['answer']],
-        'results'     => $results,
-        'ended_by'    => null,
-        'created_at'  => $c['created_at'],
-        'finished_at' => null,
-    ];
-}
-
 function all_challenges(): array
 {
-    return array_map('normalize_challenge', read_json('challenges.json'));
+    return read_json('challenges.json');
 }
 
 function get_challenge(string $id): ?array
@@ -39,8 +9,7 @@ function get_challenge(string $id): ?array
     if (!preg_match('/^[a-f0-9]{12}$/', $id)) {
         return null;
     }
-    $c = read_json('challenges.json')[$id] ?? null;
-    return $c === null ? null : normalize_challenge($c);
+    return read_json('challenges.json')[$id] ?? null;
 }
 
 function save_challenge(array $c): void
@@ -274,9 +243,9 @@ function next_round(array $c, array $series, string $name): ?int
 function round_answer(array &$c, int $i): string
 {
     if (!isset($c['answers'][$i])) {
-        $word = random_word($c['lang'], 5);
+        $word = random_word($c['lang']);
         for ($try = 0; $try < 20 && in_array($word, $c['answers'], true); $try++) {
-            $word = random_word($c['lang'], 5);
+            $word = random_word($c['lang']);
         }
         $c['answers'][$i] = $word;
         save_challenge($c);
@@ -353,7 +322,7 @@ function challenge_stats(string $username): array
 
 function remove_challenges_of(string $username): void
 {
-    $all = array_map('normalize_challenge', read_json('challenges.json'));
+    $all = read_json('challenges.json');
     foreach ($all as $id => $c) {
         if (is_player($c, $username)) {
             unset($all[$id]);

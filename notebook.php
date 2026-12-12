@@ -5,14 +5,14 @@ $name = $me['username'];
 
 function notebook_back(string $msgKey, string $type = 'success'): void
 {
-    $_SESSION['flash'] = [$msgKey, $type];
+    flash($msgKey, $type);
     header('Location: notebook.php');
     exit;
 }
 
 $error  = null;
 $editId = get_text('edit');
-$form   = ['word' => '', 'meaning' => '', 'note' => ''];
+$form   = ['word' => '', 'meaning' => '', 'note' => '', 'lang' => 'tr'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -47,21 +47,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($form === null) {
         notebook_back('err_not_found', 'error');
     }
+    $form['lang'] ??= 'tr';
 } else {
     $form = note_input($_GET); // oyundan gelen kelime forma hazır yazılır
 }
 
-$flash = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
-
 $q     = trim(get_text('q'));
 $all   = notes_of($name);
-$notes = $q === '' ? $all : array_filter($all, fn($n) => mb_stripos($n['word'] . ' ' . $n['meaning'], $q, 0, 'UTF-8') !== false);
+$notes = $q === '' ? $all : search_notes($all, $q);
 
 page_header('nav_notebook', 'Kelime defteri', 'notebook.php');
 ?>
-<?= $flash ? alert_box($flash[0], $flash[1]) : '' ?>
-
 <section class="card">
     <?php if ($editId !== ''): ?>
         <h2 data-i18n="note_edit_title">Kaydı düzenle</h2>
@@ -73,6 +69,11 @@ page_header('nav_notebook', 'Kelime defteri', 'notebook.php');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="<?= $editId !== '' ? 'update' : 'add' ?>">
         <input type="hidden" name="id" value="<?= e($editId) ?>">
+        <label><span data-i18n="lang">Dil</span>
+            <select name="lang">
+                <option value="tr" <?= $form['lang'] === 'tr' ? 'selected' : '' ?> data-i18n="lang_tr">Türkçe</option>
+                <option value="en" <?= $form['lang'] === 'en' ? 'selected' : '' ?> data-i18n="lang_en">İngilizce</option>
+            </select></label>
         <label><span data-i18n="word">Kelime</span>
             <input name="word" value="<?= e($form['word']) ?>" required maxlength="<?= NOTE_WORD_MAX ?>"></label>
         <label><span data-i18n="meaning">Anlamı</span>
@@ -106,13 +107,14 @@ page_header('nav_notebook', 'Kelime defteri', 'notebook.php');
     <div class="table-wrap">
         <table class="table notes-table">
             <thead><tr>
-                <th data-i18n="word">Kelime</th><th data-i18n="meaning">Anlamı</th>
+                <th data-i18n="word">Kelime</th><th data-i18n="lang">Dil</th><th data-i18n="meaning">Anlamı</th>
                 <th data-i18n="note">Not</th><th data-i18n="date">Tarih</th><th></th>
             </tr></thead>
             <tbody>
             <?php foreach ($notes as $n): ?>
                 <tr>
-                    <td><b><?= e($n['word']) ?></b></td>
+                    <td><b><?= e(note_word($n)) ?></b></td>
+                    <td><?= e(strtoupper($n['lang'] ?? 'tr')) ?></td>
                     <td><?= e($n['meaning']) ?></td>
                     <td><?= $n['note'] !== '' ? e($n['note']) : '–' ?></td>
                     <td><?= e(substr($n['created_at'], 0, 10)) ?></td>

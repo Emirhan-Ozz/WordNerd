@@ -95,6 +95,12 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 <main class="page">
 <h1 class="sr-only" data-i18n="<?= e($titleKey) ?>"><?= e($titleTr) ?></h1>
     <?php
+    // Yönlendirmeden önce flash() ile bırakılan mesaj bir kez gösterilir.
+    if (isset($_SESSION['flash'])) {
+        [$key, $type] = $_SESSION['flash'];
+        unset($_SESSION['flash']);
+        echo alert_box($key, $type);
+    }
 }
 
 function page_footer(array $scripts = []): void
@@ -168,6 +174,12 @@ function guest_box(string $next): string
         . '<span class="muted" data-i18n="or">veya</span>'
         . '<button class="btn" data-i18n="guest_continue">Misafir olarak devam et</button>'
         . '<small class="muted" data-i18n="guest_hint">Kayıt olmadan oynarsın, skorların kaydedilmez.</small></form>';
+}
+
+// Bir sonraki sayfada gösterilecek mesajı bırakır (işlemden sonra yönlendirilen sayfalar için).
+function flash(string $key, string $type = 'success'): void
+{
+    $_SESSION['flash'] = [$key, $type];
 }
 
 function alert_box(?string $key, string $type = 'error'): string

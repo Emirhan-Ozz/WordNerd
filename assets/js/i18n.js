@@ -337,6 +337,12 @@ const I18N = {
     err_storage: "Veri dosyası okunamadı. Dosyanın üzerine yazılmadı.",
     err_not_found: "Kayıt bulunamadı, hiçbir şey değiştirilmedi.",
     err_storage_write: "Kaydedilemedi, veri dosyasına yazılamadı.",
+    err_demo_fixed: "Demo hesabı sabittir; şifresi değiştirilemez ve hesap silinemez.",
+    filter_no_match: "Seçilen filtreye uygun kayıt bulunamadı.",
+    err_follow_user: "Takip edilecek kullanıcı bulunamadı.",
+    err_follow_self: "Kendini takip edemezsin.",
+    err_note_lang: "Dil Türkçe veya İngilizce olmalı.",
+    filter: "Filtrele",
   },
 
   en: {
@@ -677,6 +683,12 @@ const I18N = {
     err_storage: "A data file could not be read. It was not overwritten.",
     err_not_found: "Entry not found, nothing was changed.",
     err_storage_write: "Not saved, the data file could not be written.",
+    err_demo_fixed: "The demo account is fixed; its password cannot be changed and it cannot be deleted.",
+    filter_no_match: "No entries match the selected filter.",
+    err_follow_user: "The user to follow was not found.",
+    err_follow_self: "You can't follow yourself.",
+    err_note_lang: "Language must be Turkish or English.",
+    filter: "Filter",
   },
 };
 

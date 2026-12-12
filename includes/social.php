@@ -21,11 +21,9 @@ function is_following(string $me, string $target): bool
     return in_array($target, following_of($me), true);
 }
 
-function set_follow(string $me, string $target, bool $follow): bool
+// Kullanıcı kontrolü follow.php'de yapılır.
+function set_follow(string $me, string $target, bool $follow): void
 {
-    if ($me === $target || find_user($target) === null) {
-        return false;
-    }
     $wasFollowing = is_following($me, $target);
     $users = read_json('users.json');
     foreach ($users as &$u) {
@@ -42,7 +40,6 @@ function set_follow(string $me, string $target, bool $follow): bool
     if ($follow && !$wasFollowing) {
         notify($target, 'follow', $me);
     }
-    return true;
 }
 
 function remove_from_all_follows(string $username): void

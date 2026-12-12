@@ -45,7 +45,7 @@ function filter_form(array $f, string $storageKey, array $hidden = []): void
             <?= $opt('following', $f['scope'], 'scope_following', 'Takip ettiklerim') ?>
         </select>
         <?php endif; ?>
-        <noscript><button class="btn small">Filtrele</button></noscript>
+        <noscript><button class="btn small" data-i18n="filter">Filtrele</button></noscript>
     </form>
     <?php
 }
