@@ -30,6 +30,9 @@ function challenge_player_names(): array
 
 function create_challenge(array $creator, string $lang, string $format, int $size, bool $hard, array $invite): array
 {
+    if (is_guest($creator)) {
+        return [null, ['err_guest_challenge', []]];
+    }
     if (!in_array($lang, LANGS, true) || !isset(CHALLENGE_FORMATS[$format]) || !in_array($size, CHALLENGE_SIZES, true)) {
         return [null, ['err_bad_request', []]];
     }
@@ -228,9 +231,10 @@ function challenge_series(array $c): array
     ];
 }
 
+// Oyuncunun sıradaki turu. Herkes katılmadan oyun başlamaz.
 function next_round(array $c, array $series, string $name): ?int
 {
-    if (!is_player($c, $name) || $series['finished']) {
+    if (!is_player($c, $name) || $series['finished'] || count($c['players']) < $c['size']) {
         return null;
     }
     $i = count($c['results'][$name] ?? []);
@@ -263,6 +267,25 @@ function challenge_result(array $game): array
     ];
 }
 
+// Sayfanın yenilenmesini gerektiren değişikliklerin (katılan, davet, biten tur, seri sonu) özeti.
+// Canlı tahminler dahil değildir; onlar sayfa yenilenmeden çizilir.
+function challenge_version(array $c): string
+{
+    return md5(json_encode([$c['players'], $c['invited'], array_map('count', $c['results']), $c['finished_at']]));
+}
+
+// Tur sürerken her tahmin sunucuya kaydedilir: diğer oyuncular ilerlemeyi canlı görür (sadece renkleri)
+// ve oyuncu çıkıp tekrar girse bile tur kaldığı yerden devam eder.
+function record_live(string $id, string $username, array $game): void
+{
+    $c = get_challenge($id);
+    if ($c === null || !is_player($c, $username)) {
+        return;
+    }
+    $c['live'][$username][$game['round']] = array_column($game['rows'], 'word');
+    save_challenge($c);
+}
+
 function record_round(string $id, string $username, array $game): void
 {
     $c = get_challenge($id);
@@ -275,6 +298,7 @@ function record_round(string $id, string $username, array $game): void
     }
     $before = challenge_series($c);
     $c['results'][$username][$i] = challenge_result($game);
+    $c['live'][$username][$i] = array_column($game['rows'], 'word');
     $after = challenge_series($c);
     if (!$before['finished'] && $after['finished']) {
         $c['finished_at'] = date('c');

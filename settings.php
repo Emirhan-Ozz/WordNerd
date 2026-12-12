@@ -2,19 +2,35 @@
 require_once __DIR__ . '/config.php';
 $me = require_member();
 
+$isAdmin = $me['role'] === 'admin';
+$isDemo  = is_demo_account($me['username']);
 $message = null;
-// Yönetici ve demo hesaplarının şifresi config.php'den gelir; burada değiştirilemez ve silinemez.
-$fixedKey = $me['role'] === 'admin' ? 'err_admin_fixed' : (is_fixed_account($me['username']) ? 'err_demo_fixed' : null);
+$newCode = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = post_text('action');
     if (!check_csrf()) {
         $message = ['err_csrf', 'error'];
-    } elseif ($fixedKey !== null) {
-        $message = [$fixedKey, 'error'];
-    } elseif (($_POST['action'] ?? '') === 'password') {
+    } elseif ($isDemo) {
+        $message = ['err_demo_fixed', 'error'];
+    } elseif ($action === 'password') {
         $err = change_password($me['username'], post_text('current'), post_text('new'), post_text('repeat'));
         $message = $err === null ? ['msg_password_changed', 'success'] : [$err, 'error'];
-    } elseif (($_POST['action'] ?? '') === 'delete') {
+    } elseif ($action === 'username') {
+        $err = change_username($me['username'], post_text('new_username'), post_text('password'));
+        if ($err === null) {
+            flash('msg_username_changed');
+            header('Location: settings.php');
+            exit;
+        }
+        $message = [$err, 'error'];
+    } elseif ($action === 'recovery') {
+        if (password_verify(post_text('password'), $me['password'])) {
+            $newCode = new_recovery_code($me['username']);
+        } else {
+            $message = ['err_current_password', 'error'];
+        }
+    } elseif ($action === 'delete' && !$isAdmin) {
         if (!password_verify(post_text('password'), $me['password'])) {
             $message = ['err_current_password', 'error'];
         } else {
@@ -23,19 +39,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: login.php?deleted=1');
             exit;
         }
+    } else {
+        $message = ['err_bad_request', 'error'];
     }
+    $me = find_user($me['username']) ?? $me;
 }
 
 page_header('settings', 'Ayarlar', '');
 ?>
 <?= $message ? alert_box($message[0], $message[1]) : '' ?>
+<?= $newCode !== null ? recovery_box($newCode) : '' ?>
 
-<?php if ($fixedKey !== null): ?>
+<?php if ($isDemo): ?>
 <section class="card auth">
     <h2 data-i18n="settings">Ayarlar</h2>
-    <p class="muted" data-i18n="<?= $fixedKey ?>">Bu hesap sabittir; şifresi değiştirilemez ve hesap silinemez.</p>
+    <p class="muted" data-i18n="err_demo_fixed">Demo hesabı sabittir; şifresi değiştirilemez ve hesap silinemez.</p>
 </section>
 <?php else: ?>
+
+<?php if (!$isAdmin): ?>
+<section class="card auth">
+    <h2 data-i18n="change_username">Kullanıcı adını değiştir</h2>
+    <p class="muted small"><span data-i18n="current_username">Şu anki kullanıcı adın</span>: <b>@<?= e($me['username']) ?></b></p>
+    <form method="post" class="form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="username">
+        <label><span data-i18n="new_username">Yeni kullanıcı adı</span>
+            <input name="new_username" required pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocomplete="username">
+            <small class="muted" data-i18n="username_hint">3-20 karakter: harf, rakam, alt çizgi</small></label>
+        <label><span data-i18n="current_password">Mevcut şifre</span>
+            <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn primary" data-i18n="save">Kaydet</button>
+    </form>
+</section>
+<?php endif; ?>
+
 <section class="card auth">
     <h2 data-i18n="change_password">Şifre değiştir</h2>
     <form method="post" class="form">
@@ -51,6 +89,23 @@ page_header('settings', 'Ayarlar', '');
     </form>
 </section>
 
+<section class="card auth">
+    <h2 data-i18n="recovery_title">Kurtarma kodu</h2>
+    <p class="muted" data-i18n="recovery_hint">Şifreni unutursan "Şifremi unuttum" sayfasında bu kodla yeni şifre belirlersin. Yeni kod oluşturunca eski kod geçersiz olur.</p>
+    <form method="post" class="form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="recovery">
+        <label><span data-i18n="current_password">Mevcut şifre</span>
+            <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn" data-i18n="recovery_new_btn">Yeni kurtarma kodu oluştur</button>
+    </form>
+</section>
+
+<?php if ($isAdmin): ?>
+<section class="card auth">
+    <p class="muted" data-i18n="admin_settings_hint">Yönetici hesabının adı değiştirilemez ve hesap silinemez. Şifresini buradan değiştirebilirsin.</p>
+</section>
+<?php else: ?>
 <section class="card auth danger-zone">
     <h2 data-i18n="delete_account">Hesabı sil</h2>
     <p class="muted" data-i18n="delete_account_hint">Hesabın, skorların, takiplerin, bildirimlerin ve meydan okumaların kalıcı olarak silinir.</p>
@@ -62,5 +117,6 @@ page_header('settings', 'Ayarlar', '');
         <button class="btn danger" data-i18n="delete_account">Hesabı sil</button>
     </form>
 </section>
+<?php endif; ?>
 <?php endif; ?>
 <?php page_footer(); ?>

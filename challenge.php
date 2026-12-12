@@ -13,6 +13,12 @@ if ($challenge !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $ok = check_csrf();
     if ($ok && $action === 'join') {
         $ok = join_challenge($challenge, $me);
+        // Son oyuncu da katıldıysa meydan okuma başlar; katılan kişi doğrudan oyuna geçer.
+        $joined = get_challenge($challenge['id']);
+        if ($ok && $joined !== null && count($joined['players']) >= $joined['size']) {
+            header('Location: index.php?challenge=' . $challenge['id']);
+            exit;
+        }
     } elseif ($ok && $action === 'decline') {
         $ok = decline_challenge($challenge, $name);
     } elseif ($ok && $action === 'cancel') {
@@ -98,6 +104,12 @@ page_header('challenge_title', 'Meydan okuma', 'challenges.php');
                 </div>
             <?php endfor; ?>
         </div>
+
+        <div id="liveBoards" class="live-boards" data-id="<?= e($c['id']) ?>" data-ready="<?= count($c['players']) >= $c['size'] ? '1' : '0' ?>"
+             data-version="<?= e(challenge_version($c)) ?>"></div>
+        <?php if (count($c['players']) < $c['size']): ?>
+            <p class="muted small live-wait" data-i18n="ch_wait_live">Herkes katılınca meydan okuma kendiliğinden başlar, sayfayı yenilemene gerek yok.</p>
+        <?php endif; ?>
 
         <div class="ch-buttons">
             <?php if (can_join($c, $name)): ?>
@@ -204,4 +216,4 @@ page_header('challenge_title', 'Meydan okuma', 'challenges.php');
     });
 })();
 </script>
-<?php page_footer(); ?>
+<?php page_footer(['assets/js/challenge.js']); ?>

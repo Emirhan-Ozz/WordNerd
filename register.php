@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $error = register_user($username, post_text('password'), post_text('password2'));
         if ($error === null) {
+            $_SESSION['new_recovery'] = new_recovery_code(trim($username));
             header('Location: login.php?registered=1&next=' . rawurlencode($next));
             exit;
         }

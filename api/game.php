@@ -66,6 +66,9 @@ switch ($in['action'] ?? '') {
             json_response(['ok' => false, 'error' => $err[0], 'params' => $err[1]]);
         }
 
+        if ($challenge !== null && $game['status'] === 'playing') {
+            record_live($challenge['id'], $user['username'], $game);
+        }
         finish_if_needed($game, $user);
         $_SESSION['games'][$key] = $game;
         json_response(['ok' => true, 'state' => $challenge !== null ? challenge_state($game, $user['username']) : public_state($game)]);

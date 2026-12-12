@@ -29,6 +29,9 @@ function validate_note(array $fields): ?string
     if (!preg_match("/^[\p{L}\p{M}][\p{L}\p{M} '’\-]*$/u", $fields['word'])) {
         return 'err_note_word_format';
     }
+    if (contains_banned($fields['word'] . ' ' . $fields['meaning'] . ' ' . $fields['note'])) {
+        return 'err_note_banned';
+    }
     if (!in_array($fields['lang'], LANGS, true)) {
         return 'err_note_lang';
     }

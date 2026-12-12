@@ -78,7 +78,9 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     <?php else: ?>
         <div class="profile-actions">
             <?= follow_button($me['username'], $user['username']) ?>
-            <a class="btn small" href="challenges.php?invite=<?= e(rawurlencode($user['username'])) ?>" data-i18n="challenge_friend">Meydan oku</a>
+            <?php if (!is_guest($me)): ?>
+                <a class="btn small" href="challenges.php?invite=<?= e(rawurlencode($user['username'])) ?>" data-i18n="challenge_friend">Meydan oku</a>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 </section>

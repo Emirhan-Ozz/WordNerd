@@ -35,7 +35,11 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<section id="board" class="board" aria-label="Oyun tahtası"></section>
+<div class="game-area">
+    <section id="board" class="board" aria-label="Oyun tahtası"></section>
+    <!-- Meydan okumada rakiplerin tahtaları (sadece renkler) burada canlı görünür. -->
+    <section id="rivals" class="live-boards rivals" hidden aria-live="polite"></section>
+</div>
 
 <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 
@@ -61,4 +65,4 @@ page_header('nav_play', 'Oyna', 'index.php');
         <button type="button" class="btn ghost" id="closeDialogBtn" data-i18n="close">Kapat</button>
     </div>
 </dialog>
-<?php page_footer(['assets/js/game.js']); ?>
+<?php page_footer(['assets/js/challenge.js', 'assets/js/game.js']); ?>

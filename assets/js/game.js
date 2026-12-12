@@ -442,5 +442,23 @@
     if (dialog.open) openResult();
   });
 
+  // Meydan okumada rakiplerin bu turdaki ilerlemesi canlı gösterilir.
+  if (challengeId) {
+    const rivals = $('rivals');
+    let lastLive = null;
+    let finishShown = false;
+    rivals.hidden = false;
+    WN.pollChallenge(challengeId, () => (state && state.round ? state.round - 1 : null), data => {
+      lastLive = data;
+      WN.renderChallengeBoards(rivals, data, { skipMe: true });
+      if (data.finished && !finishShown && state && state.status !== 'playing') {
+        finishShown = true;
+        showToast(data.winner ? WN.t('series_winner', { u: '@' + data.winner }) : WN.t('st_draw'), 4000);
+        $('nextRoundBtn').hidden = true;
+      }
+    });
+    document.addEventListener('wn:langchange', () => { if (lastLive) WN.renderChallengeBoards(rivals, lastLive, { skipMe: true }); });
+  }
+
   start();
 })();

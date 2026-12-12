@@ -47,7 +47,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 
     <?php if ($user !== null): ?>
     <form class="search-box" method="get" action="search.php" role="search">
-        <input name="q" placeholder="@kullanıcı ara" data-i18n-placeholder="search_placeholder" aria-label="Kullanıcı ara" data-i18n-title="search_users">
+        <input name="q" placeholder="@kullanıcı ara" data-i18n-placeholder="search_placeholder" aria-label="Kullanıcı ara" data-i18n-title="search_users" data-suggest="users">
     </form>
     <?php endif; ?>
 
@@ -111,6 +111,7 @@ function page_footer(array $scripts = []): void
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/avatar.js"></script>
+<script src="assets/js/suggest.js"></script>
 <?php foreach ($scripts as $src): ?>
 <script src="<?= e($src) ?>"></script>
 <?php endforeach; ?>
@@ -165,6 +166,13 @@ function admin_denied_page(): void
     <?php
     page_footer();
     exit;
+}
+
+// Yeni kurtarma kodunu bir kez gösterir. Kod saklanmadığı için tekrar gösterilemez.
+function recovery_box(string $code): string
+{
+    return '<div class="alert success recovery-box"><span data-i18n="recovery_show">Kurtarma kodun (bir yere not et, tekrar gösterilmeyecek):</span>'
+        . '<b class="mono recovery-code">' . e($code) . '</b></div>';
 }
 
 function guest_box(string $next): string

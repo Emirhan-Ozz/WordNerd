@@ -11,7 +11,7 @@ page_header('search', 'Ara', '');
     <div class="card-head">
         <h2 data-i18n="search_users">Kullanıcı ara</h2>
         <form method="get" class="filters">
-            <input name="q" value="<?= e($q) ?>" placeholder="@kullanıcı" data-i18n-placeholder="search_placeholder" autofocus>
+            <input name="q" value="<?= e($q) ?>" placeholder="@kullanıcı" data-i18n-placeholder="search_placeholder" autofocus data-suggest="users">
             <button class="btn small primary" data-i18n="search">Ara</button>
         </form>
     </div>

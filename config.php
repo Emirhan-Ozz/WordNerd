@@ -32,7 +32,7 @@ define('MODES',       ['daily', 'unlimited']);
 define('MAX_GUESSES', 6);
 
 define('CHALLENGE_FORMATS', ['bo1' => 1, 'bo3' => 3, 'bo5' => 5, 'endless' => 0]);
-define('CHALLENGE_SIZES',   [2, 3, 4]);
+define('CHALLENGE_SIZES',   [2, 3]);
 
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 if (session_status() === PHP_SESSION_NONE) {
@@ -50,6 +50,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/storage.php';
+require_once __DIR__ . '/includes/banned.php';
 require_once __DIR__ . '/includes/words.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/game.php';

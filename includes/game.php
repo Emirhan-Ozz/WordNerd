@@ -78,6 +78,9 @@ function apply_guess(array &$game, string $word): ?array
     if (mb_strlen($word, 'UTF-8') !== WORD_LENGTH) {
         return ['err_length', ['n' => WORD_LENGTH]];
     }
+    if (is_banned_word($word, $game['lang'])) {
+        return ['err_banned_word', []];
+    }
     if (!is_valid_word($word, $game['lang'])) {
         return ['err_not_in_list', []];
     }
@@ -200,6 +203,16 @@ function start_challenge(array $user, array $c): ?array
     }
     if ($next !== null) {
         $game = challenge_game($c, $next);
+        foreach ($c['live'][$name][$next] ?? [] as $w) {
+            $game['rows'][] = ['word' => $w, 'marks' => evaluate_guess($w, $game['answer'])];
+        }
+        $last = end($game['rows']);
+        if ($last && $last['word'] === $game['answer']) {
+            $game['status'] = 'won';
+        } elseif (count($game['rows']) >= MAX_GUESSES) {
+            $game['status'] = 'lost';
+        }
+        finish_if_needed($game, $user);
     } elseif ($played) {
         $last = count($played) - 1;
         $game = challenge_game($c, $last);

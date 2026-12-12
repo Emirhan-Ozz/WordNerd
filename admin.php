@@ -31,6 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (mb_strlen($word, 'UTF-8') !== WORD_LENGTH || !preg_match($alphabet[$lang], $word)) {
                 back('err_word_format', 'error');
             }
+            if (is_banned_word($word, $lang)) {
+                back('err_banned_word', 'error');
+            }
             $words = load_words($lang);
             if (in_array($word, $words['answers'], true)) {
                 back('err_word_exists', 'error');
@@ -53,6 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (mb_strlen($new, 'UTF-8') !== WORD_LENGTH || !preg_match($alphabet[$lang], $new)) {
                 back('err_word_format', 'error');
+            }
+            if (is_banned_word($new, $lang)) {
+                back('err_banned_word', 'error');
             }
             if (in_array($new, $words['answers'], true)) {
                 back('err_word_exists', 'error');
@@ -192,7 +198,7 @@ page_header('nav_admin', 'Yönetim', 'admin.php');
             <option value="tr" <?= $lang === 'tr' ? 'selected' : '' ?> data-i18n="lang_tr">Türkçe</option>
             <option value="en" <?= $lang === 'en' ? 'selected' : '' ?> data-i18n="lang_en">İngilizce</option>
         </select>
-        <input name="q" value="<?= e($q) ?>" placeholder="Ara" data-i18n-placeholder="search">
+        <input name="q" value="<?= e($q) ?>" placeholder="Ara" data-i18n-placeholder="search" data-suggest="words">
         <button class="btn small" data-i18n="search">Ara</button>
     </form>
 

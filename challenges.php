@@ -9,7 +9,7 @@ $old = ['kind' => '', 'lang' => 'tr', 'format' => 'bo3', 'size' => 3, 'hard' => 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kind = post_text('kind');
     $invite = array_values(array_filter((array)($_POST['invite'] ?? []), fn($n) => is_string($n) && trim($n) !== ''));
-    $size = $kind === 'group' ? (int)($_POST['size'] ?? 3) : 2;
+    $size = $kind === 'group' ? 3 : 2;
     $old = [
         'kind'   => $kind,
         'lang'   => post_text('lang'),
@@ -20,7 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
     if (!check_csrf()) {
         $error = ['err_csrf', []];
-    } elseif (!in_array($kind, ['friend', 'link', 'group'], true) || ($kind === 'group' && $size < 3)) {
+    } elseif ($guest) {
+        $error = ['err_guest_challenge', []];
+    } elseif (!in_array($kind, ['friend', 'link', 'group'], true)) {
         $error = ['err_bad_request', []];
     } elseif ($kind === 'friend' && count($invite) !== 1) {
         $error = ['err_invite_required', []];
@@ -33,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (!$old['invite'] && get_text('invite') !== '') {
+if (!$guest && !$old['invite'] && get_text('invite') !== '') {
     $old['kind'] = 'friend';
     $old['invite'] = [get_text('invite')];
 }
@@ -101,6 +103,10 @@ page_header('nav_challenges', 'Meydan oku', 'challenges.php');
 
 <section class="card">
     <h2 data-i18n="nav_challenges">Meydan oku</h2>
+    <?php if ($guest): ?>
+    <p class="muted" data-i18n="guest_challenge_hint">Misafirler meydan okuma oluşturamaz. Sana gönderilen bir meydan okuma linkine katılabilirsin.</p>
+    <a class="btn primary" href="register.php" data-i18n="register_link">Kayıt ol</a>
+    <?php else: ?>
     <div class="create-grid">
         <button type="button" class="create-opt" data-kind="friend">
             <span class="create-icon" aria-hidden="true">⚔️</span>
@@ -114,10 +120,11 @@ page_header('nav_challenges', 'Meydan oku', 'challenges.php');
         </button>
         <button type="button" class="create-opt" data-kind="group">
             <span class="create-icon" aria-hidden="true">👥</span>
-            <b data-i18n="kind_group">3-4 kişilik meydan okuma</b>
+            <b data-i18n="kind_group">3 kişilik meydan okuma</b>
             <small class="muted" data-i18n="kind_group_hint">Profilden davet et veya linki paylaş.</small>
         </button>
     </div>
+    <?php endif; ?>
 </section>
 
 <?php if ($invites): ?>
@@ -168,20 +175,10 @@ page_header('nav_challenges', 'Meydan oku', 'challenges.php');
             <small class="muted" data-i18n="series_hint">Turu en az denemede bilen alır. Berabere biten tur seriyi 1 tur uzatır.</small>
         </fieldset>
 
-        <fieldset class="field" data-only="group">
-            <legend data-i18n="player_count">Oyuncu sayısı</legend>
-            <div class="choice">
-                <?php foreach ([3, 4] as $n): ?>
-                    <label><input type="radio" name="size" value="<?= $n ?>" <?= (int)$old['size'] === $n || ($n === 3 && (int)$old['size'] < 3) ? 'checked' : '' ?>>
-                        <span><?= $n ?> <span data-i18n="players">oyuncu</span></span></label>
-                <?php endforeach; ?>
-            </div>
-        </fieldset>
-
         <fieldset class="field" data-only="friend group">
             <legend data-i18n="invite_players">Oyuncu davet et</legend>
             <div class="invite-list">
-                <?php for ($i = 0; $i < 3; $i++): ?>
+                <?php for ($i = 0; $i < max(CHALLENGE_SIZES) - 1; $i++): ?>
                     <input name="invite[]" list="friendList" value="<?= e($old['invite'][$i] ?? '') ?>" placeholder="@kullanıcı"
                            data-i18n-placeholder="search_placeholder" autocomplete="off" data-slot="<?= $i ?>">
                 <?php endfor; ?>
@@ -214,7 +211,7 @@ page_header('nav_challenges', 'Meydan oku', 'challenges.php');
 
     function sync() {
         const kind = kindInput.value;
-        const size = kind === 'group' ? Number(form.querySelector('input[name="size"]:checked').value) : 2;
+        const size = kind === 'group' ? 3 : 2;
         form.querySelectorAll('[data-only]').forEach(el => {
             el.hidden = !el.dataset.only.split(' ').includes(kind);
         });
@@ -234,7 +231,6 @@ page_header('nav_challenges', 'Meydan oku', 'challenges.php');
     }
 
     document.querySelectorAll('.create-opt').forEach(btn => btn.addEventListener('click', () => open(btn.dataset.kind)));
-    form.querySelectorAll('input[name="size"]').forEach(r => r.addEventListener('change', sync));
     document.getElementById('cancelCreate').addEventListener('click', () => dialog.close());
     document.addEventListener('wn:langchange', () => { if (kindInput.value) sync(); });
     if (dialog.dataset.open) open(dialog.dataset.open);

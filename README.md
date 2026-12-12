@@ -10,10 +10,12 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
-- **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, şifre değiştirme, hesap silme, çıkış.
+- **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
 - **Sosyal:** profil ve avatar, ödüller, liderlik tablosu, takip, bildirimler.
-- **Meydan okuma:** 2-4 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri.
+- **Meydan okuma:** 2-3 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri. Canlıdır: biri katılınca sayfa yenilenmeden oyun başlar, herkesin tahtası (harfler gizli, sadece renkler) yan yana ve anlık görünür. Misafirler meydan okuma oluşturamaz, sadece linkle katılabilir.
 - **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme.
+- **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
+- **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
 - **Arayüz:** 6 tema, Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
 
 ## Kurulum (XAMPP)
@@ -39,7 +41,9 @@ Proje PHP 8 ile çalışır (8.5 ile denendi). Ayrı bir kurulum veya ayar dosya
 | `GoncaHocam` | `php7227` | Oyuncu |
 
 - Deneme hesabı ilk sayfa açılışında kendiliğinden oluşur. `config.php` içindeki `DEMO_USERS` listesinden gelir; şifresi değiştirilemez ve hesap silinemez.
-- **Yeni kullanıcı:** Giriş ekranındaki **Kayıt ol** bağlantısıyla birkaç saniyede hesap açılır. Kullanıcı adı 3-20 karakter, şifre en az 6 karakter olmalıdır.
+- **Yeni kullanıcı:** Giriş ekranındaki **Kayıt ol** bağlantısıyla birkaç saniyede hesap açılır. Kullanıcı adı 3-20 karakter, şifre en az 6 karakter olmalıdır. Kayıttan sonra bir kez **kurtarma kodu** gösterilir.
+- **Şifremi unuttum:** Giriş ekranındaki bağlantıdan kullanıcı adı ve kurtarma koduyla yeni şifre belirlenir. Kod tek kullanımlıktır; kullanılınca yenisi gösterilir. Ayarlardan da yeni kod alınabilir. Kodun kendisi değil, hashi saklanır; bir oturumda 15 dakikada en fazla 5 yanlış deneme yapılabilir.
+- **Ayarlar:** kullanıcılar adlarını ve şifrelerini değiştirebilir. Ad değişince skorlar, takipler, defter, bildirimler ve meydan okumalar da yeni adla güncellenir. Yönetici şifresini değiştirebilir ama adını değiştiremez; demo hesabı sabittir.
 - **Admin:** Giriş ekranındaki **Admin girişi** sekmesi sadece yönetici hesaplarını kabul eder. Yöneticiler `config.php` içindeki `ADMINS` listesindedir ve oyunu normal kullanıcı gibi de oynayabilir.
 
 Yeni admin eklemek için önce şifrenin hash değeri üretilir, sonra listeye bir satır eklenir:
@@ -206,7 +210,8 @@ Projenin boyutu için yeterlidir ve ek kurulum gerektirmez. Çok kullanıcılı 
 
 - Kelime anlamları TDK ve Free Dictionary API'den gelir. İnternet yoksa oyun çalışır ama yeni anlamlar gösterilemez.
 - Veriler JSON dosyalarında olduğu için proje, aynı anda çok sayıda kullanıcının yazdığı bir ortam için tasarlanmamıştır.
-- Şifremi unuttum özelliği yoktur.
+- E-posta gönderilmediği için şifre sıfırlama kurtarma koduyla yapılır; kodunu kaybeden kullanıcıya yönetici yardımcı olur.
+- Meydan okumalar birkaç saniyede bir sunucuya sorularak (polling) canlı tutulur; anlık bağlantı (WebSocket) kullanılmadı.
 
 ## Klasör yapısı
 
@@ -223,10 +228,11 @@ WordNerd/
 ├── follow.php           Takip et / takipten çık
 ├── follows.php          Takipçi ve takip edilen listeleri
 ├── challenges.php       Meydan okuma oluşturma ve listeler
-├── challenge.php        Meydan okuma serisi: skor, turlar, katılma
+├── challenge.php        Meydan okuma serisi: skor, turlar, katılma, canlı tahtalar
 ├── notifications.php    Bildirimler
 ├── notebook.php         Kelime defteri (ekleme, listeleme, düzenleme, silme)
-├── settings.php         Hesap ayarları (şifre, hesabı silme)
+├── settings.php         Hesap ayarları (kullanıcı adı, şifre, kurtarma kodu, hesabı silme)
+├── forgot.php           Şifremi unuttum (kurtarma koduyla yeni şifre)
 ├── admin.php            Yönetim paneli (kelimeler, sözlük, kullanıcılar, yedekleme, skorlar)
 ├── router.php           Sadece php -S için erişim kuralları
 ├── config.php           Ayarlar, session, include'lar
@@ -234,6 +240,8 @@ WordNerd/
 ├── api/
 │   ├── game.php         Oyun API'si (start, guess)
 │   ├── define.php       Kelime anlamı API'si
+│   ├── search.php       Canlı arama önerileri (kullanıcılar, admin için kelimeler)
+│   ├── challenge.php    Meydan okumanın canlı durumu (oyuncular, tahtaların renkleri)
 │   └── notebook.php     Oyundan deftere kelime ekleme API'si
 ├── includes/
 │   ├── helpers.php      e(), lower(), upper(), letters(), json_response()
@@ -245,9 +253,10 @@ WordNerd/
 │   ├── rewards.php      Avatar, seri, puan, ödüller, liderlik
 │   ├── social.php       Takip sistemi ve kullanıcı arama
 │   ├── notifications.php Bildirimler
-│   ├── challenges.php   Meydan okuma serileri (Bo1/Bo3/Bo5/Sınırsız, 2-4 oyuncu)
+│   ├── challenges.php   Meydan okuma serileri (Bo1/Bo3/Bo5/Sınırsız, 2-3 oyuncu, canlı ilerleme)
 │   ├── notebook.php     Kelime defteri kayıtları ve doğrulama
-│   ├── account.php      Şifre değiştirme, hesap silme
+│   ├── account.php      Şifre, kullanıcı adı, kurtarma kodu, hesap silme
+│   ├── banned.php       Uygunsuz kelime listesi ve kontrolü
 │   ├── backup.php       Yedekleme ve geri yükleme
 │   ├── dictionary.php   TDK ve Free Dictionary API, önbellek
 │   ├── filters.php      Dil/zaman filtre formu
@@ -268,6 +277,8 @@ WordNerd/
         ├── i18n.js      TR/EN arayüz çevirileri
         ├── common.js    Tema, arayüz dili, filtre hafızası (localStorage)
         ├── avatar.js    SVG avatar çizimi
+        ├── suggest.js   Arama kutularında canlı öneri listesi
+        ├── challenge.js Canlı meydan okuma tahtaları
         ├── game.js      Tahta, klavye, API istekleri, paylaşma
         └── profile.js   Avatar düzenleyici
 ```

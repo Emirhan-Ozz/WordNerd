@@ -798,3 +798,43 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .denied-tiles span:nth-child(4) { animation-delay: .36s; }
 .denied-lock { color: var(--accent); animation: shake .5s ease .6s; }
 .denied-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* Canlı arama önerileri */
+.suggest-wrap { position: relative; }
+.suggest-box { position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 320px; overflow-y: auto;
+    z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18); padding: 4px; }
+.suggest-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.suggest-item:hover, .suggest-item.active { background: var(--surface-2); }
+.suggest-empty { padding: 7px 10px; color: var(--muted); font-size: .9em; }
+
+/* Kurtarma kodu */
+.recovery-box { display: flex; flex-direction: column; gap: 6px; }
+.recovery-code { font-size: 1.35em; letter-spacing: .08em; user-select: all; }
+
+/* Canlı meydan okuma: oyuncu tahtaları yan yana */
+.game-area { display: flex; justify-content: center; align-items: flex-start; gap: 28px; flex-wrap: wrap; }
+.game-area .board { margin: 8px 0 20px; }
+.live-boards:empty { display: none; }
+.live-boards { margin: 12px 0 18px; }
+.live-head { text-align: center; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+.live-head.done { color: var(--accent); font-size: 1.1em; }
+.live-grid { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.rival { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; min-width: 150px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.rival.me { border-color: var(--accent); }
+.rival.winner { box-shadow: 0 0 0 2px var(--correct), var(--shadow); }
+.rival-head { display: flex; align-items: center; gap: 6px; }
+.rival-board { display: grid; grid-template-columns: repeat(var(--cols, 5), 30px); gap: 4px; }
+.rb-sq { width: 30px; height: 30px; border-radius: 4px; border: 2px solid var(--tile-border); background: var(--surface); }
+.rb-sq.correct, .rb-sq.present, .rb-sq.absent { border-color: transparent; }
+.rb-sq.correct { background: var(--correct); }
+.rb-sq.present { background: var(--present); }
+.rb-sq.absent { background: var(--absent); }
+.rival-status { color: var(--muted); font-weight: 600; }
+.rival-status.st-won { color: var(--correct); }
+.rival-status.st-lost { color: var(--danger); }
+.rivals { align-self: center; }
+.rivals .live-grid { flex-direction: column; }
+@media (max-width: 760px) { .rivals .live-grid { flex-direction: row; } }

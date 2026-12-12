@@ -43,6 +43,10 @@ page_header('login_title', 'Giriş yap');
     <?php if (isset($_GET['registered'])): ?>
         <?= alert_box('msg_registered', 'success') ?>
     <?php endif; ?>
+    <?php if (isset($_SESSION['new_recovery'])): ?>
+        <?= recovery_box($_SESSION['new_recovery']) ?>
+        <?php unset($_SESSION['new_recovery']); ?>
+    <?php endif; ?>
 
     <form method="post" class="form">
         <?= csrf_field() ?>
@@ -57,6 +61,7 @@ page_header('login_title', 'Giriş yap');
         </label>
         <button class="btn primary" data-i18n="login_btn">Giriş yap</button>
     </form>
+    <p class="muted small"><a href="forgot.php" data-i18n="forgot_link">Şifremi unuttum</a></p>
     <?php if (!$adminMode): ?>
     <p class="muted"><span data-i18n="no_account">Hesabın yok mu?</span>
         <a href="register.php?next=<?= e(rawurlencode($next)) ?>" data-i18n="register_link">Kayıt ol</a></p>

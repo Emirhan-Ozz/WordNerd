@@ -23,8 +23,19 @@ function is_fixed_account(string $username): bool
     return false;
 }
 
-// users.json'u sabit hesaplarla eşitler: eksik hesabı ekler, şifresini ve rolünü config.php'deki
-// değere döndürür, ADMINS listesinde olmayanı oyuncu yapar. Fark yoksa dosyaya yazmaz.
+function is_demo_account(string $username): bool
+{
+    foreach (array_keys(DEMO_USERS) as $name) {
+        if (strcasecmp($name, $username) === 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// users.json'u sabit hesaplarla eşitler: eksik hesabı ekler, rolünü düzeltir, ADMINS listesinde olmayanı oyuncu yapar.
+// Demo hesabının şifresi her zaman config.php'deki şifredir. Yönetici şifresi ise sadece config.php'deki hash
+// değiştiğinde ona döner (fixed_hash); böylece yönetici şifresini ayarlardan da değiştirebilir. Fark yoksa dosyaya yazmaz.
 function sync_accounts(): void
 {
     $users   = read_json('users.json');
@@ -35,15 +46,18 @@ function sync_accounts(): void
         $u['role'] = 'user';
         foreach ($missing as $name => [$hash, $role]) {
             if (strcasecmp($u['username'], $name) === 0) {
-                $u['role']     = $role;
-                $u['password'] = $hash;
+                $u['role'] = $role;
+                if ($role !== 'admin' || ($u['fixed_hash'] ?? '') !== $hash) {
+                    $u['password']   = $hash;
+                    $u['fixed_hash'] = $hash;
+                }
                 unset($missing[$name]);
             }
         }
         $synced[] = $u;
     }
     foreach ($missing as $name => [$hash, $role]) {
-        $synced[] = ['username' => $name, 'password' => $hash, 'role' => $role, 'created_at' => date('c')];
+        $synced[] = ['username' => $name, 'password' => $hash, 'fixed_hash' => $hash, 'role' => $role, 'created_at' => date('c')];
     }
 
     if ($synced != $users) {
@@ -61,24 +75,38 @@ function find_user(string $username): ?array
     return null;
 }
 
+// Yeni kullanıcı adı için hata anahtarı döndürür, uygunsa null. $current: adını değiştiren kullanıcı.
+function username_error(string $username, string $current = ''): ?string
+{
+    if (!preg_match('/^[A-Za-z0-9_]{3,20}$/', $username)) {
+        return 'err_username_format';
+    }
+    if (contains_banned($username)) {
+        return 'err_username_banned';
+    }
+    if (is_guest_name($username) || is_fixed_account($username)) {
+        return 'err_username_reserved';
+    }
+    $other = find_user($username);
+    if ($other !== null && $other['username'] !== $current) {
+        return 'err_username_taken';
+    }
+    return null;
+}
+
 function register_user(string $username, string $password, string $password2): ?string
 {
     $username = trim($username);
 
-    if (!preg_match('/^[A-Za-z0-9_]{3,20}$/', $username)) {
-        return 'err_username_format';
+    $error = username_error($username);
+    if ($error !== null) {
+        return $error;
     }
     if (mb_strlen($password) < 6) {
         return 'err_password_short';
     }
     if ($password !== $password2) {
         return 'err_password_match';
-    }
-    if (is_guest_name($username)) {
-        return 'err_username_reserved';
-    }
-    if (find_user($username) !== null) {
-        return 'err_username_taken';
     }
 
     $users = read_json('users.json');
