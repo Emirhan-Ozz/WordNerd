@@ -38,6 +38,19 @@ define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 if (session_status() === PHP_SESSION_NONE) {
     $https = !in_array($_SERVER['HTTPS'] ?? '', ['', 'off'], true) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME);
+    // Oturum güvenliği: oturum kimliği sadece çerezle taşınır (adres çubuğuna/linke asla eklenmez),
+    // sunucunun üretmediği kimlikler kabul edilmez ve oturum dosyaları sitenin kendi korumalı klasöründe tutulur.
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.cache_limiter', 'nocache');
+    $sessionDir = DATA_DIR . '/sessions';
+    if (is_dir($sessionDir) || @mkdir($sessionDir, 0700, true)) {
+        session_save_path($sessionDir);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+    }
+    session_name('WNSESSID'); // eski oturumlar geçersiz olur, herkes bir kez yeniden giriş yapar
     session_set_cookie_params([
         'lifetime' => SESSION_LIFETIME,
         'path'     => '/',
@@ -46,6 +59,9 @@ if (session_status() === PHP_SESSION_NONE) {
         'samesite' => 'Lax',
     ]);
     session_start();
+    // Kişiye özel sayfalar hiçbir ara sunucuda veya paylaşılan önbellekte saklanmasın.
+    header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+    header('Vary: Cookie');
 }
 
 require_once __DIR__ . '/includes/helpers.php';

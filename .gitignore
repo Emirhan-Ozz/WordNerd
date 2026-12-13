@@ -8,3 +8,5 @@ data/definitions.json
 data/backups/
 config.local.php
 yukle/
+data/typing.json
+data/sessions/
