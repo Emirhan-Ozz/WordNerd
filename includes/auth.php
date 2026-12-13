@@ -130,10 +130,16 @@ function login_user(string $username, string $password, bool $adminOnly = false)
     if ($adminOnly && $user['role'] !== 'admin') {
         return false;
     }
+    start_session_as($user['username']);
+    return true;
+}
+
+// Oturumu verilen kullanıcıyla başlatır (yeni oturum kimliğiyle; eski misafir/oyun bilgisi silinir).
+function start_session_as(string $username): void
+{
     session_regenerate_id(true);
     unset($_SESSION['guest'], $_SESSION['games']);
-    $_SESSION['username'] = $user['username'];
-    return true;
+    $_SESSION['username'] = $username;
 }
 
 function is_guest_name(string $name): bool

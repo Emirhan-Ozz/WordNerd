@@ -102,6 +102,11 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
         unset($_SESSION['flash']);
         echo alert_box($key, $type);
     }
+    // Kayıttan hemen sonra kurtarma kodu bir kez gösterilir.
+    if (isset($_SESSION['new_recovery']) && !empty($_SESSION['username'])) {
+        echo recovery_box($_SESSION['new_recovery']);
+        unset($_SESSION['new_recovery']);
+    }
 }
 
 function page_footer(array $scripts = []): void

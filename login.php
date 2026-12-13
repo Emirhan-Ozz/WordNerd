@@ -43,10 +43,6 @@ page_header('login_title', 'Giriş yap');
     <?php if (isset($_GET['registered'])): ?>
         <?= alert_box('msg_registered', 'success') ?>
     <?php endif; ?>
-    <?php if (isset($_SESSION['new_recovery'])): ?>
-        <?= recovery_box($_SESSION['new_recovery']) ?>
-        <?php unset($_SESSION['new_recovery']); ?>
-    <?php endif; ?>
 
     <form method="post" class="form">
         <?= csrf_field() ?>
