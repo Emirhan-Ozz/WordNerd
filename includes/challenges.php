@@ -274,6 +274,53 @@ function challenge_version(array $c): string
     return md5(json_encode([$c['players'], $c['invited'], array_map('count', $c['results']), $c['finished_at']]));
 }
 
+// Meydan okumada oyuncunun o an kaç harf yazdığı (harflerin kendisi değil) data/typing.json'da tutulur.
+// Ayrı dosyada durur; böylece her tuş basışında challenges.json değişmez ve sayfalar yenilenmez.
+const TYPING_TTL = 20; // saniye; bundan eski kayıtlar "yazmıyor" sayılır
+
+function set_typing(string $id, string $username, int $round, int $count): void
+{
+    $path   = DATA_DIR . '/typing.json';
+    $handle = @fopen($path, 'c+');
+    if ($handle === false) {
+        return; // Canlı yazma göstergesi önemsiz bir süs; yazılamazsa oyun etkilenmez.
+    }
+    flock($handle, LOCK_EX);
+    $data = json_decode(stream_get_contents($handle) ?: '[]', true);
+    $data = is_array($data) ? $data : [];
+    $now  = time();
+    foreach ($data as $cid => $users) {
+        $data[$cid] = array_filter((array)$users, fn($t) => ($t['t'] ?? 0) > $now - TYPING_TTL);
+        if (!$data[$cid]) {
+            unset($data[$cid]);
+        }
+    }
+    $data[$id][$username] = ['r' => $round, 'n' => $count, 't' => $now];
+    ftruncate($handle, 0);
+    rewind($handle);
+    fwrite($handle, json_encode($data));
+    fflush($handle);
+    flock($handle, LOCK_UN);
+    fclose($handle);
+}
+
+// Bu meydan okumada, verilen turda kim kaç harf yazmış: ['kullanıcı' => harf sayısı]
+function typing_counts(string $id, int $round): array
+{
+    try {
+        $data = read_json('typing.json');
+    } catch (StorageException $ex) {
+        return [];
+    }
+    $out = [];
+    foreach ((array)($data[$id] ?? []) as $name => $t) {
+        if (($t['r'] ?? -1) === $round && ($t['t'] ?? 0) > time() - TYPING_TTL) {
+            $out[$name] = (int)$t['n'];
+        }
+    }
+    return $out;
+}
+
 // Tur sürerken her tahmin sunucuya kaydedilir: diğer oyuncular ilerlemeyi canlı görür (sadece renkleri)
 // ve oyuncu çıkıp tekrar girse bile tur kaldığı yerden devam eder.
 function record_live(string $id, string $username, array $game): void

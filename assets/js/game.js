@@ -243,6 +243,7 @@
 
   function renderCurrentRow() {
     if (!state || state.status !== 'playing') return;
+    reportTyping();
     const row = board.children[state.rows.length];
     if (!row) return;
     const letters = [...current];
@@ -250,6 +251,27 @@
       tile.textContent = letters[i] ? up(letters[i]) : '';
       tile.classList.toggle('filled', !!letters[i]);
     });
+  }
+
+  // Meydan okumada kaç harf yazıldığı rakiplere bildirilir (harflerin kendisi değil).
+  // Hızlı yazarken her tuşta istek atılmaz: en fazla 250 ms'de bir, son durum gönderilir.
+  const typing = { sent: null, timer: null, last: 0 };
+  function reportTyping() {
+    if (!challengeId || !state || state.status !== 'playing' || !state.round) return;
+    const now = { round: state.round - 1, n: [...current].length };
+    const key = now.round + ':' + now.n;
+    if (key === typing.sent) return;
+    clearTimeout(typing.timer);
+    const wait = Math.max(0, 250 - (Date.now() - typing.last));
+    typing.timer = setTimeout(() => {
+      typing.sent = key;
+      typing.last = Date.now();
+      fetch('api/typing.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF': document.querySelector('meta[name="csrf"]').content },
+        body: JSON.stringify({ id: challengeId, round: now.round, n: now.n }),
+      }).catch(() => { typing.sent = null; });
+    }, wait);
   }
 
   function renderKeyboard() {
@@ -456,7 +478,7 @@
         showToast(data.winner ? WN.t('series_winner', { u: '@' + data.winner }) : WN.t('st_draw'), 4000);
         $('nextRoundBtn').hidden = true;
       }
-    });
+    }, 1000);
     document.addEventListener('wn:langchange', () => { if (lastLive) WN.renderChallengeBoards(rivals, lastLive, { skipMe: true }); });
   }
 

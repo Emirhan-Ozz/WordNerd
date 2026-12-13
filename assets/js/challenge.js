@@ -1,4 +1,5 @@
-// Canlı meydan okuma: oyuncuların tahtaları yan yana çizilir ve birkaç saniyede bir güncellenir.
+// Canlı meydan okuma: oyuncuların tahtaları yan yana çizilir ve birkaç saniyede bir güncellenir
+// (oyun ekranında her saniye, böylece rakibin harf yazıp silmesi de görünür).
 // Başkalarının harfleri gelmez, sadece renkleri görünür.
 (function () {
   const POLL_MS = 2500;
@@ -50,7 +51,9 @@
         for (let c = 0; c < data.length; c++) {
           const sq = document.createElement('i');
           const mark = b.rows[r] ? b.rows[r][c] : '';
-          sq.className = 'rb-sq ' + mark;
+          // Rakibin o an yazdığı satırda, yazdığı harf kadar kutu dolu görünür.
+          const typing = r === b.rows.length && c < (b.typing || 0);
+          sq.className = 'rb-sq ' + mark + (typing ? ' typing' : '');
           board.appendChild(sq);
         }
       }
@@ -67,7 +70,7 @@
   };
 
   // Belirli aralıklarla durumu sorar; sayfa arka plandayken sormaz.
-  WN.pollChallenge = function (id, getRound, onData) {
+  WN.pollChallenge = function (id, getRound, onData, every = POLL_MS) {
     let stopped = false;
     async function tick() {
       if (stopped) return;
@@ -77,7 +80,7 @@
           if (data.ok) onData(data);
         } catch (e) { }
       }
-      setTimeout(tick, POLL_MS);
+      setTimeout(tick, every);
     }
     tick();
     return () => { stopped = true; };
@@ -104,6 +107,6 @@
     }
     lastData = data;
     if (data.ready) WN.renderChallengeBoards(live, data);
-  });
+  }, 1500);
   document.addEventListener('wn:langchange', () => { if (lastData) WN.renderChallengeBoards(live, lastData); });
 })();

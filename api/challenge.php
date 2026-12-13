@@ -30,6 +30,7 @@ foreach (users_by_names($c['players']) as $u) {
     $avatars[$u['username']] = avatar_of($u);
 }
 
+$typing = typing_counts($c['id'], $round);
 $boards = [];
 foreach ($c['players'] as $p) {
     $result = $c['results'][$p][$round] ?? null;
@@ -43,6 +44,8 @@ foreach ($c['players'] as $p) {
         'rows'     => $rows,
         'status'   => $result !== null ? ($result['won'] ? 'won' : 'lost') : ($rows ? 'playing' : 'waiting'),
         'attempts' => count($rows),
+        // Tur bitmediyse o an yazdığı harf sayısı (harfler gönderilmez).
+        'typing'   => $result === null && $p !== $name ? ($typing[$p] ?? 0) : 0,
     ];
 }
 
