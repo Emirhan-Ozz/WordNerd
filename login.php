@@ -16,11 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = post_text('username');
     if (!check_csrf()) {
         $error = 'err_csrf';
-    } elseif (login_user($username, post_text('password'), $adminMode)) {
-        header('Location: ' . ($adminMode && $next === 'index.php' ? 'admin.php' : landing_page($next)));
-        exit;
     } else {
-        $error = $adminMode ? 'err_admin_login' : 'err_login';
+        $error = login_user($username, post_text('password'), $adminMode);
+        if ($error === null) {
+            header('Location: ' . ($adminMode && $next === 'index.php' ? 'admin.php' : landing_page($next)));
+            exit;
+        }
     }
 }
 

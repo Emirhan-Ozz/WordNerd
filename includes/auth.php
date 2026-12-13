@@ -120,26 +120,39 @@ function register_user(string $username, string $password, string $password2): ?
     return null;
 }
 
+// Giriş: başarılıysa null, değilse hata anahtarı döner.
+// Yönetici hesapları SADECE "Admin girişi" sekmesinden girebilir; normal giriş formu onları reddeder.
 // $adminOnly true ise (admin girişi) yönetici olmayan hesaplar kabul edilmez.
-function login_user(string $username, string $password, bool $adminOnly = false): bool
+function login_user(string $username, string $password, bool $adminOnly = false): ?string
 {
     $user = find_user(trim($username));
     if ($user === null || !password_verify($password, $user['password'])) {
-        return false;
+        return $adminOnly ? 'err_admin_login' : 'err_login';
     }
     if ($adminOnly && $user['role'] !== 'admin') {
-        return false;
+        return 'err_admin_login';
     }
-    start_session_as($user['username']);
-    return true;
+    if (!$adminOnly && $user['role'] === 'admin') {
+        return 'err_use_admin_login';
+    }
+    start_session_as($user['username'], $adminOnly);
+    return null;
 }
 
 // Oturumu verilen kullanıcıyla başlatır (yeni oturum kimliğiyle; eski misafir/oyun bilgisi silinir).
-function start_session_as(string $username): void
+// Oturum, açıldığı tarayıcıya bağlanır: kimlik bir şekilde başka bir cihaza geçerse orada geçersiz sayılır.
+function start_session_as(string $username, bool $admin = false): void
 {
     session_regenerate_id(true);
     unset($_SESSION['guest'], $_SESSION['games']);
     $_SESSION['username'] = $username;
+    $_SESSION['admin_ok'] = $admin;
+    $_SESSION['agent']    = session_agent();
+}
+
+function session_agent(): string
+{
+    return hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
 }
 
 function is_guest_name(string $name): bool
@@ -201,8 +214,14 @@ function current_user(): ?array
         return null;
     }
     $user = find_user($_SESSION['username']);
-    if ($user === null) {
-        unset($_SESSION['username']);
+    // Oturum başka bir tarayıcıdan kullanılıyorsa, ya da yönetici hesabı admin girişi yapılmadan açılmışsa
+    // oturum kapatılır. Böylece yönetici paneline sadece admin girişinden geçen kişi ulaşabilir.
+    if (($_SESSION['agent'] ?? '') !== session_agent()) {
+        return null; // başka cihaz: bu istek için giriş yok sayılır, asıl sahibinin oturumu bozulmaz
+    }
+    if ($user === null || ($user['role'] === 'admin' && empty($_SESSION['admin_ok']))) {
+        unset($_SESSION['username'], $_SESSION['admin_ok'], $_SESSION['agent']);
+        return null;
     }
     return $user;
 }
