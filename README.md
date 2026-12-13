@@ -6,6 +6,8 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 
 **Teknolojiler:** PHP, HTML, CSS, JavaScript (fetch), JSON dosyaları. Framework ve veritabanı kullanılmadı.
 
+**Canlı site:** <https://wordnerd.gamer.free> (InfinityFree). Değerlendirilen sürüm bu depodaki koddur; canlı site aynı kodun yayındaki kopyasıdır.
+
 ## Özellikler
 
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
@@ -44,7 +46,7 @@ Proje PHP 8 ile çalışır (8.5 ile denendi). Ayrı bir kurulum veya ayar dosya
 - **Yeni kullanıcı:** Giriş ekranındaki **Kayıt ol** bağlantısıyla birkaç saniyede hesap açılır. Kullanıcı adı 3-20 karakter, şifre en az 6 karakter olmalıdır. Kayıttan sonra bir kez **kurtarma kodu** gösterilir.
 - **Şifremi unuttum:** Giriş ekranındaki bağlantıdan kullanıcı adı ve kurtarma koduyla yeni şifre belirlenir. Kod tek kullanımlıktır; kullanılınca yenisi gösterilir. Ayarlardan da yeni kod alınabilir. Kodun kendisi değil, hashi saklanır; bir oturumda 15 dakikada en fazla 5 yanlış deneme yapılabilir.
 - **Ayarlar:** kullanıcılar adlarını ve şifrelerini değiştirebilir. Ad değişince skorlar, takipler, defter, bildirimler ve meydan okumalar da yeni adla güncellenir. Yönetici şifresini değiştirebilir ama adını değiştiremez; demo hesabı sabittir.
-- **Admin:** Giriş ekranındaki **Admin girişi** sekmesi sadece yönetici hesaplarını kabul eder. Yöneticiler `config.php` içindeki `ADMINS` listesindedir ve oyunu normal kullanıcı gibi de oynayabilir.
+- **Admin:** Giriş ekranındaki **Admin girişi** sekmesi sadece yönetici hesaplarını kabul eder. Yöneticiler `config.php` içindeki `ADMINS` listesindedir ve oyunu normal kullanıcı gibi de oynayabilir. Yönetici şifresi ayarlardan değiştirilebilir; `config.php` içindeki hash değiştirilirse şifre o değere döner (unutulan yönetici şifresi bu şekilde sıfırlanır).
 
 Yeni admin eklemek için önce şifrenin hash değeri üretilir, sonra listeye bir satır eklenir:
 
@@ -71,10 +73,10 @@ Bütün veriler `data/` klasöründeki JSON dosyalarında tutulur ve sadece PHP 
 
 | Dosya | İçerik |
 |---|---|
-| `data/users.json` | Kullanıcılar ve şifre hashleri |
+| `data/users.json` | Kullanıcılar, şifre ve kurtarma kodu hashleri, takip listeleri |
 | `data/notebook.json` | Kelime defteri kayıtları |
 | `data/scores.json` | Oyun sonuçları |
-| `data/challenges.json` | Meydan okumalar |
+| `data/challenges.json` | Meydan okumalar, tur sonuçları ve süren turların tahminleri |
 | `data/notifications.json` | Bildirimler |
 | `data/definitions.json` | Sözlük önbelleği |
 | `data/daily.json` | Bugünün günlük kelimeleri |
@@ -98,6 +100,21 @@ Bütün veriler `data/` klasöründeki JSON dosyalarında tutulur ve sadece PHP 
     "updated_at": null
 }
 ```
+
+Örnek kullanıcı kaydı (hash değerleri kısaltıldı):
+
+```json
+{
+    "username": "ornek_oyuncu",
+    "password": "$2y$10$...",
+    "recovery": "$2y$10$...",
+    "role": "user",
+    "created_at": "2026-12-08T17:00:00+03:00",
+    "following": ["GoncaHocam"]
+}
+```
+
+`password` ve `recovery` alanlarında şifrenin ve kurtarma kodunun kendisi değil, `password_hash()` çıktısı durur. Yönetici ve demo hesaplarında ayrıca `fixed_hash` alanı vardır; `config.php` içindeki hashin en son ne zaman uygulandığını tutar.
 
 ## localStorage
 
@@ -154,7 +171,47 @@ Fonksiyonlar: [includes/auth.php](includes/auth.php)
 - **Giriş:** `login_user()` kullanıcıyı bulur, şifreyi `password_verify()` ile doğrular ve kullanıcı adını session'a yazar. Admin girişinde hesabın rolüne de bakılır.
 - **Koruma:** `require_login()` giriş yapmayanı giriş sayfasına gönderir. `require_member()` misafirleri, `require_admin()` yönetici olmayanlara o anki temayla bir 403 sayfası gösterir ("HOP nereye kardeşim, burası admin girişi!"); misafirlere ayrıca kayıt butonu çıkar. Girişten sonra `landing_page()` yönetici olmayanı admin sayfası yerine ana sayfaya yollar.
 - **Çıkış:** `logout_user()` session'ı temizler, korunan sayfalar tekrar kapanır.
-- **Sabit hesaplar:** `sync_accounts()` kullanıcı dosyasını `config.php` içindeki `ADMINS` ve `DEMO_USERS` listeleriyle eşitler: eksik hesabı ekler, şifresini ve rolünü listedeki değere döndürür.
+- **Sabit hesaplar:** `sync_accounts()` kullanıcı dosyasını `config.php` içindeki `ADMINS` ve `DEMO_USERS` listeleriyle eşitler: eksik hesabı ekler ve rolünü düzeltir. Demo hesabının şifresi her zaman listedeki şifredir. Yönetici şifresi ise sadece `config.php` içindeki hash değiştiğinde ona döner (`fixed_hash` alanıyla takip edilir); böylece yönetici şifresini ayarlardan da değiştirebilir.
+
+### Şifremi unuttum ve hesap ayarları
+
+Sayfalar: [forgot.php](forgot.php), [settings.php](settings.php) · Fonksiyonlar: [includes/account.php](includes/account.php)
+
+- **Kurtarma kodu:** Site e-posta gönderemediği için şifre sıfırlama kurtarma koduyla yapılır. `new_recovery_code()` `random_bytes()` ile `XXXX-XXXX-XXXX` biçiminde bir kod üretir. Kod ekranda bir kez gösterilir, dosyaya sadece `password_hash()` ile hashi yazılır. Kayıttan hemen sonra ve ayarlardaki "Yeni kurtarma kodu oluştur" düğmesiyle (mevcut şifre sorulur) kod alınır.
+- **Sıfırlama:** `reset_password()` kullanıcı adını ve kodu `password_verify()` ile kontrol eder, yeni şifreyi hashleyip yazar. Kullanılan kod geçersiz olur, yerine yeni kod gösterilir. Kullanıcı adı yanlış da olsa kod yanlış da olsa aynı mesaj çıkar; böylece hangi kullanıcı adlarının var olduğu anlaşılmaz. Kod tahmin edilmesin diye bir oturumda 15 dakikada en fazla 5 yanlış deneme yapılabilir.
+- **Kullanıcı adı değiştirme:** `change_username()` mevcut şifreyi ister, yeni adı kayıttaki kurallarla (`username_error()`) kontrol eder. `rename_everywhere()` adın geçtiği bütün dosyaları günceller: kullanıcılar ve takip listeleri, skorlar, kelime defteri, bildirimler ve meydan okumalar. Session'daki ad da değişir, oturum kapanmaz.
+- **Şifre değiştirme:** `change_password()` mevcut şifreyi doğrular, yeni şifre en az 6 karakter ve iki kez aynı yazılmış olmalıdır.
+- **Sabit hesaplar:** Demo hesabının şifresi ve adı değiştirilemez, hesap silinemez. Yönetici şifresini değiştirebilir ama adını değiştiremez ve hesabını silemez.
+
+### Canlı meydan okuma
+
+Sayfalar: [challenges.php](challenges.php), [challenge.php](challenge.php) · API: [api/challenge.php](api/challenge.php) · Arayüz: [assets/js/challenge.js](assets/js/challenge.js) · Kurallar: [includes/challenges.php](includes/challenges.php)
+
+1. Bir oyuncu meydan okuma oluşturur ve arkadaşını davet eder (en fazla 3 oyuncu). Misafirler meydan okuma oluşturamaz.
+2. Herkes katılana kadar `next_round()` tur vermez; meydan okuma sayfası "bekleniyor" durumunda kalır.
+3. `challenge.js` her 2,5 saniyede bir `api/challenge.php` adresine `fetch` ile sorar (polling). Cevaptaki `version` değeri `challenge_version()` ile hesaplanır ve katılan oyuncu, davet veya biten tur olunca değişir. Değişince sayfa kendini yeniler; son oyuncu da katıldıysa herkes doğrudan oyun ekranına geçer. F5'e gerek kalmaz.
+4. Oyun ekranında her tahmin `api/game.php` üzerinden `record_live()` ile `challenges.json` dosyasına yazılır. Diğer oyuncuların ekranı her 2,5 saniyede o turdaki ilerlemeyi alır ve tahtaları yan yana çizer.
+5. API başkalarının tahminlerini harf olarak göndermez; sadece `evaluate_guess()` ile hesaplanan renkleri (yeşil, sarı, gri) gönderir. Bu yüzden rakibin kelimesi tarayıcıda görünmez ve kopya çekilemez.
+6. Tur bitince sonuç `record_round()` ile kaydedilir. Seri bitince kazanan herkesin ekranında gösterilir.
+
+Tahminler sunucuda saklandığı için oyuncu tur ortasında çıkış yapıp tekrar girse de tur kaldığı yerden devam eder; turu silip yeniden başlayamaz.
+
+### Canlı arama önerileri
+
+API: [api/search.php](api/search.php) · Arayüz: [assets/js/suggest.js](assets/js/suggest.js)
+
+`data-suggest` özelliği olan arama kutularına (üstteki kullanıcı araması, arama sayfası ve admin panelindeki kelime araması) harf yazıldıkça `suggest.js` 150 ms bekleyip `api/search.php` adresine sorar ve sonuçları kutunun altında listeler. Önce aranan harflerle başlayan, sonra içinde geçen sonuçlar gelir (`bre` → BREAD, BREAK, BREED…). Ok tuşları ve Enter ile seçim yapılır. Kelime önerileri sadece yöneticiye verilir, diğer kullanıcılar `err_forbidden` alır; böylece cevap listesi oyunculara açılmaz.
+
+### Uygunsuz kelime engeli
+
+Fonksiyonlar: [includes/banned.php](includes/banned.php)
+
+- `BANNED_WORDS` listesindeki kelimeler kelime listelerinden çıkarıldı. Tahmin olarak yazılırsa `apply_guess()` "Bu kelime kullanılamaz." uyarısı verir; admin bu kelimeleri listeye ekleyemez.
+- `contains_banned()` kullanıcı adında ve kelime defteri kayıtlarında (kelime, anlam, not) küfür köklerini arar. Kökler, başka masum kelimelerin içinde geçmeyecek şekilde seçildi (örneğin "götürmek" ve "nazik" engellenmez).
+
+### CSS ve JS önbelleği
+
+`asset_url()` CSS ve JS adreslerinin sonuna dosyanın son değişme zamanını ekler (`style.css?v=1797117871`). Dosya güncellenince adres değişir ve tarayıcı önbellekteki eski dosya yerine yenisini indirir; kullanıcının önbelleği temizlemesi gerekmez.
 
 ### JSON okuma ve yazma
 
@@ -203,8 +260,30 @@ Kullanıcının yazdığı metni `htmlspecialchars()` ile güvenli hale getirir.
 **Session ile localStorage farkı nedir?**
 Session verisi sunucuda durur ve giriş bilgisi için kullanılır. localStorage tarayıcıdadır ve kullanıcı değiştirebilir, bu yüzden sadece tema gibi tercihler için kullanılır.
 
+**Meydan okuma nasıl canlı oluyor, neden WebSocket yok?**
+Tarayıcı birkaç saniyede bir sunucuya "yeni bir şey var mı?" diye sorar (polling). WebSocket, PHP'nin sürekli açık kalan ayrı bir sunucu sürecini gerektirir; XAMPP ve ücretsiz hostingde bu yoktur. Polling, normal PHP ile her ortamda çalışır.
+
+**Rakibin tahminlerini tarayıcıdan (F12) görebilir miyim?**
+Hayır. API başkalarının tahminleri için sadece renkleri gönderir; kelimeler sunucuda kalır. Cevap kelime de oyun bitene kadar tarayıcıya gönderilmez.
+
+**Kurtarma kodu e-posta yerine ne kadar güvenli?**
+Kod 12 karakterlik rastgele bir değerdir ve dosyada şifre gibi hashlenmiş durur. Tek kullanımlıktır ve deneme sayısı sınırlıdır. Eksi yanı, kodunu kaybeden kullanıcının yöneticiden yardım istemesi gerekir.
+
+**Kullanıcı adı değişince eski skorlar ve takipler kaybolur mu?**
+Hayır. `rename_everywhere()` adın geçtiği bütün JSON dosyalarını yeni adla günceller.
+
 **Neden veritabanı yerine JSON?**
 Projenin boyutu için yeterlidir ve ek kurulum gerektirmez. Çok kullanıcılı gerçek bir sitede veritabanı daha uygun olurdu.
+
+## Sunumda denenebilecekler
+
+1. **Giriş:** `GoncaHocam` / `php7227` ile giriş. Yanlış şifrede hata mesajı çıkar.
+2. **Kelime defteri:** kelime ekle, ara, düzenle, sil. Boş alan ve uygunsuz kelime gönderince hata mesajı çıkar. Aynı adlı iki kayıt eklenip biri düzenlendiğinde diğeri değişmez.
+3. **Oyun:** günlük ve sınırsız mod, Türkçe ve İngilizce. Oyun sonunda kelimenin anlamı ve "Deftere ekle" düğmesi.
+4. **Canlı meydan okuma:** iki ayrı tarayıcıda (örneğin biri gizli pencere) iki hesapla giriş yapılır. Biri meydan okuma gönderir, diğeri kabul eder; iki ekran da yenilemeden oyuna geçer ve tahtalar canlı ilerler.
+5. **Canlı arama:** üstteki arama kutusuna birkaç harf yazınca kullanıcı önerileri çıkar.
+6. **Yetki:** demo hesabıyla `admin.php` açılınca temalı 403 sayfası çıkar. `data/users.json` adresi tarayıcıdan açılamaz.
+7. **localStorage:** tema veya dil değiştirilip sayfa kapatılıp açılınca seçim korunur.
 
 ## Bilinen eksikler
 
