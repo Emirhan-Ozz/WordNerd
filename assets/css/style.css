@@ -939,3 +939,18 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 }
 .theme-item:hover, .theme-item:focus-visible { background: var(--surface-2); outline: none; }
 .theme-item.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Sağ üstteki tüm kontroller aynı yükseklikte ve aynı çizgide durur (tema ve dil düğmesi ölçü alındı). */
+.tools { align-items: center; }
+.tools .btn.small, .tools .icon-btn {
+    height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; line-height: 1; margin: 0;
+}
+.tools .icon-btn {
+    width: 36px; color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid color-mix(in srgb, var(--text) 22%, var(--surface-2));
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent);
+}
+.tools .icon-btn:hover { filter: brightness(1.06); }
+.tools .logout-form, .tools .theme-picker { display: flex; }
+.tools .who { height: 36px; }
