@@ -122,7 +122,9 @@
       settings.hard = state.hard;
       if (challengeId) settings.lang = state.lang;
       syncControls();
-      render();
+      // İlk açılışta tahta hemen çizilir; dil veya mod değişiminde yumuşak geçişle değişir.
+      if (board.children.length) WN.smoothly(() => render());
+      else render();
     } catch (err) {
       showToast(WN.t('err_network'));
     } finally {

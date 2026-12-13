@@ -9,12 +9,28 @@
     },
   };
 
+  // Tema, renk körü modu ve dil değişimleri ani olmasın diye sayfa yumuşakça geçiş yapar.
+  // Tarayıcı View Transitions desteklemiyorsa renkler CSS transition ile kayar.
+  WN.smoothly = function (change) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return change();
+    if (document.startViewTransition) {
+      document.startViewTransition(change);
+      return;
+    }
+    const root = document.documentElement;
+    root.classList.add('fade-colors');
+    change();
+    clearTimeout(WN.smoothly.timer);
+    WN.smoothly.timer = setTimeout(() => root.classList.remove('fade-colors'), 450);
+  };
+
   const themeSelect = document.getElementById('themeSelect');
   const currentTheme = document.documentElement.dataset.theme || 'classic';
   if (themeSelect) {
     themeSelect.value = currentTheme;
     themeSelect.addEventListener('change', () => {
-      document.documentElement.dataset.theme = themeSelect.value;
+      WN.smoothly(() => { document.documentElement.dataset.theme = themeSelect.value; });
       try { localStorage.setItem('wn_theme', themeSelect.value); } catch (e) {}
     });
   }
@@ -25,10 +41,12 @@
     const sync = () => colorblindBtn.setAttribute('aria-pressed', root.dataset.colorblind === 'on' ? 'true' : 'false');
     colorblindBtn.addEventListener('click', () => {
       const on = root.dataset.colorblind !== 'on';
-      if (on) root.dataset.colorblind = 'on';
-      else delete root.dataset.colorblind;
+      WN.smoothly(() => {
+        if (on) root.dataset.colorblind = 'on';
+        else delete root.dataset.colorblind;
+        sync();
+      });
       try { localStorage.setItem('wn_colorblind', on ? 'on' : 'off'); } catch (e) {}
-      sync();
     });
     sync();
   }
@@ -40,9 +58,11 @@
   if (langBtn) {
     langBtn.addEventListener('click', () => {
       try { localStorage.setItem('wn_ui_lang', WN.uiLang() === 'tr' ? 'en' : 'tr'); } catch (e) {}
-      WN.applyI18n();
-      refreshLangButton();
-      document.dispatchEvent(new Event('wn:langchange'));
+      WN.smoothly(() => {
+        WN.applyI18n();
+        refreshLangButton();
+        document.dispatchEvent(new Event('wn:langchange'));
+      });
     });
   }
   WN.applyI18n();
