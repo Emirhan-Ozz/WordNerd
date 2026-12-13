@@ -55,12 +55,12 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 
     <div class="tools">
         <select id="themeSelect" title="Tema" data-i18n-title="theme">
-            <option value="classic" data-i18n="theme_classic">Classic</option>
-            <option value="aqua" data-i18n="theme_aqua">Aqua</option>
-            <option value="neon" data-i18n="theme_neon">Neon</option>
-            <option value="granite" data-i18n="theme_granite">Granite</option>
-            <option value="chill" data-i18n="theme_chill">Chill</option>
-            <option value="ruby" data-i18n="theme_ruby">Ruby</option>
+            <option value="classic" data-i18n="theme_classic">🟩 Classic</option>
+            <option value="aqua" data-i18n="theme_aqua">🌊 Aqua</option>
+            <option value="neon" data-i18n="theme_neon">⚡ Neon</option>
+            <option value="granite" data-i18n="theme_granite">⛰️ Granite</option>
+            <option value="chill" data-i18n="theme_chill">☕ Chill</option>
+            <option value="ruby" data-i18n="theme_ruby">💎 Ruby</option>
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
         <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">EN</button>
@@ -72,7 +72,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <a class="btn small primary" href="register.php" data-i18n="register_link">Kayıt ol</a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
-                <button class="btn small ghost" data-i18n="logout">Çıkış</button>
+                <button class="btn small ghost"><span aria-hidden="true">🚪</span> <span data-i18n="logout">Çıkış</span></button>
             </form>
         <?php elseif ($user !== null): ?>
             <?php $unread = unread_count($user['username']); ?>
@@ -80,14 +80,14 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                 <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?>
             </a>
-            <a class="icon-btn emoji-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar">⚙️</a>
             <a class="who" href="profile.php" title="Profil" data-i18n-title="nav_profile">
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
             </a>
+            <a class="icon-btn emoji-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar">⚙️</a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
-                <button class="btn small ghost" data-i18n="logout">Çıkış</button>
+                <button class="btn small ghost"><span aria-hidden="true">🚪</span> <span data-i18n="logout">Çıkış</span></button>
             </form>
         <?php endif; ?>
     </div>
