@@ -919,3 +919,23 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .admin-fab-menu a:hover, .admin-fab-menu a:focus-visible { background: var(--surface-2); }
 .admin-fab:hover .admin-fab-menu, .admin-fab:focus-within .admin-fab-menu { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
 @media (max-width: 640px) { .admin-fab-btn span:last-child { display: none; } }
+
+/* Tema seçici: renk kutucuklu açılır liste */
+.theme-picker { position: relative; }
+.theme-btn { gap: 8px; padding-right: 10px; }
+.theme-btn .chev { opacity: .7; margin-left: 2px; }
+.theme-swatch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 5px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.theme-swatch i { width: 10px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.theme-swatch i:first-child { width: 8px; }
+.theme-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; min-width: 170px; padding: 6px;
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
+}
+.theme-menu[hidden] { display: none; }
+.theme-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.theme-item:hover, .theme-item:focus-visible { background: var(--surface-2); outline: none; }
+.theme-item.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }

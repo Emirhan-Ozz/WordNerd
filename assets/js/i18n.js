@@ -2,7 +2,7 @@ const I18N = {
   tr: {
     nav_play: 'Oyna', nav_leaderboard: 'Liderlik', nav_admin: 'Yönetim',
     logout: 'Çıkış', theme: 'Tema',
-    theme_classic: '🟩 Classic', theme_aqua: '🌊 Aqua', theme_neon: '⚡ Neon', theme_granite: '⛰️ Granite', theme_chill: '☕ Chill',
+    theme_classic: 'Classic', theme_aqua: 'Aqua', theme_neon: 'Neon', theme_granite: 'Granite', theme_chill: 'Chill',
 
     login_title: 'Giriş yap', login_btn: 'Giriş yap', login_link: 'Giriş yap',
     register_title: 'Kayıt ol', register_btn: 'Kayıt ol', register_link: 'Kayıt ol',
@@ -153,7 +153,7 @@ const I18N = {
     item_title_bilingual: "İki Dilli",
     item_title_star: "Ayın Yıldızı",
     item_title_legend: "Efsane",
-    theme_ruby: "💎 Ruby",
+    theme_ruby: "Ruby",
     colorblind_mode: "Renk körü modu: turuncu/mavi renkler ve karelerde işaret (● doğru yer, ○ yanlış yer)",
     followers: "Takipçi",
     following: "Takip",
@@ -390,7 +390,7 @@ const I18N = {
   en: {
     nav_play: 'Play', nav_leaderboard: 'Leaderboard', nav_admin: 'Admin',
     logout: 'Log out', theme: 'Theme',
-    theme_classic: '🟩 Classic', theme_aqua: '🌊 Aqua', theme_neon: '⚡ Neon', theme_granite: '⛰️ Granite', theme_chill: '☕ Chill',
+    theme_classic: 'Classic', theme_aqua: 'Aqua', theme_neon: 'Neon', theme_granite: 'Granite', theme_chill: 'Chill',
 
     login_title: 'Log in', login_btn: 'Log in', login_link: 'Log in',
     register_title: 'Sign up', register_btn: 'Sign up', register_link: 'Sign up',
@@ -541,7 +541,7 @@ const I18N = {
     item_title_bilingual: "Bilingual",
     item_title_star: "Star of the Month",
     item_title_legend: "Legend",
-    theme_ruby: "💎 Ruby",
+    theme_ruby: "Ruby",
     colorblind_mode: "Color-blind mode: orange/blue colors and tile markers (● right spot, ○ wrong spot)",
     followers: "Followers",
     following: "Following",

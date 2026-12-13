@@ -15,7 +15,11 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return change();
     if (document.startViewTransition) {
-      document.startViewTransition(change);
+      // Geçiş yarıda kesilirse (ör. üst üste iki değişiklik) değişiklik yine uygulanır; hatayı yut.
+      const t = document.startViewTransition(change);
+      t.ready.catch(() => {});
+      t.finished.catch(() => {});
+      t.updateCallbackDone.catch(() => {});
       return;
     }
     const root = document.documentElement;
@@ -25,14 +29,77 @@
     WN.smoothly.timer = setTimeout(() => root.classList.remove('fade-colors'), 450);
   };
 
+  // Tema seçici: gizli <select> yerine her temanın renklerini küçük kutucuklarla gösteren bir açılır liste.
+  // <select> sayfada kalır (JavaScript kapalıyken ve değer saklamak için).
+  const THEME_COLORS = {
+    classic: ['#f7f8f7', '#6aaa64', '#c9b458'],
+    aqua:    ['#04263f', '#12b5a5', '#f2a65a'],
+    neon:    ['#0a0a14', '#00c97b', '#ff2bd6'],
+    granite: ['#26292c', '#5f9a64', '#5d8aa8'],
+    chill:   ['#262624', '#7fa86a', '#d97757'],
+    ruby:    ['#24161a', '#4fae8a', '#d65d6e'],
+  };
+  const swatch = theme => '<span class="theme-swatch" aria-hidden="true">' +
+    (THEME_COLORS[theme] || THEME_COLORS.classic).map(c => `<i style="background:${c}"></i>`).join('') + '</span>';
+
   const themeSelect = document.getElementById('themeSelect');
   const currentTheme = document.documentElement.dataset.theme || 'classic';
   if (themeSelect) {
     themeSelect.value = currentTheme;
-    themeSelect.addEventListener('change', () => {
-      WN.smoothly(() => { document.documentElement.dataset.theme = themeSelect.value; });
-      try { localStorage.setItem('wn_theme', themeSelect.value); } catch (e) {}
+    const setTheme = value => {
+      themeSelect.value = value;
+      WN.smoothly(() => { document.documentElement.dataset.theme = value; });
+      try { localStorage.setItem('wn_theme', value); } catch (e) {}
+    };
+    themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
+
+    const picker = document.createElement('div');
+    picker.className = 'theme-picker';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn small theme-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.title = themeSelect.title;
+    const menu = document.createElement('div');
+    menu.className = 'theme-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    picker.append(btn, menu);
+    themeSelect.after(picker);
+    themeSelect.hidden = true;
+
+    const label = opt => opt.textContent.trim();
+    const draw = () => {
+      const cur = themeSelect.selectedOptions[0];
+      btn.innerHTML = swatch(themeSelect.value) + `<span>${label(cur)}</span>` +
+        '<svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      menu.innerHTML = '';
+      [...themeSelect.options].forEach(opt => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'theme-item' + (opt.value === themeSelect.value ? ' active' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', opt.value === themeSelect.value ? 'true' : 'false');
+        item.innerHTML = swatch(opt.value) + `<span>${label(opt)}</span>`;
+        item.addEventListener('click', () => { close(); setTheme(opt.value); draw(); btn.focus(); });
+        menu.appendChild(item);
+      });
+    };
+    const open = () => { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); (menu.querySelector('.active') || menu.firstChild).focus(); };
+    const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', () => (menu.hidden ? open() : close()));
+    document.addEventListener('click', e => { if (!picker.contains(e.target)) close(); });
+    menu.addEventListener('keydown', e => {
+      const items = [...menu.children];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      if (e.key === 'Escape') { close(); btn.focus(); }
     });
+    // Dil değişince seçeneklerin adı i18n ile güncellenir; düğmeyi de yeniden çiz.
+    document.addEventListener('wn:langchange', draw);
+    draw();
   }
 
   const colorblindBtn = document.getElementById('colorblindBtn');

@@ -55,12 +55,12 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 
     <div class="tools">
         <select id="themeSelect" title="Tema" data-i18n-title="theme">
-            <option value="classic" data-i18n="theme_classic">🟩 Classic</option>
-            <option value="aqua" data-i18n="theme_aqua">🌊 Aqua</option>
-            <option value="neon" data-i18n="theme_neon">⚡ Neon</option>
-            <option value="granite" data-i18n="theme_granite">⛰️ Granite</option>
-            <option value="chill" data-i18n="theme_chill">☕ Chill</option>
-            <option value="ruby" data-i18n="theme_ruby">💎 Ruby</option>
+            <option value="classic" data-i18n="theme_classic">Classic</option>
+            <option value="aqua" data-i18n="theme_aqua">Aqua</option>
+            <option value="neon" data-i18n="theme_neon">Neon</option>
+            <option value="granite" data-i18n="theme_granite">Granite</option>
+            <option value="chill" data-i18n="theme_chill">Chill</option>
+            <option value="ruby" data-i18n="theme_ruby">Ruby</option>
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
         <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">EN</button>
