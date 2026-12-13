@@ -62,7 +62,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="chill" data-i18n="theme_chill">Chill</option>
             <option value="ruby" data-i18n="theme_ruby">Ruby</option>
         </select>
-        <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+        <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tool-label" data-i18n="cb_short">Renk körü</span></button>
         <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">EN</button>
         <?php if ($guest): ?>
             <span class="who guest-who" title="Misafir" data-i18n-title="guest">
@@ -76,15 +76,16 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             </form>
         <?php elseif ($user !== null): ?>
             <?php $unread = unread_count($user['username']); ?>
-            <a class="icon-btn" href="notifications.php" title="Bildirimler" data-i18n-title="notifications" aria-label="Bildirimler">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-                <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?>
+            <a class="icon-btn labeled" href="notifications.php" title="Bildirimler" data-i18n-title="notifications" aria-label="Bildirimler">
+                <span class="bell"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?></span>
+                <span class="tool-label" data-i18n="notifications">Bildirimler</span>
             </a>
             <a class="who" href="profile.php" title="Profil" data-i18n-title="nav_profile">
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
             </a>
-            <a class="icon-btn emoji-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar">⚙️</a>
+            <a class="icon-btn emoji-btn labeled" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><span aria-hidden="true">⚙️</span><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
                 <button class="btn small ghost"><span aria-hidden="true">🚪</span> <span data-i18n="logout">Çıkış</span></button>

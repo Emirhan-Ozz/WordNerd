@@ -670,8 +670,8 @@ html.fade-colors, html.fade-colors * {
     .tooltip::before { left: auto; right: 30px; }
 }
 
-.search-box input { width: 240px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); transition: width .2s ease; }
-.search-box input:focus { width: 300px; }
+.search-box input { width: 220px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); transition: width .2s ease; }
+.search-box input:focus { width: 280px; }
 .who > span:not(.avatar) { display: none; }
 @media (min-width: 1280px) { .who > span:not(.avatar) { display: inline; } }
 .follow-stats { display: flex; gap: 18px; margin-top: 12px; }
@@ -954,3 +954,18 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .tools .icon-btn:hover { filter: brightness(1.06); }
 .tools .logout-form, .tools .theme-picker { display: flex; }
 .tools .who { height: 36px; }
+
+/* Renk körü, bildirimler ve ayarlar düğmelerinde simgenin yanında kısa yazı */
+.tools .icon-btn.labeled { width: auto; padding: 0 10px; gap: 6px; }
+.tools .icon-btn.labeled .bell { position: static; }
+.tools .icon-btn.labeled .badge-dot { top: -8px; right: -8px; }
+.bell { position: relative; display: inline-flex; }
+.tool-label { font-size: .85rem; font-weight: 600; white-space: nowrap; }
+#colorblindBtn { gap: 6px; }
+.tools { gap: 6px; }
+/* Dar ekranda yazılar gizlenir, sadece simgeler kalır; böylece sağ taraf uzamaz */
+@media (max-width: 1600px) { .tools .who > span:not(.avatar) { display: none; } }
+@media (max-width: 1439px) {
+    .tool-label { display: none; }
+    .tools .icon-btn.labeled { width: 36px; padding: 0; }
+}
