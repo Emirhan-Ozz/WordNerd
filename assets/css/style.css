@@ -187,6 +187,9 @@ a { color: var(--accent); }
     background: var(--topbar-bg);
     backdrop-filter: blur(6px);
     flex-wrap: wrap;
+    /* Arama önerileri aşağıdaki sayfa içeriğinin üstünde kalsın. */
+    position: relative;
+    z-index: 20;
 }
 .brand {
     font-size: 1.5rem;
