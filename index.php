@@ -25,13 +25,14 @@ page_header('nav_play', 'Oyna', 'index.php');
         </label>
         <div class="tooltip" id="hardTip" role="tooltip">
             <b data-i18n="hard_mode">Zor mod</b>
-            <span data-i18n="hard_tip">Yeşil harfler aynı yerde kalmalı, sarı harfler sonraki tahminlerde kullanılmalı. Liderlikte +1 puan.</span>
+            <span data-i18n="hard_tip">Doğru yerde bulunan harfler aynı yerde kalmalı, kelimede olan harfler sonraki tahminlerde kullanılmalı. Liderlikte +1 puan.</span>
             <span class="tip-locked" data-i18n="hard_locked">Zor mod sadece ilk tahminden önce değiştirilebilir.</span>
         </div>
     </div>
 </section>
 
 <p class="game-sub" id="gameSub"></p>
+<p class="result-link"><button type="button" class="btn small" id="showResultBtn" data-i18n="show_result" hidden>Sonucu gör</button></p>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

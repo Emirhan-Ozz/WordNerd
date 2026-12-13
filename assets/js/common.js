@@ -29,7 +29,6 @@
       else delete root.dataset.colorblind;
       try { localStorage.setItem('wn_colorblind', on ? 'on' : 'off'); } catch (e) {}
       sync();
-      document.dispatchEvent(new Event('wn:colorblindchange'));
     });
     sync();
   }
@@ -48,6 +47,16 @@
   }
   WN.applyI18n();
   refreshLangButton();
+
+  // Kullanıcı adı yazılırken boşluk veya izin verilmeyen karakter hemen uyarılır.
+  document.querySelectorAll('input[data-username]').forEach(input => {
+    input.addEventListener('input', () => {
+      const v = input.value;
+      const key = /\s/.test(v) ? 'err_username_space' : /[^A-Za-z0-9_]/.test(v) ? 'err_username_chars' : '';
+      input.setCustomValidity(key ? WN.t(key) : '');
+      if (key) input.reportValidity();
+    });
+  });
 
   document.querySelectorAll('form[data-remember]').forEach(form => {
     const key = form.dataset.remember;

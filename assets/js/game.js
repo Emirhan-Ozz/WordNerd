@@ -7,9 +7,8 @@
     tr: ['qwertyuıopğü', 'asdfghjklşi', 'zxcvbnmöç'],
     en: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
   };
+  // Paylaşım metni her zaman standart Wordle renkleriyle kopyalanır; renk körü modu sadece ekranı etkiler.
   const EMOJI = { correct: '🟩', present: '🟨', absent: '⬜' };
-  const EMOJI_CB = { correct: '🟧', present: '🟦', absent: '⬜' };
-  const emoji = () => (document.documentElement.dataset.colorblind === 'on' ? EMOJI_CB : EMOJI);
 
   const $ = id => document.getElementById(id);
   const board = $('board'), keyboard = $('keyboard'), toast = $('toast'), sub = $('gameSub');
@@ -118,12 +117,12 @@
       if (!data) return;
       if (!data.ok) { showToast(WN.t(data.error)); return; }
       state = data.state;
-      revealed = false;
+      // Bitmiş bir oyun yeniden yüklenince pencere kendiliğinden açılmaz; "Sonucu gör" düğmesi gösterilir.
+      revealed = state.status === 'lost';
       settings.hard = state.hard;
       if (challengeId) settings.lang = state.lang;
       syncControls();
       render();
-      if (state.status !== 'playing') setTimeout(openResult, 300);
     } catch (err) {
       showToast(WN.t('err_network'));
     } finally {
@@ -214,6 +213,7 @@
     renderCurrentRow();
     renderKeyboard();
     updateLock();
+    $('showResultBtn').hidden = state.status === 'playing';
   }
 
   function renderSub(animate) {
@@ -294,7 +294,7 @@
     const kind = { daily: `${WN.t('share_daily')} ${state.date}`, unlimited: WN.t('share_unlimited'), challenge: state.mode === 'challenge' ? `${WN.t('share_challenge')} · ${roundLabel()}` : '' };
     const head = `WordNerd ${state.lang.toUpperCase()} ${state.length} · ${kind[state.mode]}`;
     const score = (state.status === 'won' ? state.rows.length : 'X') + '/' + state.max + (state.hard ? '*' : '');
-    const grid = state.rows.map(r => r.marks.map(m => emoji()[m]).join('')).join('\n');
+    const grid = state.rows.map(r => r.marks.map(m => EMOJI[m]).join('')).join('\n');
     return `${head} · ${score}\n\n${grid}`;
   }
 
@@ -419,6 +419,7 @@
   }
 
   $('shareBtn').addEventListener('click', () => copy(shareText()));
+  $('showResultBtn').addEventListener('click', e => { e.target.blur(); openResult(); });
   if (noteBtn) noteBtn.addEventListener('click', addToNotebook);
   // "Yeni oyun" (sınırsız mod) ve "Sonraki tur" (meydan okuma) aynı işi yapar: yeni kelimeyle başlar.
   for (const id of ['newGameBtn', 'nextRoundBtn']) {
@@ -432,9 +433,6 @@
     }
   });
 
-  document.addEventListener('wn:colorblindchange', () => {
-    if (dialog.open) $('shareText').textContent = shareText() + (state.mode === 'daily' ? '\n\n' + WN.t('daily_done') : '');
-  });
 
   document.addEventListener('wn:langchange', () => {
     if (!state) return;

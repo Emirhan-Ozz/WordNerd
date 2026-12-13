@@ -147,6 +147,13 @@ html[data-colorblind="on"] {
     --correct-glow: rgba(245, 121, 58, .40);
     --present-glow: transparent;
 }
+/* Klasik temada vurgu rengi de yeşildir; renk körü modunda o da turuncuya döner. */
+html[data-colorblind="on"]:not([data-theme]),
+html[data-colorblind="on"][data-theme="classic"] {
+    --accent: #f5793a;
+    --glow: rgba(245, 121, 58, .20);
+    --bg-top: #fbf1ea;
+}
 
 * { box-sizing: border-box; }
 html { color-scheme: light; background-color: var(--bg-bottom); }
@@ -257,7 +264,7 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 
 .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; }
 .alert.error { background: rgba(198, 40, 40, .12); color: var(--danger); border: 1px solid rgba(198, 40, 40, .35); }
-.alert.success { background: rgba(106, 170, 100, .15); color: var(--text); border: 1px solid var(--correct); }
+.alert.success { background: color-mix(in srgb, var(--correct) 15%, transparent); color: var(--text); border: 1px solid var(--correct); }
 
 .auth { max-width: 420px; margin: 40px auto; }
 .form { display: flex; flex-direction: column; gap: 14px; }
@@ -361,6 +368,8 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 .tip-locked { display: none; margin-top: 6px; color: var(--muted); }
 .hard-wrap.locked .tip-locked { display: block; }
 .hard-wrap:hover .tooltip, .hard-wrap:focus-within .tooltip { opacity: 1; transform: translate(-50%, 0); }
+.result-link { text-align: center; margin: 0 0 8px; }
+.result-link:has(button[hidden]) { display: none; }
 .game-sub { text-align: center; color: var(--muted); margin: 12px 0 8px; min-height: 1.6em; }
 .sub-answer {
     display: inline-block;

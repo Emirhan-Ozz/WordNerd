@@ -65,8 +65,8 @@ page_header('settings', 'Ayarlar', '');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="username">
         <label><span data-i18n="new_username">Yeni kullanıcı adı</span>
-            <input name="new_username" required pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocomplete="username">
-            <small class="muted" data-i18n="username_hint">3-20 karakter: harf, rakam, alt çizgi</small></label>
+            <input name="new_username" data-username required pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocomplete="username">
+            <small class="muted" data-i18n="username_hint">3-20 karakter: İngilizce harf, rakam, alt çizgi (_). Boşluk ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanılamaz.</small></label>
         <label><span data-i18n="current_password">Mevcut şifre</span>
             <input type="password" name="password" required autocomplete="current-password"></label>
         <button class="btn primary" data-i18n="save">Kaydet</button>

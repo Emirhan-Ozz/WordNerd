@@ -39,9 +39,9 @@ page_header('register_title', 'Kayıt ol');
         <input type="hidden" name="next" value="<?= e($next) ?>">
         <label>
             <span data-i18n="username">Kullanıcı adı</span>
-            <input name="username" value="<?= e($username) ?>" required pattern="[A-Za-z0-9_]{3,20}"
+            <input name="username" value="<?= e($username) ?>" data-username required pattern="[A-Za-z0-9_]{3,20}"
                    maxlength="20" autofocus autocomplete="username">
-            <small class="muted" data-i18n="username_hint">3-20 karakter: harf, rakam, alt çizgi</small>
+            <small class="muted" data-i18n="username_hint">3-20 karakter: İngilizce harf, rakam, alt çizgi (_). Boşluk ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanılamaz.</small>
         </label>
         <label>
             <span data-i18n="password">Şifre</span>
