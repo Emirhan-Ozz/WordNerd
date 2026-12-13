@@ -141,6 +141,8 @@ function login_user(string $username, string $password, bool $adminOnly = false)
 
 // Oturumu verilen kullanıcıyla başlatır (yeni oturum kimliğiyle; eski misafir/oyun bilgisi silinir).
 // Oturum, açıldığı tarayıcıya bağlanır: kimlik bir şekilde başka bir cihaza geçerse orada geçersiz sayılır.
+// Oturum ayrıca hesabın "oturum anahtarına" bağlanır (session_key): şifre değişince ya da
+// "Diğer cihazlardan çıkış yap" denince anahtar değişir ve o hesabın başka cihazlardaki bütün oturumları kapanır.
 function start_session_as(string $username, bool $admin = false): void
 {
     session_regenerate_id(true);
@@ -148,6 +150,30 @@ function start_session_as(string $username, bool $admin = false): void
     $_SESSION['username'] = $username;
     $_SESSION['admin_ok'] = $admin;
     $_SESSION['agent']    = session_agent();
+    $_SESSION['key']      = session_key(find_user($username) ?? []);
+    $_SESSION['seen']     = time();
+}
+
+// Hesabın oturum anahtarı: şifre hashinden ve hesaba özel rastgele bir değerden (session_salt) türetilir.
+function session_key(array $user): string
+{
+    return hash('sha256', ($user['password'] ?? '') . '|' . ($user['session_salt'] ?? ''));
+}
+
+// Bu hesabın diğer bütün cihazlardaki oturumlarını kapatır; bu cihazdaki oturum açık kalır.
+function logout_other_devices(string $username): void
+{
+    update_user($username, ['session_salt' => bin2hex(random_bytes(16))]);
+    refresh_session_key();
+}
+
+// Şifre değişikliğinden sonra bu cihazdaki oturumun açık kalması için anahtarı yeniler.
+function refresh_session_key(): void
+{
+    $user = find_user($_SESSION['username'] ?? '');
+    if ($user !== null) {
+        $_SESSION['key'] = session_key($user);
+    }
 }
 
 function session_agent(): string
@@ -219,10 +245,16 @@ function current_user(): ?array
     if (($_SESSION['agent'] ?? '') !== session_agent()) {
         return null; // başka cihaz: bu istek için giriş yok sayılır, asıl sahibinin oturumu bozulmaz
     }
-    if ($user === null || ($user['role'] === 'admin' && empty($_SESSION['admin_ok']))) {
-        unset($_SESSION['username'], $_SESSION['admin_ok'], $_SESSION['agent']);
+    // Hesap silinmişse, yönetici admin girişi yapmadan gelmişse, şifre değişmiş ya da "diğer cihazlardan çıkış"
+    // yapılmışsa (anahtar tutmuyor) veya yönetici oturumu uzun süre boşta kalmışsa oturum kapanır.
+    $expired = $user !== null && $user['role'] === 'admin' && time() - (int)($_SESSION['seen'] ?? 0) > ADMIN_IDLE;
+    if ($user === null || $expired
+        || ($user['role'] === 'admin' && empty($_SESSION['admin_ok']))
+        || !hash_equals(session_key($user), (string)($_SESSION['key'] ?? ''))) {
+        unset($_SESSION['username'], $_SESSION['admin_ok'], $_SESSION['agent'], $_SESSION['key'], $_SESSION['seen']);
         return null;
     }
+    $_SESSION['seen'] = time();
     return $user;
 }
 

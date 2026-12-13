@@ -190,6 +190,31 @@ function recovery_box(string $code): string
         . '<b class="mono recovery-code">' . e($code) . '</b></div>';
 }
 
+// Giriş yapmış biri kayıt/giriş sayfasını açınca sessizce yönlendirilmez; kimin hesabında olduğunu görür.
+// Böylece aynı tarayıcıda açık kalmış başka bir oturum (ör. yönetici) fark edilmeden kullanılmaz.
+function already_logged_in_page(array $user, string $next, string $to): void
+{
+    page_header('already_title', 'Zaten giriş yapılmış');
+    ?>
+<section class="card auth">
+    <h2 data-i18n="already_title">Zaten giriş yapılmış</h2>
+    <p><span data-i18n="already_as">Bu tarayıcıda şu hesapla giriş yapılmış:</span> <b>@<?= e($user['username']) ?></b>
+        <?php if ($user['role'] === 'admin'): ?><span class="badge" data-i18n="role_admin">yönetici</span><?php endif; ?></p>
+    <p class="muted" data-i18n="already_hint">Bu hesap senin değilse çıkış yap.</p>
+    <div class="denied-actions">
+        <a class="btn" href="<?= e(landing_page($next)) ?>" data-i18n="already_continue">Bu hesapla devam et</a>
+        <form method="post" action="logout.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="to" value="<?= e($to) ?>">
+            <button class="btn primary" data-i18n="already_logout">Çıkış yap</button>
+        </form>
+    </div>
+</section>
+    <?php
+    page_footer();
+    exit;
+}
+
 function guest_box(string $next): string
 {
     return '<form method="post" action="guest.php" class="guest-form">' . csrf_field()

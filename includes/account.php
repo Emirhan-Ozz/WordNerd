@@ -34,6 +34,7 @@ function change_password(string $username, string $current, string $new, string 
         return $error;
     }
     update_user($username, ['password' => password_hash($new, PASSWORD_DEFAULT)]);
+    refresh_session_key(); // diğer cihazlardaki oturumlar kapanır, bu cihaz açık kalır
     return null;
 }
 

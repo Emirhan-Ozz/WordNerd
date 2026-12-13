@@ -30,6 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $message = ['err_current_password', 'error'];
         }
+    } elseif ($action === 'sessions') {
+        logout_other_devices($me['username']);
+        $message = ['msg_sessions_closed', 'success'];
     } elseif ($action === 'delete' && !$isAdmin) {
         if (!password_verify(post_text('password'), $me['password'])) {
             $message = ['err_current_password', 'error'];
@@ -98,6 +101,16 @@ page_header('settings', 'Ayarlar', '');
         <label><span data-i18n="current_password">Mevcut şifre</span>
             <input type="password" name="password" required autocomplete="current-password"></label>
         <button class="btn" data-i18n="recovery_new_btn">Yeni kurtarma kodu oluştur</button>
+    </form>
+</section>
+
+<section class="card auth">
+    <h2 data-i18n="sessions_title">Diğer cihazlar</h2>
+    <p class="muted" data-i18n="sessions_hint">Hesabın başka bir telefonda veya bilgisayarda açık kaldıysa oradan çıkış yaptırır. Bu cihazda girişin açık kalır. Şifreni değiştirdiğinde de diğer cihazlardan otomatik çıkış yapılır.</p>
+    <form method="post" class="form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="sessions">
+        <button class="btn" data-i18n="sessions_btn">Diğer cihazlardan çıkış yap</button>
     </form>
 </section>
 
