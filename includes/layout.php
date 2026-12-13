@@ -15,14 +15,8 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
         'index.php'      => ['nav_play', 'Oyna'],
         'challenges.php' => ['nav_challenges', 'Meydan oku'],
     ];
-    if (!$guest) {
-        $nav['notebook.php'] = ['nav_notebook', 'Kelime defteri'];
-        $nav['profile.php'] = ['nav_profile', 'Profil'];
-    }
+    // Profil sağ üstteki avatardan, kelime defteri profil sayfasından, yönetim sağ alttaki düğmeden açılır.
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
-    if ($user !== null && $user['role'] === 'admin') {
-        $nav['admin.php'] = ['nav_admin', 'Yönetim'];
-    }
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic">
@@ -69,7 +63,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="ruby" data-i18n="theme_ruby">Ruby</option>
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-        <button id="uiLangBtn" class="btn small" type="button" title="Arayüz dili">EN</button>
+        <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">EN</button>
         <?php if ($guest): ?>
             <span class="who guest-who" title="Misafir" data-i18n-title="guest">
                 <?= avatar_tag(avatar_of($user), 30) ?>
@@ -86,9 +80,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                 <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?>
             </a>
-            <a class="icon-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </a>
+            <a class="icon-btn emoji-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar">⚙️</a>
             <a class="who" href="profile.php" title="Profil" data-i18n-title="nav_profile">
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
@@ -116,6 +108,19 @@ function page_footer(array $scripts = []): void
     ?>
 </main>
 <footer class="footer">WordNerd · Made by Emirhan Öz</footer>
+<?php $u = current_user(); if ($u !== null && $u['role'] === 'admin'): ?>
+<!-- Yönetim düğmesi her sayfada sağ altta durur; üzerine gelince (ya da dokununca) bölümler açılır. -->
+<nav class="admin-fab" aria-label="Yönetim">
+    <div class="admin-fab-menu">
+        <a href="admin.php?tab=words" data-i18n="tab_words">Kelimeler</a>
+        <a href="admin.php?tab=dict" data-i18n="tab_dict">Sözlük kontrolü</a>
+        <a href="admin.php?tab=users" data-i18n="tab_users">Kullanıcılar</a>
+        <a href="admin.php?tab=scores" data-i18n="tab_scores">Skorlar</a>
+        <a href="admin.php?tab=backup" data-i18n="tab_backup">Yedekleme</a>
+    </div>
+    <a class="admin-fab-btn" href="admin.php" title="Yönetim paneli" data-i18n-title="admin_title"><span aria-hidden="true">🛠️</span> <span data-i18n="nav_admin">Yönetim</span></a>
+</nav>
+<?php endif; ?>
 <?php foreach (array_merge(['assets/js/i18n.js', 'assets/js/common.js', 'assets/js/avatar.js', 'assets/js/suggest.js'], $scripts) as $src): ?>
 <script src="<?= e(asset_url($src)) ?>"></script>
 <?php endforeach; ?>

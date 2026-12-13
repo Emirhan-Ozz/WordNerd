@@ -654,8 +654,8 @@ html.fade-colors, html.fade-colors * {
     .tooltip::before { left: auto; right: 30px; }
 }
 
-.search-box input { width: 150px; min-height: 36px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); }
-.search-box input:focus { width: 200px; }
+.search-box input { width: 240px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); transition: width .2s ease; }
+.search-box input:focus { width: 300px; }
 .who > span:not(.avatar) { display: none; }
 @media (min-width: 1280px) { .who > span:not(.avatar) { display: inline; } }
 .follow-stats { display: flex; gap: 18px; margin-top: 12px; }
@@ -879,3 +879,27 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rivals { align-self: center; }
 .rivals .live-grid { flex-direction: column; }
 @media (max-width: 760px) { .rivals .live-grid { flex-direction: row; } }
+
+/* ⚙️ ayarlar ve bayraklı dil düğmesi */
+.emoji-btn { font-size: 1.15rem; line-height: 1; }
+.lang-btn { gap: 6px; }
+.lang-btn svg { border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); flex: none; }
+
+/* Yönetim: her sayfada sağ altta sabit düğme, üzerine gelince bölümler açılır */
+.admin-fab { position: fixed; right: 18px; bottom: 18px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; view-transition-name: admin-fab; }
+.admin-fab-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px;
+    background: var(--accent); color: var(--on-color, #fff); font-weight: 700; text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--accent) 75%, var(--text));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.admin-fab-menu {
+    display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 190px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
+    opacity: 0; transform: translateY(8px); visibility: hidden; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.admin-fab-menu a { padding: 8px 12px; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600; }
+.admin-fab-menu a:hover, .admin-fab-menu a:focus-visible { background: var(--surface-2); }
+.admin-fab:hover .admin-fab-menu, .admin-fab:focus-within .admin-fab-menu { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
+@media (max-width: 640px) { .admin-fab-btn span:last-child { display: none; } }

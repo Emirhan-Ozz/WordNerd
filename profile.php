@@ -9,7 +9,7 @@ if (isset($_GET['u'])) {
 $isMe = $user['username'] === $me['username'];
 
 $allDaily = daily_scores($user['username']);
-$ach = achievements($allDaily);
+$ach = achievements($allDaily, achievement_extras($user['username']));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isMe) {
     if (!check_csrf()) {
@@ -74,7 +74,12 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
         </div>
     </div>
     <?php if ($isMe): ?>
-        <button type="button" class="btn primary" id="editAvatarBtn" data-i18n="edit_avatar">Avatarı düzenle</button>
+        <div class="profile-actions">
+            <button type="button" class="btn primary" id="editAvatarBtn" data-i18n="edit_avatar">Avatarı düzenle</button>
+            <?php if (!is_guest($me)): ?>
+                <a class="btn" href="notebook.php"><span aria-hidden="true">📒</span> <span data-i18n="nav_notebook">Kelime defteri</span></a>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="profile-actions">
             <?= follow_button($me['username'], $user['username']) ?>

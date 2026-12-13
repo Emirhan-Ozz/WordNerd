@@ -52,8 +52,15 @@
   }
 
   const langBtn = document.getElementById('uiLangBtn');
+  // Düğme geçilecek dili bayrağıyla gösterir. Windows bayrak emojilerini çizmediği için bayraklar SVG.
+  const FLAGS = {
+    TR: '<svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#e30a17"/><polygon fill="#fff" points="13.70,10.00 15.39,9.41 15.43,7.62 16.51,9.05 18.22,8.53 17.20,10.00 18.22,11.47 16.51,10.95 15.43,12.38 15.39,10.59"/></svg>',
+    EN: '<svg viewBox="0 0 60 40" width="22" height="15" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40 M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40 M60,0 0,40" stroke="#c8102e" stroke-width="3"/><path d="M30,0V40 M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40 M0,20H60" stroke="#c8102e" stroke-width="7"/></svg>',
+  };
   function refreshLangButton() {
-    if (langBtn) langBtn.textContent = WN.uiLang() === 'tr' ? 'EN' : 'TR';
+    if (!langBtn) return;
+    const next = WN.uiLang() === 'tr' ? 'EN' : 'TR';
+    langBtn.innerHTML = FLAGS[next] + '<span>' + next + '</span>';
   }
   if (langBtn) {
     langBtn.addEventListener('click', () => {

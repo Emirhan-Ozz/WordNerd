@@ -13,9 +13,10 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
-- **Sosyal:** profil ve avatar, ödüller, liderlik tablosu, takip, bildirimler.
+- **Sosyal:** profil ve avatar, 20 başarım ve ödülleri (unvan, şapka, gözlük, kıyafet, arka plan), liderlik tablosu, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
 - **Meydan okuma:** 2-3 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri. Canlıdır: biri katılınca sayfa yenilenmeden oyun başlar, herkesin tahtası (harfler gizli, sadece renkler) yan yana ve anlık görünür. Misafirler meydan okuma oluşturamaz, sadece linkle katılabilir.
-- **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme.
+- **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme. Admin için her sayfanın sağ altında durur; üzerine gelince bölümler açılır.
+- **Canlı meydan okuma:** rakibin tahtası renklerle, o an yazdığı harf sayısı da dolu kutularla canlı görünür (harfler gizli).
 - **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
 - **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
 - **Arayüz:** 6 tema, Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
@@ -312,6 +313,7 @@ WordNerd/
 ├── notebook.php         Kelime defteri (ekleme, listeleme, düzenleme, silme)
 ├── settings.php         Hesap ayarları (kullanıcı adı, şifre, kurtarma kodu, hesabı silme)
 ├── forgot.php           Şifremi unuttum (kurtarma koduyla yeni şifre)
+├── api/typing.php       Meydan okumada kaç harf yazıldığını bildirir (harfler gönderilmez)
 ├── admin.php            Yönetim paneli (kelimeler, sözlük, kullanıcılar, yedekleme, skorlar)
 ├── router.php           Sadece php -S için erişim kuralları
 ├── config.php           Ayarlar, session, include'lar

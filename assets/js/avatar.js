@@ -8,6 +8,7 @@
     sunset: ['#ffd36e', '#ff7e5f', '#c84b8a'], ocean: ['#7ef0e0', '#2193b0', '#1b3a6b'],
     aurora: ['#9cf6c5', '#00c9a7', '#845ec2'], candy: ['#fbd786', '#f7797d', '#c06cf0'],
     dots: ['#5d8aa8', '#3f6c8c', 'dots'], stripes: ['#f2a65a', '#e08a3a', 'stripes'], stars: ['#2d3250', '#141729', 'stars'],
+    confetti: ['#fff4d6', '#ffd9e8', 'confetti'],
   };
   const BG_FALLBACK = BG.b1;
   const INK = '#2b2b2b';
@@ -34,6 +35,12 @@
           <path d="${body}" fill="#3b6fd4"/>
           <circle cx="60" cy="108" r="8" fill="#f5d76e"/>
           <path d="M56 108 L60 103 L64 108 L60 113 Z" fill="#d23b3b"/>`;
+      case 'medal':
+        return `<path d="${body}" fill="#3b82c4"/>
+          <path d="M50 89 Q60 98 70 89" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M53 92 L60 106 L67 92" fill="none" stroke="#d23b3b" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="60" cy="110" r="7" fill="#f5c518" stroke="#c99a00" stroke-width="1.5"/>
+          <text x="60" y="113.5" text-anchor="middle" font-size="9" font-weight="800" font-family="Arial" fill="#8a6a00">1</text>`;
       case 'sweater':
         return `<path d="${body}" fill="#c0504d"/>
           <path d="M26 104 H94 M24 112 H96" stroke="#f3d7c4" stroke-width="3" stroke-dasharray="4 3"/>
@@ -60,7 +67,10 @@
     return '';
   }
 
-  function hairFront(id, color) {
+  // covered: 'all' şapka başı tamamen kapatıyor, 'top' sadece tepeyi (taç, parti şapkası).
+  // Şapkanın içinden taşacak saç parçaları (mohikan dikenleri, kıvırcık tepe) çizilmez.
+  function hairFront(id, color, covered = '') {
+    if (covered && id === 'mohawk') return `<path d="M33 50 Q36 38 46 35 M87 50 Q84 38 74 35" fill="none" stroke="${color}" stroke-width="3" opacity=".6"/>`;
     switch (id) {
       case 'short':
         return `<path d="M31 54 Q30 24 60 23 Q90 24 89 54 Q84 38 66 36 Q56 42 40 40 Q34 44 31 54 Z" fill="${color}"/>`;
@@ -68,6 +78,7 @@
         return `<path d="M31 56 Q30 24 60 23 Q90 24 89 56 Q82 36 60 36 Q38 36 31 56 Z" fill="${color}"/>`;
       case 'curly':
         return [[36, 40, 9], [46, 30, 10], [60, 26, 11], [74, 30, 10], [84, 40, 9], [32, 50, 7], [88, 50, 7]]
+          .filter(([, y]) => covered !== 'all' || y >= 40)
           .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join('');
       case 'bob':
         return `<path d="M31 56 Q30 24 60 23 Q90 24 89 56 Q86 40 72 37 Q60 46 44 40 Q34 44 31 56 Z" fill="${color}"/>`;
@@ -102,6 +113,8 @@
         `<path d="M42 47 L55 50 M78 47 L65 50" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
       case 'grin': return open(49) + open(71);
       case 'tongue': return happy(49) + happy(71);
+      case 'cool': return `<path d="M44 55 H54 M66 55 H76" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>` +
+        `<ellipse cx="49" cy="58" rx="4" ry="2.6" fill="${INK}"/><ellipse cx="71" cy="58" rx="4" ry="2.6" fill="${INK}"/>`;
       case 'sleepy': return `<path d="M44 57 H54 M66 57 H76" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
       case 'shy': return `<ellipse cx="49" cy="58" rx="4" ry="5" fill="${INK}"/><ellipse cx="71" cy="58" rx="4" ry="5" fill="${INK}"/><circle cx="50.5" cy="56" r="1.4" fill="#fff"/><circle cx="72.5" cy="56" r="1.4" fill="#fff"/>`;
       case 'happy': return happy(49) + happy(71);
@@ -117,11 +130,12 @@
       case 'calm': return `<path d="M54 70 Q60 74 66 70" fill="none" stroke="#7a3b32" stroke-width="2.4" stroke-linecap="round"/>`;
       case 'grin': return `<path d="M48 67 H72 Q70 80 60 80 Q50 80 48 67 Z" fill="#7a3b32"/><rect x="50" y="67" width="20" height="5" fill="#fff"/>`;
       case 'tongue': return `<path d="M51 68 Q60 77 69 68" fill="none" stroke="#7a3b32" stroke-width="2.6" stroke-linecap="round"/><path d="M57 72 Q60 82 64 72 Z" fill="#e8738a"/>`;
-      case 'sleepy': return `<ellipse cx="60" cy="72" rx="3" ry="2.5" fill="#7a3b32"/><text x="82" y="44" font-size="11" font-weight="700" font-family="Arial" fill="#5b7dbf">z</text><text x="89" y="35" font-size="8" font-weight="700" font-family="Arial" fill="#5b7dbf">z</text>`;
+      case 'sleepy': return `<ellipse cx="60" cy="72" rx="3" ry="2.5" fill="#7a3b32"/><text x="92" y="46" font-size="11" font-weight="700" font-family="Arial" fill="#5b7dbf">z</text><text x="100" y="37" font-size="8" font-weight="700" font-family="Arial" fill="#5b7dbf">z</text>`;
       case 'shy': return `<path d="M55 71 Q60 74 65 71" fill="none" stroke="#7a3b32" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="40" cy="66" rx="7" ry="4" fill="#f07c7c" opacity=".7"/><ellipse cx="80" cy="66" rx="7" ry="4" fill="#f07c7c" opacity=".7"/>`;
       case 'wink':
       case 'starry':
       case 'happy': return `<path d="M50 68 Q60 82 70 68 Z" fill="#7a3b32"/><path d="M53 69 Q60 72 67 69" fill="#fff"/>`;
+      case 'cool': return `<path d="M52 71 Q60 74 68 68" fill="none" stroke="#7a3b32" stroke-width="2.6" stroke-linecap="round"/>`;
       case 'fire': return `<path d="M52 71 Q62 76 69 68" fill="none" stroke="#7a3b32" stroke-width="2.6" stroke-linecap="round"/>`;
       case 'sad': return `<path d="M52 74 Q60 67 68 74" fill="none" stroke="#7a3b32" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M76 62 Q78 67 76 69 Q74 67 76 62 Z" fill="#7cc3f0"/>`;
@@ -133,6 +147,10 @@
     if (id === 'shades') return `<g><path d="M38 51 H58 L56 61 Q48 64 41 61 Z M62 51 H82 L79 61 Q72 64 64 61 Z" fill="#1e1e1e"/>
       <path d="M58 53 H62 M38 52 L32 50 M82 52 L88 50" stroke="#1e1e1e" stroke-width="2.4"/>
       <path d="M42 54 L46 54" stroke="#fff" stroke-width="1.6" opacity=".6"/></g>`;
+    if (id === 'hearts') {
+      const heart = (x) => `<path d="M${x} 63 L${x - 8} 55 Q${x - 10} 49 ${x - 5} 48 Q${x - 1} 48 ${x} 52 Q${x + 1} 48 ${x + 5} 48 Q${x + 10} 49 ${x + 8} 55 Z" fill="#ff4f8b" stroke="#c2185b" stroke-width="1.2"/>`;
+      return `<g>${heart(49)}${heart(71)}<path d="M57 53 Q60 51 63 53 M41 52 L34 50 M79 52 L86 50" fill="none" stroke="#c2185b" stroke-width="2"/></g>`;
+    }
     if (id !== 'glasses') return '';
     return `<g fill="none" stroke="${INK}" stroke-width="2.2">
       <circle cx="49" cy="56" r="8.5" fill="rgba(255,255,255,.15)"/><circle cx="71" cy="56" r="8.5" fill="rgba(255,255,255,.15)"/>
@@ -161,6 +179,13 @@
         return `<path d="M70 28 L84 20 L84 38 Z M70 28 L56 20 L56 38 Z" fill="#ff6fa8"/><circle cx="70" cy="29" r="4" fill="#e04f8b"/>`;
       case 'flower':
         return `<g transform="translate(80 30)">${[0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-6" rx="4" ry="6" fill="#ffd36e" transform="rotate(${r})"/>`).join('')}<circle r="3.6" fill="#e8692e"/></g>`;
+      case 'party':
+        return `<path d="M44 34 L60 4 L76 34 Q60 38 44 34 Z" fill="#7a5af5"/>
+          <path d="M51 21 L69 21 M47 28 L73 28" stroke="#ffd36e" stroke-width="3"/>
+          <circle cx="60" cy="5" r="4" fill="#ff6fa8"/>`;
+      case 'headband':
+        return `<path d="M31 42 Q60 30 89 42 L89 49 Q60 37 31 49 Z" fill="#d23b3b"/>
+          <path d="M31 45 Q60 33 89 45" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
       case 'crown':
         return `<path d="M36 34 L38 14 L49 26 L60 10 L71 26 L82 14 L84 34 Z" fill="#f5c518" stroke="#c99a00" stroke-width="1.5"/>
           <circle cx="60" cy="18" r="2.6" fill="#d23b3b"/><circle cx="45" cy="28" r="2.2" fill="#3b82c4"/><circle cx="75" cy="28" r="2.2" fill="#3b82c4"/>`;
@@ -180,6 +205,11 @@
       for (let y = 8; y < 120; y += 16) for (let x = (y / 16) % 2 ? 16 : 8; x < 120; x += 16) out += `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" opacity=".28"/>`;
     } else if (pattern === 'stripes') {
       for (let x = -120; x < 120; x += 18) out += `<path d="M${x} 120 L${x + 120} 0" stroke="#fff" stroke-width="6" opacity=".2"/>`;
+    } else if (pattern === 'confetti') {
+      const colors = ['#ff6fa8', '#3b82c4', '#f5c518', '#2fa86b', '#7a5af5', '#e8692e'];
+      [[14, 18], [34, 8], [58, 16], [86, 10], [104, 26], [10, 44], [108, 52], [18, 78], [102, 80], [26, 104], [92, 104], [70, 6]].forEach(([x, y], i) => {
+        out += `<rect x="${x}" y="${y}" width="6" height="3" rx="1" fill="${colors[i % colors.length]}" transform="rotate(${(i * 37) % 180} ${x + 3} ${y + 1.5})"/>`;
+      });
     } else if (pattern === 'stars') {
       [[16, 20], [98, 14], [30, 96], [104, 84], [74, 30], [12, 60], [92, 108], [52, 12]].forEach(([x, y], i) => {
         out += `<path d="M${x} ${y - 4} L${x + 1.2} ${y - 1.2} L${x + 4} ${y} L${x + 1.2} ${y + 1.2} L${x} ${y + 4} L${x - 1.2} ${y + 1.2} L${x - 4} ${y} L${x - 1.2} ${y - 1.2} Z" fill="#fff6c2" opacity="${i % 2 ? .9 : .6}"/>`;
@@ -213,7 +243,7 @@
         <ellipse cx="80" cy="66" rx="5" ry="3.2" fill="#f08c8c" opacity=".55"/>
         ${eyes(face)}
         ${mouth(face)}
-        ${hairFront(a.hair, hairColor)}
+        ${hairFront(a.hair, hairColor, ['cap', 'beanie', 'gradcap'].includes(a.hat) ? 'all' : ['crown', 'party'].includes(a.hat) ? 'top' : '')}
         ${glasses(a.glasses)}
         ${hat(a.hat)}
       </g>
