@@ -246,15 +246,22 @@ function current_user(): ?array
         return null; // başka cihaz: bu istek için giriş yok sayılır, asıl sahibinin oturumu bozulmaz
     }
     // Hesap silinmişse, yönetici admin girişi yapmadan gelmişse, şifre değişmiş ya da "diğer cihazlardan çıkış"
-    // yapılmışsa (anahtar tutmuyor) veya yönetici oturumu uzun süre boşta kalmışsa oturum kapanır.
-    $expired = $user !== null && $user['role'] === 'admin' && time() - (int)($_SESSION['seen'] ?? 0) > ADMIN_IDLE;
+    // yapılmışsa (anahtar tutmuyor) veya oturum 30 dakika boyunca hiç kullanılmamışsa (zaman aşımı) oturum kapanır.
+    $expired = time() - (int)($_SESSION['seen'] ?? 0) > IDLE_TIMEOUT;
+    if ($expired && $user !== null) {
+        flash('msg_session_timeout', 'error'); // giriş sayfasında "oturum zaman aşımına uğradı" yazar
+    }
     if ($user === null || $expired
         || ($user['role'] === 'admin' && empty($_SESSION['admin_ok']))
         || !hash_equals(session_key($user), (string)($_SESSION['key'] ?? ''))) {
         unset($_SESSION['username'], $_SESSION['admin_ok'], $_SESSION['agent'], $_SESSION['key'], $_SESSION['seen']);
         return null;
     }
-    $_SESSION['seen'] = time();
+    // Arka planda kendiliğinden yapılan istekler (meydan okuma durumunu yoklama) işlem sayılmaz;
+    // böylece açık bırakılan sekme oturumu sonsuza kadar açık tutamaz.
+    if (!defined('WN_BACKGROUND')) {
+        $_SESSION['seen'] = time();
+    }
     return $user;
 }
 

@@ -19,7 +19,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
     ?>
 <!DOCTYPE html>
-<html lang="tr" data-theme="classic">
+<html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -142,6 +142,18 @@
   WN.applyI18n();
   refreshLangButton();
 
+  // Oturum zaman aşımı: 30 dakika boyunca fare, klavye ya da dokunma olmazsa sayfa yenilenir;
+  // sunucu da oturumu kapatıp giriş sayfasına "oturum zaman aşımına uğradı" mesajıyla yönlendirir.
+  const idle = parseInt(document.documentElement.dataset.idle || '0', 10);
+  if (idle > 0) {
+    let last = Date.now();
+    const touch = () => { last = Date.now(); };
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => document.addEventListener(ev, touch, { passive: true }));
+    setInterval(() => {
+      if (Date.now() - last > idle * 1000 + 5000) location.reload();
+    }, 30000);
+  }
+
   // Şifre kutularına göz düğmesi: basınca şifre görünür, tekrar basınca gizlenir.
   const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';

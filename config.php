@@ -35,7 +35,7 @@ define('CHALLENGE_FORMATS', ['bo1' => 1, 'bo3' => 3, 'bo5' => 5, 'endless' => 0]
 define('CHALLENGE_SIZES',   [2, 3]);
 
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
-define('ADMIN_IDLE', 60 * 60 * 2); // yönetici 2 saat hiçbir şey yapmazsa oturumu kapanır
+define('IDLE_TIMEOUT', 60 * 30); // kullanıcı ya da yönetici 30 dakika hiçbir işlem yapmazsa oturumu kapanır
 if (session_status() === PHP_SESSION_NONE) {
     $https = !in_array($_SERVER['HTTPS'] ?? '', ['', 'off'], true) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME);

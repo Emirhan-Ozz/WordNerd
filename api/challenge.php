@@ -1,6 +1,7 @@
 <?php
 // Meydan okumanın canlı durumu. Sayfalar bunu birkaç saniyede bir sorar; böylece katılan oyuncular
 // ve herkesin turdaki ilerlemesi sayfa yenilenmeden görünür. Başkalarının harfleri gönderilmez, sadece renkleri.
+define('WN_BACKGROUND', true); // otomatik yoklama: oturum zaman aşımı sayacını sıfırlamaz
 require_once __DIR__ . '/../config.php';
 
 $user = current_user();
