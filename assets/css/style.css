@@ -969,3 +969,15 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
     .tool-label { display: none; }
     .tools .icon-btn.labeled { width: 36px; padding: 0; }
 }
+
+/* Şifre göster / gizle düğmesi */
+.pw-wrap { position: relative; display: flex; }
+.pw-wrap input { flex: 1; width: 100%; padding-right: 44px; }
+.pw-toggle {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 6px; background: transparent; color: var(--muted, var(--text)); cursor: pointer; opacity: .75;
+}
+.pw-toggle:hover, .pw-toggle:focus-visible { opacity: 1; background: var(--surface-2); }
+.pw-toggle[aria-pressed="true"] { color: var(--accent); opacity: 1; }
+input::-ms-reveal, input::-ms-clear { display: none; } /* Edge'in kendi göz simgesi çift görünmesin */

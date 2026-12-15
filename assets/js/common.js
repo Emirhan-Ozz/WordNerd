@@ -142,6 +142,39 @@
   WN.applyI18n();
   refreshLangButton();
 
+  // Şifre kutularına göz düğmesi: basınca şifre görünür, tekrar basınca gizlenir.
+  const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  document.querySelectorAll('input[type="password"]').forEach(input => {
+    const wrap = document.createElement('span');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pw-toggle';
+    const draw = () => {
+      const shown = input.type === 'text';
+      btn.innerHTML = shown ? EYE_OFF : EYE;
+      const label = WN.t(shown ? 'hide_password' : 'show_password');
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', shown ? 'true' : 'false');
+    };
+    btn.addEventListener('click', () => {
+      const pos = input.selectionStart;
+      input.type = input.type === 'password' ? 'text' : 'password';
+      draw();
+      input.focus();
+      try { input.setSelectionRange(pos, pos); } catch (e) {}
+    });
+    // Form gönderilirken şifre tekrar gizlenir (tarayıcı geçmişinde açık kalmasın).
+    if (input.form) input.form.addEventListener('submit', () => { input.type = 'password'; });
+    document.addEventListener('wn:langchange', draw);
+    wrap.appendChild(btn);
+    draw();
+  });
+
   // Kullanıcı adı yazılırken boşluk veya izin verilmeyen karakter hemen uyarılır.
   document.querySelectorAll('input[data-username]').forEach(input => {
     input.addEventListener('input', () => {
