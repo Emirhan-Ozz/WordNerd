@@ -4,14 +4,12 @@ function e($text): string
     return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
 }
 
-// POST alanını metin olarak okur. Dizi gibi yanlış tipte gelen değer boş sayılır.
 function post_text(string $key): string
 {
     $value = $_POST[$key] ?? '';
     return is_string($value) ? $value : '';
 }
 
-// Adresteki (GET) değeri metin olarak okur. Yanlış tipte gelen değer boş sayılır.
 function get_text(string $key): string
 {
     $value = $_GET[$key] ?? '';

@@ -30,19 +30,18 @@ const AVATAR_DEFAULT = [
     'bg' => 'b1', 'outfit' => 'tshirt', 'hat' => 'none', 'glasses' => 'none', 'title' => 'none',
 ];
 
-// Liste kolaydan zora sıralıdır. İlk on başarım birkaç oyunda açılır, diğerleri uzun soluklu hedeflerdir.
 const ACHIEVEMENTS = [
-    'first_game'    => 1,  // herhangi bir modda 1 oyun bitir
+    'first_game'    => 1,
     'first_win'     => 1,
     'streak2'       => 2,
-    'quick3'        => 1,  // 3 veya daha az tahminde kazan
-    'notebook1'     => 1,  // deftere 1 kelime ekle
-    'follow1'       => 1,  // 1 kişiyi takip et
-    'challenge1'    => 1,  // 1 meydan okuma turu oyna
-    'wins5'         => 5,  // herhangi bir modda 5 galibiyet
-    'hard1'         => 1,  // zor modda 1 galibiyet
-    'play10'        => 10, // herhangi bir modda 10 oyun
-    'challenge_win' => 1,  // 1 meydan okuma turu kazan
+    'quick3'        => 1,
+    'notebook1'     => 1,
+    'follow1'       => 1,
+    'challenge1'    => 1,
+    'wins5'         => 5,
+    'hard1'         => 1,
+    'play10'        => 10,
+    'challenge_win' => 1,
     'streak3'   => 3,
     'streak7'   => 7,
     'first_try' => 1,
@@ -106,7 +105,6 @@ function streaks(array $dailyScores): array
     return ['current' => $current, 'best' => $best];
 }
 
-// $extra: günlük olmayan ilerlemeler (achievement_extras() ile hesaplanır).
 function achievements(array $dailyScores, array $extra = []): array
 {
     $wins = array_filter($dailyScores, fn($s) => $s['won']);
@@ -145,13 +143,12 @@ function achievements(array $dailyScores, array $extra = []): array
     return $list;
 }
 
-// Tüm modlar (günlük, sınırsız), meydan okuma, defter ve takip üzerinden kolay başarımların ilerlemesi.
 function achievement_extras(string $username): array
 {
     $all   = filter_scores(['username' => $username]);
     $wins  = array_filter($all, fn($s) => $s['won']);
     $ch    = challenge_stats($username);
-    $chPlayed = 0; // kendi bitirdiği meydan okuma turları (rakibin bitirmesini beklemez)
+    $chPlayed = 0;
     foreach (challenges_of($username) as $c) {
         $chPlayed += count($c['results'][$username] ?? []);
     }

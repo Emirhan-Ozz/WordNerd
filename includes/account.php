@@ -1,5 +1,4 @@
 <?php
-// Kullanıcının kendi kaydını değiştirir; $changes içindeki alanlar kayda yazılır.
 function update_user(string $username, array $changes): void
 {
     $users = read_json('users.json');
@@ -34,11 +33,10 @@ function change_password(string $username, string $current, string $new, string 
         return $error;
     }
     update_user($username, ['password' => password_hash($new, PASSWORD_DEFAULT)]);
-    refresh_session_key(); // diğer cihazlardaki oturumlar kapanır, bu cihaz açık kalır
+    refresh_session_key();
     return null;
 }
 
-// Şifremi unuttum için tek kullanımlık kurtarma kodu üretir. Kodun kendisi değil, hashi saklanır.
 function new_recovery_code(string $username): string
 {
     $code = strtoupper(implode('-', str_split(bin2hex(random_bytes(6)), 4)));
@@ -46,8 +44,6 @@ function new_recovery_code(string $username): string
     return $code;
 }
 
-// Kurtarma koduyla yeni şifre belirler. Kod bir kez kullanılır; yerine yeni kod üretilip döndürülür.
-// Hata varsa ['hata_anahtarı', null], başarılıysa [null, yeni_kod].
 function reset_password(string $username, string $code, string $new, string $repeat): array
 {
     $user = find_user(trim($username));
@@ -64,8 +60,6 @@ function reset_password(string $username, string $code, string $new, string $rep
     return [null, new_recovery_code($user['username'])];
 }
 
-// Kullanıcı adını değiştirir ve bu adın geçtiği bütün kayıtları (takip, skor, defter, bildirim,
-// meydan okuma) yeni adla günceller.
 function change_username(string $username, string $new, string $password): ?string
 {
     $user = find_user($username);

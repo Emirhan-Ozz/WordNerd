@@ -21,7 +21,6 @@ function is_following(string $me, string $target): bool
     return in_array($target, following_of($me), true);
 }
 
-// Kullanıcı kontrolü follow.php'de yapılır.
 function set_follow(string $me, string $target, bool $follow): void
 {
     $wasFollowing = is_following($me, $target);

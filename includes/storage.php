@@ -1,13 +1,10 @@
 <?php
-// Veri dosyası okunamadı (READ) ya da yazılamadı (WRITE).
 class StorageException extends RuntimeException
 {
     const READ  = 1;
     const WRITE = 2;
 }
 
-// Dosya yoksa $default döner. Dosya bozuksa boş liste dönmez, hata fırlatır;
-// böylece bozuk dosyanın üzerine boş liste yazılmaz.
 function read_json(string $file, array $default = []): array
 {
     $path = DATA_DIR . '/' . $file;
@@ -18,7 +15,7 @@ function read_json(string $file, array $default = []): array
     $content = false;
     $handle  = @fopen($path, 'rb');
     if ($handle !== false) {
-        flock($handle, LOCK_SH); // başka bir istek yazıyorsa bitmesini bekle
+        flock($handle, LOCK_SH);
         $content = stream_get_contents($handle);
         fclose($handle);
     }
@@ -30,7 +27,6 @@ function read_json(string $file, array $default = []): array
     return $data;
 }
 
-// Yazma başarısız olursa hata fırlatır; böylece hiçbir sayfa yanlışlıkla "kaydedildi" demez.
 function write_json(string $file, array $data): bool
 {
     $path = DATA_DIR . '/' . $file;
@@ -41,7 +37,6 @@ function write_json(string $file, array $data): bool
     return true;
 }
 
-// Okuma veya yazma hatasında anlaşılır bir mesaj gösterir.
 function show_storage_error(StorageException $ex): void
 {
     $isWrite = $ex->getCode() === StorageException::WRITE;

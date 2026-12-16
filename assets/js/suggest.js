@@ -1,5 +1,3 @@
-// Canlı arama önerileri: data-suggest="users" veya "words" olan kutulara harf yazıldıkça
-// altta eşleşen sonuçlar listelenir. Ok tuşları ve Enter ile seçilebilir.
 (function () {
   document.querySelectorAll('input[data-suggest]').forEach(input => {
     const type = input.dataset.suggest;
@@ -64,7 +62,7 @@
       try {
         const res = await fetch('api/search.php?' + params);
         const data = await res.json();
-        if (q !== lastQuery) return; // bu arada başka harf yazıldıysa eski sonucu gösterme
+        if (q !== lastQuery) return;
         items = data.ok ? data.items : [];
         active = -1;
         render();

@@ -1,6 +1,4 @@
 <?php
-// CSS/JS adresine dosyanın değişme zamanını ekler (style.css?v=...). Dosya güncellenince adres değişir,
-// tarayıcı da önbellekteki eski dosya yerine yenisini indirir.
 function asset_url(string $path): string
 {
     $time = @filemtime(__DIR__ . '/../' . $path);
@@ -15,7 +13,6 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
         'index.php'      => ['nav_play', 'Oyna'],
         'challenges.php' => ['nav_challenges', 'Meydan oku'],
     ];
-    // Profil sağ üstteki avatardan, kelime defteri profil sayfasından, yönetim sağ alttaki düğmeden açılır.
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
     ?>
 <!DOCTYPE html>
@@ -96,13 +93,11 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 <main class="page">
 <h1 class="sr-only" data-i18n="<?= e($titleKey) ?>"><?= e($titleTr) ?></h1>
     <?php
-    // Yönlendirmeden önce flash() ile bırakılan mesaj bir kez gösterilir.
     if (isset($_SESSION['flash'])) {
         [$key, $type] = $_SESSION['flash'];
         unset($_SESSION['flash']);
         echo alert_box($key, $type);
     }
-    // Kayıttan hemen sonra kurtarma kodu bir kez gösterilir.
     if (isset($_SESSION['new_recovery']) && !empty($_SESSION['username'])) {
         echo recovery_box($_SESSION['new_recovery']);
         unset($_SESSION['new_recovery']);
@@ -115,7 +110,6 @@ function page_footer(array $scripts = []): void
 </main>
 <footer class="footer">WordNerd · Made by Emirhan Öz</footer>
 <?php $u = current_user(); if ($u !== null && $u['role'] === 'admin'): ?>
-<!-- Yönetim düğmesi her sayfada sağ altta durur; üzerine gelince (ya da dokununca) bölümler açılır. -->
 <nav class="admin-fab" aria-label="Yönetim">
     <div class="admin-fab-menu">
         <a href="admin.php?tab=words" data-i18n="tab_words">Kelimeler</a>
@@ -135,7 +129,6 @@ function page_footer(array $scripts = []): void
     <?php
 }
 
-// Adresteki kullanıcıyı bulur. Yoksa 404 sayfası gösterip durur.
 function find_user_or_404(string $username): array
 {
     $user = find_user($username);
@@ -151,7 +144,6 @@ function find_user_or_404(string $username): array
     exit;
 }
 
-// Yönetici olmayan biri admin sayfasını açınca gösterilen 403 sayfası. Renkler o anki temadan gelir.
 function admin_denied_page(): void
 {
     $user = current_user();
@@ -183,15 +175,12 @@ function admin_denied_page(): void
     exit;
 }
 
-// Yeni kurtarma kodunu bir kez gösterir. Kod saklanmadığı için tekrar gösterilemez.
 function recovery_box(string $code): string
 {
     return '<div class="alert success recovery-box"><span data-i18n="recovery_show">Kurtarma kodun (bir yere not et, tekrar gösterilmeyecek):</span>'
         . '<b class="mono recovery-code">' . e($code) . '</b></div>';
 }
 
-// Giriş yapmış biri kayıt/giriş sayfasını açınca sessizce yönlendirilmez; kimin hesabında olduğunu görür.
-// Böylece aynı tarayıcıda açık kalmış başka bir oturum (ör. yönetici) fark edilmeden kullanılmaz.
 function already_logged_in_page(array $user, string $next, string $to): void
 {
     page_header('already_title', 'Zaten giriş yapılmış');
@@ -224,7 +213,6 @@ function guest_box(string $next): string
         . '<small class="muted" data-i18n="guest_hint">Kayıt olmadan oynarsın, skorların kaydedilmez.</small></form>';
 }
 
-// Bir sonraki sayfada gösterilecek mesajı bırakır (işlemden sonra yönlendirilen sayfalar için).
 function flash(string $key, string $type = 'success'): void
 {
     $_SESSION['flash'] = [$key, $type];

@@ -67,8 +67,6 @@
     return '';
   }
 
-  // covered: 'all' şapka başı tamamen kapatıyor, 'top' sadece tepeyi (taç, parti şapkası).
-  // Şapkanın içinden taşacak saç parçaları (mohikan dikenleri, kıvırcık tepe) çizilmez.
   function hairFront(id, color, covered = '') {
     if (covered && id === 'mohawk') return `<path d="M33 50 Q36 38 46 35 M87 50 Q84 38 74 35" fill="none" stroke="${color}" stroke-width="3" opacity=".6"/>`;
     switch (id) {

@@ -29,7 +29,6 @@ function find_daily_score(string $username, string $lang, string $date): ?array
     return null;
 }
 
-// Başkasının bugünkü günlük kelimesi, bakan kişi kendi oyununu bitirene kadar gizlenir.
 function can_see_answer(array $score, string $viewer): bool
 {
     return $score['mode'] !== 'daily'

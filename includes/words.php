@@ -1,5 +1,4 @@
 <?php
-// Kelime listesi: 'answers' cevap olabilecek kelimeler, 'valid' tahmin olarak kabul edilen kelimeler.
 function words_file(string $lang): string
 {
     return "words/words_{$lang}_" . WORD_LENGTH . '.json';
@@ -19,8 +18,6 @@ function is_valid_word(string $word, string $lang): bool
     return in_array(lower($word, $lang), load_words($lang)['valid'], true);
 }
 
-// Günün kelimesi tarihten hesaplanır ve ilk seçildiğinde daily.json'a yazılır.
-// Böylece admin gün içinde kelime eklese veya silse de o günün kelimesi değişmez.
 function daily_word(string $lang): string
 {
     $today = date('Y-m-d');

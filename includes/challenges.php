@@ -231,7 +231,6 @@ function challenge_series(array $c): array
     ];
 }
 
-// Oyuncunun sıradaki turu. Herkes katılmadan oyun başlamaz.
 function next_round(array $c, array $series, string $name): ?int
 {
     if (!is_player($c, $name) || $series['finished'] || count($c['players']) < $c['size']) {
@@ -267,23 +266,19 @@ function challenge_result(array $game): array
     ];
 }
 
-// Sayfanın yenilenmesini gerektiren değişikliklerin (katılan, davet, biten tur, seri sonu) özeti.
-// Canlı tahminler dahil değildir; onlar sayfa yenilenmeden çizilir.
 function challenge_version(array $c): string
 {
     return md5(json_encode([$c['players'], $c['invited'], array_map('count', $c['results']), $c['finished_at']]));
 }
 
-// Meydan okumada oyuncunun o an kaç harf yazdığı (harflerin kendisi değil) data/typing.json'da tutulur.
-// Ayrı dosyada durur; böylece her tuş basışında challenges.json değişmez ve sayfalar yenilenmez.
-const TYPING_TTL = 20; // saniye; bundan eski kayıtlar "yazmıyor" sayılır
+const TYPING_TTL = 20;
 
 function set_typing(string $id, string $username, int $round, int $count): void
 {
     $path   = DATA_DIR . '/typing.json';
     $handle = @fopen($path, 'c+');
     if ($handle === false) {
-        return; // Canlı yazma göstergesi önemsiz bir süs; yazılamazsa oyun etkilenmez.
+        return;
     }
     flock($handle, LOCK_EX);
     $data = json_decode(stream_get_contents($handle) ?: '[]', true);
@@ -304,7 +299,6 @@ function set_typing(string $id, string $username, int $round, int $count): void
     fclose($handle);
 }
 
-// Bu meydan okumada, verilen turda kim kaç harf yazmış: ['kullanıcı' => harf sayısı]
 function typing_counts(string $id, int $round): array
 {
     try {
@@ -321,8 +315,6 @@ function typing_counts(string $id, int $round): array
     return $out;
 }
 
-// Tur sürerken her tahmin sunucuya kaydedilir: diğer oyuncular ilerlemeyi canlı görür (sadece renkleri)
-// ve oyuncu çıkıp tekrar girse bile tur kaldığı yerden devam eder.
 function record_live(string $id, string $username, array $game): void
 {
     $c = get_challenge($id);

@@ -1,6 +1,4 @@
 <?php
-// Meydan okumada oyuncu harf yazdıkça/sildikçe bu adrese kaç harf yazdığını bildirir.
-// Rakipler sadece dolu kutuları görür; harflerin kendisi sunucuya hiç gönderilmez.
 require_once __DIR__ . '/../config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

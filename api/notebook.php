@@ -1,5 +1,4 @@
 <?php
-// Oyun sonundaki "Deftere ekle" düğmesi bu adrese istek atar.
 require_once __DIR__ . '/../config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -24,7 +23,6 @@ $error  = validate_note($fields);
 if ($error !== null) {
     json_response(['ok' => false, 'error' => $error], 422);
 }
-// Düğmeye tekrar basılınca aynı kelime ikinci kez eklenmesin (büyük/küçük harf fark etmez).
 if (note_exists($user['username'], $fields['word'], $fields['lang'])) {
     json_response(['ok' => false, 'error' => 'note_exists'], 409);
 }

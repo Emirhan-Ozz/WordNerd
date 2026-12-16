@@ -1,6 +1,3 @@
-// Canlı meydan okuma: oyuncuların tahtaları yan yana çizilir ve birkaç saniyede bir güncellenir
-// (oyun ekranında her saniye, böylece rakibin harf yazıp silmesi de görünür).
-// Başkalarının harfleri gelmez, sadece renkleri görünür.
 (function () {
   const POLL_MS = 2500;
 
@@ -11,7 +8,6 @@
     return res.json();
   };
 
-  // Her oyuncu için küçük bir tahta çizer. skipMe: kendi tahtası zaten büyük gösteriliyorsa onu atla.
   WN.renderChallengeBoards = function (container, data, opts = {}) {
     container.innerHTML = '';
     const head = document.createElement('div');
@@ -51,7 +47,6 @@
         for (let c = 0; c < data.length; c++) {
           const sq = document.createElement('i');
           const mark = b.rows[r] ? b.rows[r][c] : '';
-          // Rakibin o an yazdığı satırda, yazdığı harf kadar kutu dolu görünür.
           const typing = r === b.rows.length && c < (b.typing || 0);
           sq.className = 'rb-sq ' + mark + (typing ? ' typing' : '');
           board.appendChild(sq);
@@ -69,7 +64,6 @@
     if (WN.renderAvatars) WN.renderAvatars(container);
   };
 
-  // Belirli aralıklarla durumu sorar; sayfa arka plandayken sormaz.
   WN.pollChallenge = function (id, getRound, onData, every = POLL_MS) {
     let stopped = false;
     async function tick() {
@@ -86,7 +80,6 @@
     return () => { stopped = true; };
   };
 
-  // challenge.php: lobi ve canlı tahtalar.
   const live = document.getElementById('liveBoards');
   if (!live) return;
   const id = live.dataset.id;
@@ -95,9 +88,7 @@
   let lastData = null;
 
   WN.pollChallenge(id, () => null, data => {
-    // Biri katıldı, davet değişti ya da bir tur bitti: sayfanın geri kalanı da güncellensin.
     if (data.version !== version) {
-      // Herkes katılınca oyuncular doğrudan oyun ekranına geçer.
       if (!wasReady && data.ready && data.player && data.next !== null) {
         location.href = 'index.php?challenge=' + encodeURIComponent(id);
       } else {

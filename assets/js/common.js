@@ -9,13 +9,10 @@
     },
   };
 
-  // Tema, renk körü modu ve dil değişimleri ani olmasın diye sayfa yumuşakça geçiş yapar.
-  // Tarayıcı View Transitions desteklemiyorsa renkler CSS transition ile kayar.
   WN.smoothly = function (change) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return change();
     if (document.startViewTransition) {
-      // Geçiş yarıda kesilirse (ör. üst üste iki değişiklik) değişiklik yine uygulanır; hatayı yut.
       const t = document.startViewTransition(change);
       t.ready.catch(() => {});
       t.finished.catch(() => {});
@@ -29,8 +26,6 @@
     WN.smoothly.timer = setTimeout(() => root.classList.remove('fade-colors'), 450);
   };
 
-  // Tema seçici: gizli <select> yerine her temanın renklerini küçük kutucuklarla gösteren bir açılır liste.
-  // <select> sayfada kalır (JavaScript kapalıyken ve değer saklamak için).
   const THEME_COLORS = {
     classic: ['#f7f8f7', '#6aaa64', '#c9b458'],
     aqua:    ['#04263f', '#12b5a5', '#f2a65a'],
@@ -97,7 +92,6 @@
       if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
       if (e.key === 'Escape') { close(); btn.focus(); }
     });
-    // Dil değişince seçeneklerin adı i18n ile güncellenir; düğmeyi de yeniden çiz.
     document.addEventListener('wn:langchange', draw);
     draw();
   }
@@ -119,7 +113,6 @@
   }
 
   const langBtn = document.getElementById('uiLangBtn');
-  // Düğme geçilecek dili bayrağıyla gösterir. Windows bayrak emojilerini çizmediği için bayraklar SVG.
   const FLAGS = {
     TR: '<svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#e30a17"/><polygon fill="#fff" points="13.70,10.00 15.39,9.41 15.43,7.62 16.51,9.05 18.22,8.53 17.20,10.00 18.22,11.47 16.51,10.95 15.43,12.38 15.39,10.59"/></svg>',
     EN: '<svg viewBox="0 0 60 40" width="22" height="15" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40 M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40 M60,0 0,40" stroke="#c8102e" stroke-width="3"/><path d="M30,0V40 M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40 M0,20H60" stroke="#c8102e" stroke-width="7"/></svg>',
@@ -142,8 +135,6 @@
   WN.applyI18n();
   refreshLangButton();
 
-  // Oturum zaman aşımı: 30 dakika boyunca fare, klavye ya da dokunma olmazsa sayfa yenilenir;
-  // sunucu da oturumu kapatıp giriş sayfasına "oturum zaman aşımına uğradı" mesajıyla yönlendirir.
   const idle = parseInt(document.documentElement.dataset.idle || '0', 10);
   if (idle > 0) {
     let last = Date.now();
@@ -154,7 +145,6 @@
     }, 30000);
   }
 
-  // Şifre kutularına göz düğmesi: basınca şifre görünür, tekrar basınca gizlenir.
   const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   document.querySelectorAll('input[type="password"]').forEach(input => {
@@ -180,14 +170,12 @@
       input.focus();
       try { input.setSelectionRange(pos, pos); } catch (e) {}
     });
-    // Form gönderilirken şifre tekrar gizlenir (tarayıcı geçmişinde açık kalmasın).
     if (input.form) input.form.addEventListener('submit', () => { input.type = 'password'; });
     document.addEventListener('wn:langchange', draw);
     wrap.appendChild(btn);
     draw();
   });
 
-  // Kullanıcı adı yazılırken boşluk veya izin verilmeyen karakter hemen uyarılır.
   document.querySelectorAll('input[data-username]').forEach(input => {
     input.addEventListener('input', () => {
       const v = input.value;

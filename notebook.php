@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $form['lang'] ??= 'tr';
 } else {
-    $form = note_input($_GET); // oyundan gelen kelime forma hazır yazılır
+    $form = note_input($_GET);
 }
 
 $q     = trim(get_text('q'));

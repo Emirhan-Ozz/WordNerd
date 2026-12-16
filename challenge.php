@@ -13,7 +13,6 @@ if ($challenge !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $ok = check_csrf();
     if ($ok && $action === 'join') {
         $ok = join_challenge($challenge, $me);
-        // Son oyuncu da katıldıysa meydan okuma başlar; katılan kişi doğrudan oyuna geçer.
         $joined = get_challenge($challenge['id']);
         if ($ok && $joined !== null && count($joined['players']) >= $joined['size']) {
             header('Location: index.php?challenge=' . $challenge['id']);

@@ -1,8 +1,5 @@
 <?php
-// Küfür, hakaret ve cinsel içerikli kelimeler. Bunlar oyunda tahmin olarak, kelime defterinde,
-// kullanıcı adında ve admin kelime listesinde kabul edilmez.
 
-// Tam kelime olarak yasak olan 5 harfli kelimeler (tahmin ve kelime listeleri için).
 const BANNED_WORDS = [
     'tr' => ['yarak', 'sikik', 'amına', 'amcık', 'götün', 'piçin', 'taşak', 'kıçın', 'kıçım', 'bokun', 'boklu',
              'porno', 'penis', 'sperm', 'semen', 'seksi', 'azgın', 'kahpe', 'zenci', 'gavur', 'nonoş', 'fuhuş',
@@ -15,8 +12,6 @@ const BANNED_WORDS = [
              'fanny', 'randy', 'willy', 'spank', 'ganja', 'narco'],
 ];
 
-// Serbest metinde (kullanıcı adı, kelime defteri) aranacak kökler. Başka kelimelerin içinde
-// geçmeyecek kadar uzun ve belirgin olanlar seçildi.
 const BANNED_ROOTS = ['yarak', 'yarrak', 'sikik', 'sikiş', 'siktir', 'amına', 'amcık', 'orospu', 'oruspu', 'kahpe',
                       'pezevenk', 'ibne', 'gavat', 'yavşak', 'puşt', 'sürtük', 'kaltak', 'taşak', 'götün',
                       'fuck', 'shit', 'cunt', 'bitch', 'whore', 'slut', 'nigg', 'fagg', 'pussy', 'penis', 'porno',

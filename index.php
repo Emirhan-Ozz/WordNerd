@@ -38,7 +38,6 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <div class="game-area">
     <section id="board" class="board" aria-label="Oyun tahtası"></section>
-    <!-- Meydan okumada rakiplerin tahtaları (sadece renkler) burada canlı görünür. -->
     <section id="rivals" class="live-boards rivals" hidden aria-live="polite"></section>
 </div>
 

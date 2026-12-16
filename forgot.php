@@ -13,7 +13,6 @@ $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = post_text('username');
-    // Kod tahmin edilmesin diye bir oturumda 15 dakikada en fazla 5 deneme yapılabilir.
     $tries = array_filter($_SESSION['reset_tries'] ?? [], fn($t) => $t > time() - 900);
     if (!check_csrf()) {
         $error = 'err_csrf';

@@ -147,7 +147,6 @@ html[data-colorblind="on"] {
     --correct-glow: rgba(245, 121, 58, .40);
     --present-glow: transparent;
 }
-/* Klasik temada vurgu rengi de yeşildir; renk körü modunda o da turuncuya döner. */
 html[data-colorblind="on"]:not([data-theme]),
 html[data-colorblind="on"][data-theme="classic"] {
     --accent: #f5793a;
@@ -187,7 +186,6 @@ a { color: var(--accent); }
     background: var(--topbar-bg);
     backdrop-filter: blur(6px);
     flex-wrap: wrap;
-    /* Arama önerileri aşağıdaki sayfa içeriğinin üstünde kalsın. */
     position: relative;
     z-index: 20;
 }
@@ -228,7 +226,6 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
     outline-offset: 2px;
 }
 
-/* Tema / renk körü / dil değişiminde yumuşak geçiş */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: ease; }
 html.fade-colors, html.fade-colors * {
@@ -402,7 +399,6 @@ html.fade-colors, html.fade-colors * {
     display: grid;
     grid-template-rows: repeat(6, 1fr);
     gap: 6px;
-    /* Tahta, altındaki klavye ekrana sığacak kadar küçülür. --around: tahta dışındaki yükseklik */
     --around: 400px;
     --board-w: min(calc(var(--cols) * 78px), 92vw, max(210px, calc((100vh - var(--around)) * 5 / 6)));
     width: var(--board-w);
@@ -573,8 +569,6 @@ html.fade-colors, html.fade-colors * {
     .tile.reveal, .tile.filled, .row.shake, .sub-answer.rise { animation: none; }
 }
 
-/* Sayfa geçişleri: üst menü ve alt bilgi yerinde kalır, içerik kayarak ve solarak değişir.
-   Destekleyen tarayıcılarda (Chrome, Edge, Safari) çalışır; diğerlerinde sayfa normal açılır. */
 @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; types: page-nav; }
     .topbar { view-transition-name: topbar; }
@@ -586,8 +580,6 @@ html.fade-colors, html.fade-colors * {
     html:active-view-transition-type(page-nav)::view-transition-new(page) {
         animation: page-in .26s cubic-bezier(.2, .8, .3, 1) .04s both;
     }
-    /* Akıcılık için: sadece içerik hareket eder. Arka plan, üst menü ve alt bilgi aynı kaldığı için
-       onlar animasyonsuz anında değişir; içerik kutusunun boyutu da canlandırılmaz (bu kasmaya yol açıyordu). */
     html:active-view-transition-type(page-nav)::view-transition-group(page),
     html:active-view-transition-type(page-nav)::view-transition-group(root),
     html:active-view-transition-type(page-nav)::view-transition-group(topbar),
@@ -854,7 +846,6 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .denied-lock { color: var(--accent); animation: shake .5s ease .6s; }
 .denied-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 
-/* Canlı arama önerileri */
 .suggest-wrap { position: relative; }
 .suggest-box { position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 320px; overflow-y: auto;
     z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
@@ -864,11 +855,9 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .suggest-item:hover, .suggest-item.active { background: var(--surface-2); }
 .suggest-empty { padding: 7px 10px; color: var(--muted); font-size: .9em; }
 
-/* Kurtarma kodu */
 .recovery-box { display: flex; flex-direction: column; gap: 6px; }
 .recovery-code { font-size: 1.35em; letter-spacing: .08em; user-select: all; }
 
-/* Canlı meydan okuma: oyuncu tahtaları yan yana */
 .game-area { display: flex; justify-content: center; align-items: flex-start; gap: 28px; flex-wrap: wrap; }
 .game-area .board { margin: 8px 0 20px; }
 .live-boards:empty { display: none; }
@@ -885,7 +874,6 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rb-sq { width: 30px; height: 30px; border-radius: 4px; border: 2px solid var(--tile-border); background: var(--surface); }
 .rb-sq.correct, .rb-sq.present, .rb-sq.absent { border-color: transparent; }
 .rb-sq.correct { background: var(--correct); }
-/* Rakip o an harf yazıyor: kutu dolu görünür ama harf gösterilmez */
 .rb-sq.typing { border-color: var(--tile-active); background: color-mix(in srgb, var(--tile-active) 35%, transparent); }
 .rb-sq.present { background: var(--present); }
 .rb-sq.absent { background: var(--absent); }
@@ -896,12 +884,10 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rivals .live-grid { flex-direction: column; }
 @media (max-width: 760px) { .rivals .live-grid { flex-direction: row; } }
 
-/* ⚙️ ayarlar ve bayraklı dil düğmesi */
 .emoji-btn { font-size: 1.15rem; line-height: 1; }
 .lang-btn { gap: 6px; }
 .lang-btn svg { border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); flex: none; }
 
-/* Yönetim: her sayfada sağ altta sabit düğme, üzerine gelince bölümler açılır */
 .admin-fab { position: fixed; right: 18px; bottom: 18px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; view-transition-name: admin-fab; }
 .admin-fab-btn {
     display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px;
@@ -920,7 +906,6 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .admin-fab:hover .admin-fab-menu, .admin-fab:focus-within .admin-fab-menu { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
 @media (max-width: 640px) { .admin-fab-btn span:last-child { display: none; } }
 
-/* Tema seçici: renk kutucuklu açılır liste */
 .theme-picker { position: relative; }
 .theme-btn { gap: 8px; padding-right: 10px; }
 .theme-btn .chev { opacity: .7; margin-left: 2px; }
@@ -940,7 +925,6 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .theme-item:hover, .theme-item:focus-visible { background: var(--surface-2); outline: none; }
 .theme-item.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
 
-/* Sağ üstteki tüm kontroller aynı yükseklikte ve aynı çizgide durur (tema ve dil düğmesi ölçü alındı). */
 .tools { align-items: center; }
 .tools .btn.small, .tools .icon-btn {
     height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; line-height: 1; margin: 0;
@@ -955,7 +939,6 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .tools .logout-form, .tools .theme-picker { display: flex; }
 .tools .who { height: 36px; }
 
-/* Renk körü, bildirimler ve ayarlar düğmelerinde simgenin yanında kısa yazı */
 .tools .icon-btn.labeled { width: auto; padding: 0 10px; gap: 6px; }
 .tools .icon-btn.labeled .bell { position: static; }
 .tools .icon-btn.labeled .badge-dot { top: -8px; right: -8px; }
@@ -963,14 +946,12 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .tool-label { font-size: .85rem; font-weight: 600; white-space: nowrap; }
 #colorblindBtn { gap: 6px; }
 .tools { gap: 6px; }
-/* Dar ekranda yazılar gizlenir, sadece simgeler kalır; böylece sağ taraf uzamaz */
 @media (max-width: 1600px) { .tools .who > span:not(.avatar) { display: none; } }
 @media (max-width: 1439px) {
     .tool-label { display: none; }
     .tools .icon-btn.labeled { width: 36px; padding: 0; }
 }
 
-/* Şifre göster / gizle düğmesi */
 .pw-wrap { position: relative; display: flex; }
 .pw-wrap input { flex: 1; width: 100%; padding-right: 44px; }
 .pw-toggle {
@@ -980,4 +961,4 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 }
 .pw-toggle:hover, .pw-toggle:focus-visible { opacity: 1; background: var(--surface-2); }
 .pw-toggle[aria-pressed="true"] { color: var(--accent); opacity: 1; }
-input::-ms-reveal, input::-ms-clear { display: none; } /* Edge'in kendi göz simgesi çift görünmesin */
+input::-ms-reveal, input::-ms-clear { display: none; }

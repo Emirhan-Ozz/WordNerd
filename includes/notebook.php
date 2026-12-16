@@ -3,7 +3,6 @@ const NOTE_WORD_MAX    = 50;
 const NOTE_MEANING_MAX = 200;
 const NOTE_TEXT_MAX    = 300;
 
-// Formdan gelen alanları temizler. Metin olmayan değerler boş sayılır. Dil seçilmediyse Türkçe kabul edilir.
 function note_input(array $post): array
 {
     $fields = [];
@@ -17,7 +16,6 @@ function note_input(array $post): array
     return $fields;
 }
 
-// Hata varsa mesaj anahtarını, yoksa null döndürür.
 function validate_note(array $fields): ?string
 {
     if ($fields['word'] === '') {
@@ -47,20 +45,17 @@ function validate_note(array $fields): ?string
     return null;
 }
 
-// Kullanıcının kendi kayıtları, en yeni en üstte.
 function notes_of(string $username): array
 {
     $mine = array_filter(read_json('notebook.json'), fn($n) => $n['username'] === $username);
     return array_reverse(array_values($mine));
 }
 
-// Kelime büyük harfle saklanır; Türkçede i → İ, ı → I olur. Böylece "kalem" ile "KALEM" aynı kelimedir.
 function note_word(array $note): string
 {
     return upper($note['word'], $note['lang'] ?? '');
 }
 
-// Aynı dilde aynı kelime defterde var mı? (Oyundaki "Deftere ekle" düğmesi için)
 function note_exists(string $username, string $word, string $lang): bool
 {
     foreach (notes_of($username) as $n) {
@@ -71,7 +66,6 @@ function note_exists(string $username, string $word, string $lang): bool
     return false;
 }
 
-// Kelime, anlam ve notta büyük/küçük harf ayırmadan arar.
 function search_notes(array $notes, string $q): array
 {
     return array_values(array_filter($notes, function ($n) use ($q) {
@@ -81,7 +75,6 @@ function search_notes(array $notes, string $q): array
     }));
 }
 
-// Kaydı kimliğiyle bulur. Başkasının kaydı bulunamadı sayılır.
 function find_note(string $id, string $username): ?array
 {
     foreach (notes_of($username) as $n) {
@@ -136,7 +129,6 @@ function delete_note(string $id, string $username): bool
     return false;
 }
 
-// Hesap silinince kullanıcının defteri de silinir.
 function remove_notes_of(string $username): void
 {
     $notes = read_json('notebook.json');

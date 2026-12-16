@@ -15,7 +15,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// İstek hangi sayfadan geldiyse oraya dönülür; başka siteden gelen adres kabul edilmez.
 $back = $_SERVER['HTTP_REFERER'] ?? '';
 $host = $_SERVER['HTTP_HOST'] ?? '';
 if ($back === '' || parse_url($back, PHP_URL_HOST) !== parse_url('http://' . $host, PHP_URL_HOST)) {

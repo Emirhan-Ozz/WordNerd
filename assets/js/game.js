@@ -7,7 +7,6 @@
     tr: ['qwertyuıopğü', 'asdfghjklşi', 'zxcvbnmöç'],
     en: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
   };
-  // Paylaşım metni her zaman standart Wordle renkleriyle kopyalanır; renk körü modu sadece ekranı etkiler.
   const EMOJI = { correct: '🟩', present: '🟨', absent: '⬜' };
 
   const $ = id => document.getElementById(id);
@@ -28,7 +27,6 @@
   const locale = () => (settings.lang === 'tr' ? 'tr-TR' : 'en-US');
   const up = s => s.toLocaleUpperCase(locale());
   const low = s => s.toLocaleLowerCase(locale());
-  // Kullanıcı adı anahtarda olmalı, yoksa aynı tarayıcıdaki başka hesaba geçer.
   const dailyKey = () => `wn_daily_${dialog.dataset.user}_${settings.lang}`;
 
   function showToast(text, ms = 1800) {
@@ -117,12 +115,10 @@
       if (!data) return;
       if (!data.ok) { showToast(WN.t(data.error)); return; }
       state = data.state;
-      // Bitmiş bir oyun yeniden yüklenince pencere kendiliğinden açılmaz; "Sonucu gör" düğmesi gösterilir.
       revealed = state.status === 'lost';
       settings.hard = state.hard;
       if (challengeId) settings.lang = state.lang;
       syncControls();
-      // İlk açılışta tahta hemen çizilir; dil veya mod değişiminde yumuşak geçişle değişir.
       if (board.children.length) WN.smoothly(() => render());
       else render();
     } catch (err) {
@@ -177,7 +173,6 @@
 
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    // Odak bir form alanındaysa tuşlar oyuna gitmez; düğme ve onay kutusunda sadece Enter onlarındır.
     const tag = document.activeElement.tagName;
     if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(tag) && e.key === 'Enter') return;
     if (['SELECT', 'TEXTAREA'].includes(tag) || (tag === 'INPUT' && document.activeElement.type !== 'checkbox')) return;
@@ -253,8 +248,6 @@
     });
   }
 
-  // Meydan okumada kaç harf yazıldığı rakiplere bildirilir (harflerin kendisi değil).
-  // Hızlı yazarken her tuşta istek atılmaz: en fazla 250 ms'de bir, son durum gönderilir.
   const typing = { sent: null, timer: null, last: 0 };
   function reportTyping() {
     if (!challengeId || !state || state.status !== 'playing' || !state.round) return;
@@ -362,7 +355,6 @@
     if (dialog.open) renderDefinition(definitions[key]);
   }
 
-  // Misafirlerde düğme yoktur, bu yüzden noteBtn null olabilir.
   const noteBtn = $('noteBtn');
   const noteResults = {};
 
@@ -378,7 +370,6 @@
     const key = state.lang + ':' + word;
     const def = definitions[key];
     if (!def || !def.found) {
-      // Sözlükte anlam yoksa kullanıcı anlamı defter sayfasında kendisi yazar.
       location.href = 'notebook.php?lang=' + state.lang + '&word=' + encodeURIComponent(word);
       return;
     }
@@ -435,7 +426,6 @@
       document.execCommand('copy');
       ta.remove();
     }
-    // Bildirim pencerenin arkasında kaldığı için mesaj düğmenin üzerinde gösterilir.
     const btn = $('shareBtn');
     btn.textContent = WN.t('copied');
     clearTimeout(copy.timer);
@@ -445,7 +435,6 @@
   $('shareBtn').addEventListener('click', () => copy(shareText()));
   $('showResultBtn').addEventListener('click', e => { e.target.blur(); openResult(); });
   if (noteBtn) noteBtn.addEventListener('click', addToNotebook);
-  // "Yeni oyun" (sınırsız mod) ve "Sonraki tur" (meydan okuma) aynı işi yapar: yeni kelimeyle başlar.
   for (const id of ['newGameBtn', 'nextRoundBtn']) {
     $(id).addEventListener('click', () => { dialog.close(); start(true); });
   }
@@ -457,14 +446,12 @@
     }
   });
 
-
   document.addEventListener('wn:langchange', () => {
     if (!state) return;
     render();
     if (dialog.open) openResult();
   });
 
-  // Meydan okumada rakiplerin bu turdaki ilerlemesi canlı gösterilir.
   if (challengeId) {
     const rivals = $('rivals');
     let lastLive = null;

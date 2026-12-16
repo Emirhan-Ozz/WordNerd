@@ -1,7 +1,5 @@
 <?php
-// Meydan okumanın canlı durumu. Sayfalar bunu birkaç saniyede bir sorar; böylece katılan oyuncular
-// ve herkesin turdaki ilerlemesi sayfa yenilenmeden görünür. Başkalarının harfleri gönderilmez, sadece renkleri.
-define('WN_BACKGROUND', true); // otomatik yoklama: oturum zaman aşımı sayacını sıfırlamaz
+define('WN_BACKGROUND', true);
 require_once __DIR__ . '/../config.php';
 
 $user = current_user();
@@ -18,7 +16,6 @@ $series = challenge_series($c);
 $next   = next_round($c, $series, $name);
 $mine   = $c['results'][$name] ?? [];
 
-// Gösterilecek tur: istenen tur, yoksa bakanın sıradaki/son turu, o da yoksa en son oynanan tur.
 $played = 0;
 foreach ($c['players'] as $p) {
     $played = max($played, count($c['results'][$p] ?? []), count($c['live'][$p] ?? []));
@@ -45,7 +42,6 @@ foreach ($c['players'] as $p) {
         'rows'     => $rows,
         'status'   => $result !== null ? ($result['won'] ? 'won' : 'lost') : ($rows ? 'playing' : 'waiting'),
         'attempts' => count($rows),
-        // Tur bitmediyse o an yazdığı harf sayısı (harfler gönderilmez).
         'typing'   => $result === null && $p !== $name ? ($typing[$p] ?? 0) : 0,
     ];
 }

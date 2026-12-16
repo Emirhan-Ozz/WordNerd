@@ -1,6 +1,4 @@
 <?php
-// config.php'deki sabit hesaplar: yöneticiler (ADMINS) ve demo hesapları (DEMO_USERS).
-// Sonuç: kullanıcı adı => [şifre hashi, rol]
 function fixed_accounts(): array
 {
     $list = [];
@@ -33,9 +31,6 @@ function is_demo_account(string $username): bool
     return false;
 }
 
-// users.json'u sabit hesaplarla eşitler: eksik hesabı ekler, rolünü düzeltir, ADMINS listesinde olmayanı oyuncu yapar.
-// Demo hesabının şifresi her zaman config.php'deki şifredir. Yönetici şifresi ise sadece config.php'deki hash
-// değiştiğinde ona döner (fixed_hash); böylece yönetici şifresini ayarlardan da değiştirebilir. Fark yoksa dosyaya yazmaz.
 function sync_accounts(): void
 {
     $users   = read_json('users.json');
@@ -75,7 +70,6 @@ function find_user(string $username): ?array
     return null;
 }
 
-// Yeni kullanıcı adı için hata anahtarı döndürür, uygunsa null. $current: adını değiştiren kullanıcı.
 function username_error(string $username, string $current = ''): ?string
 {
     if (!preg_match('/^[A-Za-z0-9_]{3,20}$/', $username)) {
@@ -120,9 +114,6 @@ function register_user(string $username, string $password, string $password2): ?
     return null;
 }
 
-// Giriş: başarılıysa null, değilse hata anahtarı döner.
-// Yönetici hesapları SADECE "Admin girişi" sekmesinden girebilir; normal giriş formu onları reddeder.
-// $adminOnly true ise (admin girişi) yönetici olmayan hesaplar kabul edilmez.
 function login_user(string $username, string $password, bool $adminOnly = false): ?string
 {
     $user = find_user(trim($username));
@@ -139,10 +130,6 @@ function login_user(string $username, string $password, bool $adminOnly = false)
     return null;
 }
 
-// Oturumu verilen kullanıcıyla başlatır (yeni oturum kimliğiyle; eski misafir/oyun bilgisi silinir).
-// Oturum, açıldığı tarayıcıya bağlanır: kimlik bir şekilde başka bir cihaza geçerse orada geçersiz sayılır.
-// Oturum ayrıca hesabın "oturum anahtarına" bağlanır (session_key): şifre değişince ya da
-// "Diğer cihazlardan çıkış yap" denince anahtar değişir ve o hesabın başka cihazlardaki bütün oturumları kapanır.
 function start_session_as(string $username, bool $admin = false): void
 {
     session_regenerate_id(true);
@@ -154,20 +141,17 @@ function start_session_as(string $username, bool $admin = false): void
     $_SESSION['seen']     = time();
 }
 
-// Hesabın oturum anahtarı: şifre hashinden ve hesaba özel rastgele bir değerden (session_salt) türetilir.
 function session_key(array $user): string
 {
     return hash('sha256', ($user['password'] ?? '') . '|' . ($user['session_salt'] ?? ''));
 }
 
-// Bu hesabın diğer bütün cihazlardaki oturumlarını kapatır; bu cihazdaki oturum açık kalır.
 function logout_other_devices(string $username): void
 {
     update_user($username, ['session_salt' => bin2hex(random_bytes(16))]);
     refresh_session_key();
 }
 
-// Şifre değişikliğinden sonra bu cihazdaki oturumun açık kalması için anahtarı yeniler.
 function refresh_session_key(): void
 {
     $user = find_user($_SESSION['username'] ?? '');
@@ -208,8 +192,6 @@ function safe_next(string $next): string
     return preg_match('/^[a-z_]+\.php(\?[A-Za-z0-9_=&%.\-]*)?$/', $next) ? $next : 'index.php';
 }
 
-// Girişten sonra gidilecek sayfa. Yönetici olmayanı admin sayfasına değil ana sayfaya yollar;
-// HOP sayfası sadece admin.php adresi elle açıldığında çıkar.
 function landing_page(string $next): string
 {
     $user = current_user();
@@ -240,16 +222,12 @@ function current_user(): ?array
         return null;
     }
     $user = find_user($_SESSION['username']);
-    // Oturum başka bir tarayıcıdan kullanılıyorsa, ya da yönetici hesabı admin girişi yapılmadan açılmışsa
-    // oturum kapatılır. Böylece yönetici paneline sadece admin girişinden geçen kişi ulaşabilir.
     if (($_SESSION['agent'] ?? '') !== session_agent()) {
-        return null; // başka cihaz: bu istek için giriş yok sayılır, asıl sahibinin oturumu bozulmaz
+        return null;
     }
-    // Hesap silinmişse, yönetici admin girişi yapmadan gelmişse, şifre değişmiş ya da "diğer cihazlardan çıkış"
-    // yapılmışsa (anahtar tutmuyor) veya oturum 30 dakika boyunca hiç kullanılmamışsa (zaman aşımı) oturum kapanır.
     $expired = time() - (int)($_SESSION['seen'] ?? 0) > IDLE_TIMEOUT;
     if ($expired && $user !== null) {
-        flash('msg_session_timeout', 'error'); // giriş sayfasında "oturum zaman aşımına uğradı" yazar
+        flash('msg_session_timeout', 'error');
     }
     if ($user === null || $expired
         || ($user['role'] === 'admin' && empty($_SESSION['admin_ok']))
@@ -257,8 +235,6 @@ function current_user(): ?array
         unset($_SESSION['username'], $_SESSION['admin_ok'], $_SESSION['agent'], $_SESSION['key'], $_SESSION['seen']);
         return null;
     }
-    // Arka planda kendiliğinden yapılan istekler (meydan okuma durumunu yoklama) işlem sayılmaz;
-    // böylece açık bırakılan sekme oturumu sonsuza kadar açık tutamaz.
     if (!defined('WN_BACKGROUND')) {
         $_SESSION['seen'] = time();
     }
@@ -285,7 +261,6 @@ function require_member(): array
     return $user;
 }
 
-// Giriş yapmamış kişiyi girişe yollar; giriş yapmış ama yönetici olmayana temalı 403 sayfası gösterir.
 function require_admin(): array
 {
     $user = require_login();

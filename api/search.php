@@ -1,5 +1,4 @@
 <?php
-// Arama kutularındaki canlı öneriler: harf yazıldıkça eşleşen kullanıcıları veya kelimeleri döndürür.
 require_once __DIR__ . '/../config.php';
 
 $user = current_user();
@@ -13,7 +12,6 @@ if ($q === '' || mb_strlen($q, 'UTF-8') > 30) {
 }
 
 if (get_text('type') === 'words') {
-    // Kelime önerileri sadece yönetim panelinde, yöneticiye.
     $lang = get_text('lang');
     if ($user['role'] !== 'admin' || !in_array($lang, LANGS, true)) {
         json_response(['ok' => false, 'error' => 'err_forbidden'], 403);

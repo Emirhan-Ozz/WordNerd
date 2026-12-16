@@ -1,27 +1,20 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', '0'); // hatalar ekrana değil, sunucunun hata kaydına yazılır
+ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 date_default_timezone_set('Europe/Istanbul');
 
 define('DATA_DIR',  __DIR__ . '/data');
 
-// Sunucuya özel ayarlar (GitHub'a gönderilmez). Varsa buradaki ADMINS ve DEMO_USERS yerine oradakiler geçerli olur.
-// Örnek: config.local.example.php
 if (is_file(__DIR__ . '/config.local.php')) {
     require __DIR__ . '/config.local.php';
 }
 
-// Yönetici hesapları: 'kullanıcı adı' => password_hash çıktısı.
-// Yeni yönetici eklemek için buraya bir satır ekle; hesap ilk sayfa açılışında oluşur.
-// Aynı adlı bir oyuncu varsa yönetici olur ve şifresi buradaki şifreye döner.
 defined('ADMINS') || define('ADMINS', [
     'Encorist' => '$2y$12$6kM8FXI2Rlt.6d7MWf/AMeWyWufiNk3lDjQPocI8e.kD9IhnDdRLO',
 ]);
 
-// Hazır deneme (demo) hesapları: rolü oyuncudur, şifresi buradaki şifrede sabit kalır.
-// GoncaHocam / php7227
 defined('DEMO_USERS') || define('DEMO_USERS', [
     'GoncaHocam' => '$2y$10$MG2m5XxI0FD9HTPdNrixpOYWrw7iYreMB60qQH/5.WEsHRHcrHDe2',
 ]);
@@ -35,12 +28,10 @@ define('CHALLENGE_FORMATS', ['bo1' => 1, 'bo3' => 3, 'bo5' => 5, 'endless' => 0]
 define('CHALLENGE_SIZES',   [2, 3]);
 
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
-define('IDLE_TIMEOUT', 60 * 30); // kullanıcı ya da yönetici 30 dakika hiçbir işlem yapmazsa oturumu kapanır
+define('IDLE_TIMEOUT', 60 * 30);
 if (session_status() === PHP_SESSION_NONE) {
     $https = !in_array($_SERVER['HTTPS'] ?? '', ['', 'off'], true) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME);
-    // Oturum güvenliği: oturum kimliği sadece çerezle taşınır (adres çubuğuna/linke asla eklenmez),
-    // sunucunun üretmediği kimlikler kabul edilmez ve oturum dosyaları sitenin kendi korumalı klasöründe tutulur.
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_trans_sid', '0');
     ini_set('session.use_strict_mode', '1');
@@ -51,16 +42,15 @@ if (session_status() === PHP_SESSION_NONE) {
         ini_set('session.gc_probability', '1');
         ini_set('session.gc_divisor', '100');
     }
-    session_name('WNSESSID'); // eski oturumlar geçersiz olur, herkes bir kez yeniden giriş yapar
+    session_name('WNSESSID');
     session_set_cookie_params([
         'lifetime' => SESSION_LIFETIME,
         'path'     => '/',
-        'secure'   => $https, // site https ile açıldıysa çerez sadece https'te gönderilir
+        'secure'   => $https,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
     session_start();
-    // Kişiye özel sayfalar hiçbir ara sunucuda veya paylaşılan önbellekte saklanmasın.
     header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
     header('Vary: Cookie');
 }
