@@ -3,7 +3,7 @@
 const BANNED_WORDS = [
     'tr' => ['yarak', 'sikik', 'amına', 'amcık', 'götün', 'piçin', 'taşak', 'kıçın', 'kıçım', 'bokun', 'boklu',
              'porno', 'penis', 'sperm', 'semen', 'seksi', 'azgın', 'kahpe', 'zenci', 'gavur', 'nonoş', 'fuhuş',
-             'seviş', 'vulva', 'büzük', 'godoş', 'avrat', 'haspa', 'yosma', 'oynaş', 'zenne', 'denyo', 'lavuk', 'angut'],
+             'seviş', 'vulva', 'büzük', 'godoş', 'avrat', 'haspa', 'yosma', 'oynaş', 'zenne', 'denyo', 'lavuk', 'angut', 'sakso'],
     'en' => ['bitch', 'boobs', 'cocks', 'coons', 'cunts', 'dicks', 'dildo', 'dyked', 'dykes', 'dykey', 'faggy',
              'fagot', 'fucks', 'gooks', 'gooky', 'homos', 'horny', 'kikes', 'kinky', 'nudes', 'nudie', 'penis',
              'porno', 'porns', 'porny', 'pussy', 'raped', 'raper', 'rapes', 'semen', 'sperm', 'shits', 'sluts',
@@ -13,7 +13,7 @@ const BANNED_WORDS = [
 ];
 
 const BANNED_ROOTS = ['yarak', 'yarrak', 'sikik', 'sikiş', 'siktir', 'amına', 'amcık', 'orospu', 'oruspu', 'kahpe',
-                      'pezevenk', 'ibne', 'gavat', 'yavşak', 'puşt', 'sürtük', 'kaltak', 'taşak', 'götün',
+                      'pezevenk', 'sakso', 'ibne', 'gavat', 'yavşak', 'puşt', 'sürtük', 'kaltak', 'taşak', 'götün',
                       'fuck', 'shit', 'cunt', 'bitch', 'whore', 'slut', 'nigg', 'fagg', 'pussy', 'penis', 'porno',
                       'dildo', 'twat', 'chink', 'squaw'];
 
