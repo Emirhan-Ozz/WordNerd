@@ -10,3 +10,7 @@ config.local.php
 yukle/
 data/typing.json
 data/sessions/
+data/timed.json
+data/seasons.json
+data/seasons.lock
+data/login_attempts.json

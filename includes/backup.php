@@ -1,6 +1,7 @@
 <?php
 const BACKUP_FILES = [
     'users.json', 'scores.json', 'definitions.json', 'challenges.json', 'notifications.json', 'notebook.json',
+    'timed.json', 'seasons.json',
     'words/words_tr_5.json', 'words/words_en_5.json',
 ];
 const BACKUP_KEEP = 10;

@@ -135,6 +135,9 @@ function public_state(array $game): array
     if ($game['status'] !== 'playing') {
         $state['answer'] = $game['answer'];
     }
+    if (isset($game['previous'])) {
+        $state['previous'] = $game['previous'];
+    }
     if ($game['mode'] === 'challenge') {
         $state['challenge'] = $game['challenge'];
         $state['creator'] = $game['creator'];
@@ -168,9 +171,21 @@ function start_game(array $user, string $lang, string $mode, bool $hard, array $
             finish_if_needed($game, $user);
         }
     } else {
+        if ($game !== null && $game['status'] !== 'playing') {
+            $_SESSION['prev_word'][$lang] = $game['answer'];
+        }
         if ($game === null || ($forceNew && $game['status'] !== 'playing')) {
             $game = new_game($lang, 'unlimited', $hard);
         }
+        if (!isset($_SESSION['prev_word'][$lang]) && !is_guest($user)) {
+            $last = array_values(array_filter(filter_scores(['username' => $user['username'], 'mode' => 'unlimited', 'lang' => $lang]), fn($s) => isset($s['answer'])));
+            $_SESSION['prev_word'][$lang] = $last ? end($last)['answer'] : null;
+        }
+        $prev = $_SESSION['prev_word'][$lang] ?? null;
+        $game['previous'] = $prev !== null && $prev !== $game['answer'] ? $prev : null;
+    }
+    if ($mode === 'daily') {
+        $game['previous'] = yesterday_word($lang);
     }
 
     if ($game['status'] === 'playing' && count($game['rows']) === 0) {

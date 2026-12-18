@@ -36,7 +36,7 @@ page_header('login_title', 'Giriş yap');
     <?php else: ?>
         <h2 data-i18n="login_title">Giriş yap</h2>
     <?php endif; ?>
-    <?= alert_box($error) ?>
+    <?= alert_box($error, 'error', $error === 'err_login_locked' ? ['m' => login_locked_minutes($username)] : []) ?>
     <?php if (isset($_GET['deleted'])): ?>
         <?= alert_box('msg_account_deleted', 'success') ?>
     <?php endif; ?>

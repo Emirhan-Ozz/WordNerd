@@ -14,6 +14,10 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
 - **Sosyal:** profil ve avatar, kolay, orta ve zor seviyelerde 30 başarım ve ödülleri (unvan, saç stili, şapka, gözlük, kıyafet, arka plan), günlük, sınırsız ve meydan okuma liderlik tabloları, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
+- **Zamanlı mod:** 1 ya da 2 dakikada olabildiğince çok kelime bilinir; her kelimeye 6 hak, ayrı liderlik tabloları ([timed.php](timed.php), [api/timed.php](api/timed.php), [includes/timed.php](includes/timed.php)).
+- **Sezonlar:** 21 Aralık 2026 pazartesi S0 ile başlar, her sezon 2 hafta sürer. Sezon bitince ilk istekte `settle_seasons()` her tablonun (günlük, sınırsız, meydan okuma, zamanlı 1 ve 2 dk) ilk 3'ünü bulur; kazananlara o sezona özel unvan ("S0 Günlük birincisi"), bildirim ve altın/gümüş/bronz başarımı verilir ([includes/seasons.php](includes/seasons.php)).
+- **Giriş güvenliği:** aynı kullanıcı adına 4. hatalı girişte uyarı çıkar, 5. hatada hesap 1 saat kilitlenir (`data/login_attempts.json`).
+- **Paylaşım kartı:** sonuç ekranındaki "Kartı paylaş" temaya uygun renkli bir PNG üretir; telefonda paylaşım menüsünü açar, bilgisayarda panoya kopyalar.
 - **Meydan okuma:** 2-3 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri. Canlıdır: biri katılınca sayfa yenilenmeden oyun başlar, herkesin tahtası (harfler gizli, sadece renkler) yan yana ve anlık görünür. Misafirler meydan okuma oluşturamaz, sadece linkle katılabilir.
 - **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme. Admin için her sayfanın sağ altında durur; üzerine gelince bölümler açılır.
 - **Canlı meydan okuma:** rakibin tahtası renklerle, o an yazdığı harf sayısı da dolu kutularla canlı görünür (harfler gizli).
@@ -306,6 +310,7 @@ WordNerd/
 ├── profile.php          Profil, avatar, ödüller, istatistikler
 ├── leaderboard.php      Liderlik tabloları (günlük, sınırsız, meydan okuma)
 ├── about.php            Hakkında: sitenin amacı, özellikleri ve geliştirici
+├── timed.php            Zamanlı mod (1 ve 2 dakika)
 ├── search.php           @kullanıcı arama
 ├── follow.php           Takip et / takipten çık
 ├── follows.php          Takipçi ve takip edilen listeleri

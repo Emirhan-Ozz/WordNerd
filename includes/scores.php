@@ -38,19 +38,16 @@ function can_see_answer(array $score, string $viewer): bool
 
 function filter_scores(array $f): array
 {
-    $since = null;
-    if (($f['period'] ?? '') === 'today') {
-        $since = date('Y-m-d');
-    } elseif (($f['period'] ?? '') === 'week') {
-        $since = date('Y-m-d', strtotime('-6 days'));
-    }
+    [$from, $to] = period_range($f['period'] ?? '');
+    $from = $f['from'] ?? $from;
+    $to   = $f['to'] ?? $to;
 
-    return array_values(array_filter(read_json('scores.json'), function ($s) use ($f, $since) {
+    return array_values(array_filter(read_json('scores.json'), function ($s) use ($f, $from, $to) {
         return (empty($f['username']) || $s['username'] === $f['username'])
             && (!isset($f['usernames']) || in_array($s['username'], $f['usernames'], true))
             && (empty($f['lang'])     || $s['lang'] === $f['lang'])
             && (empty($f['mode'])     || $s['mode'] === $f['mode'])
-            && ($since === null       || $s['date'] >= $since);
+            && in_range($s['date'], $from, $to);
     }));
 }
 

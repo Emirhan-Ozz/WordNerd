@@ -39,7 +39,7 @@
     --tile-active: #62d6ff;
     --correct: #14c8b4;
     --present: #ffaa52;
-    --absent: #0e2c42;
+    --absent: #17405c;
     --correct-glow: rgba(20, 200, 180, .55);
     --key: #145f8e;
     --key-text: #e4f4ff;
@@ -156,7 +156,7 @@
     --tile-active: #80dc9c;
     --correct: #3daf62;
     --present: #dcb446;
-    --absent: #0f2219;
+    --absent: #33443a;
     --correct-glow: rgba(61, 175, 98, .48);
     --key: #2a503a;
     --key-text: #e8efea;
@@ -691,7 +691,7 @@ html.fade-colors, html.fade-colors * {
     .tooltip::before { left: auto; right: 30px; }
 }
 
-.search-box input { width: clamp(130px, 13vw, 220px); min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); transition: width .2s ease; }
+.search-box input { width: clamp(110px, 11vw, 220px); min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); transition: width .2s ease; }
 .search-box input:focus { width: clamp(180px, 20vw, 280px); }
 .who > span:not(.avatar) { display: none; }
 @media (min-width: 1280px) { .who > span:not(.avatar) { display: inline; } }
@@ -978,6 +978,11 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 #colorblindBtn { gap: 6px; }
 .tools { gap: 6px; }
 @media (max-width: 1600px) { .tools .who > span:not(.avatar) { display: none; } }
+@media (max-width: 1279px) and (min-width: 761px) {
+    .theme-btn > span:not(.theme-swatch) { display: none; }
+    .logout-form [data-i18n="logout"] { display: none; }
+    .nav a { padding: 7px 7px; }
+}
 @media (max-width: 1439px) {
     .tool-label { display: none; }
     .tools .icon-btn.labeled { width: 36px; padding: 0; }
@@ -1007,3 +1012,31 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .about-features { padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; }
 .about-dev { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .about-dev p { margin: 4px 0 0; }
+.prev-word { text-align: center; margin: -4px auto 10px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+.prev-word b { color: var(--text); letter-spacing: .06em; }
+.sub-tabs { margin-top: -6px; }
+.sub-tabs a { font-size: .88rem; padding: 5px 10px; }
+.season-card { padding-top: 16px; padding-bottom: 16px; }
+.season-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.season-head > div { flex: 1; min-width: 220px; }
+.season-head p { margin: 4px 0 0; }
+.season-badge { display: grid; place-items: center; min-width: 54px; height: 54px; padding: 0 8px; border-radius: 14px; background: var(--accent); color: var(--on-color, #fff); font-weight: 800; font-size: 1.3rem; box-shadow: 0 0 16px var(--glow); }
+.season-winners { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.season-winners ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.season-winners a { color: var(--text); }
+.season-titles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.timed-intro { max-width: 640px; margin-inline: auto; text-align: center; }
+.timed-controls { margin-top: 14px; }
+.timed-bar { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 6px 0 4px; }
+.timed-clock { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; padding: 2px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.timed-clock.low { color: var(--danger); border-color: var(--danger); animation: pulse-low 1s ease-in-out infinite alternate; }
+@keyframes pulse-low { to { box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 45%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .timed-clock.low { animation: none; } }
+.timed-score { font-size: 1.1rem; color: var(--muted); }
+.timed-score b { font-size: 1.8rem; color: var(--text); }
+.timed-last { margin: 4px 0 0; }
+.timed-result { font-size: 1.2rem; }
+.timed-result b { font-size: 2.4rem; color: var(--accent); }
+.timed-words { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; }
+.timed-words li { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 600; font-size: .9rem; }
+.timed-words li.won { border-color: var(--correct); }

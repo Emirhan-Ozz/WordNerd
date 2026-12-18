@@ -231,6 +231,16 @@
     if (state.mode === 'daily') sub.append(' · ' + state.date);
     if (state.mode === 'challenge') sub.append(' · ' + (state.lang === 'tr' ? 'Türkçe' : 'English') + (state.hard ? ' · ' + WN.t('hard_mode') : ''));
     sub.hidden = !sub.childNodes.length;
+    const prev = $('prevWord');
+    if (prev) {
+      prev.hidden = !state.previous || state.mode === 'challenge';
+      prev.textContent = '';
+      if (!prev.hidden) {
+        const word = document.createElement('b');
+        word.textContent = up(state.previous);
+        prev.append(WN.t(state.mode === 'daily' ? 'prev_daily' : 'prev_unlimited') + ': ', word);
+      }
+    }
   }
 
   function roundLabel() {
@@ -314,6 +324,137 @@
     const score = (state.status === 'won' ? state.rows.length : 'X') + '/' + state.max + (state.hard ? '*' : '');
     const grid = state.rows.map(r => r.marks.map(m => EMOJI[m]).join('')).join('\n');
     return `${head} · ${score}\n\n${grid}`;
+  }
+
+  function cssVar(name, fallback) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function drawCard() {
+    const W = 1080, H = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const g = canvas.getContext('2d');
+    const font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const colors = {
+      text: cssVar('--text', '#1a1a1b'), muted: cssVar('--muted', '#5f6468'), accent: cssVar('--accent', '#6aaa64'),
+      surface: cssVar('--surface', '#ffffff'), border: cssVar('--tile-border', '#d3d6da'),
+      correct: cssVar('--correct', '#6aaa64'), present: cssVar('--present', '#c9b458'), absent: cssVar('--absent', '#787c7e'),
+    };
+
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, cssVar('--bg-top', '#eef6ec'));
+    bg.addColorStop(1, cssVar('--bg-bottom', '#e9ecee'));
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W * 0.8, H * 0.15, 0, W * 0.8, H * 0.15, W * 0.6);
+    glow.addColorStop(0, cssVar('--glow', 'rgba(106,170,100,.2)'));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
+
+    g.fillStyle = colors.surface;
+    g.globalAlpha = 0.92;
+    roundRect(g, 90, 90, W - 180, H - 180, 36);
+    g.fill();
+    g.globalAlpha = 1;
+    g.strokeStyle = colors.border;
+    g.lineWidth = 3;
+    g.stroke();
+
+    g.textBaseline = 'alphabetic';
+    g.font = `800 64px ${font}`;
+    const word = 'Word', nerd = 'Nerd';
+    const total = g.measureText(word + nerd).width;
+    g.fillStyle = colors.text;
+    g.fillText(word, W / 2 - total / 2, 200);
+    g.fillStyle = colors.accent;
+    g.fillText(nerd, W / 2 - total / 2 + g.measureText(word).width, 200);
+
+    const kind = state.mode === 'daily' ? `${WN.t('share_daily')} · ${state.date}`
+      : state.mode === 'unlimited' ? WN.t('share_unlimited')
+      : `${WN.t('share_challenge')} · ${roundLabel()}`;
+    g.font = `600 30px ${font}`;
+    g.fillStyle = colors.muted;
+    g.textAlign = 'center';
+    g.fillText(`${kind} · ${state.lang === 'tr' ? 'Türkçe' : 'English'}${state.hard ? ' · ' + WN.t('hard_mode') : ''}`, W / 2, 252);
+
+    const size = 74, gap = 10;
+    const gridW = state.length * size + (state.length - 1) * gap;
+    const x0 = (W - gridW) / 2, y0 = 292;
+    for (let r = 0; r < state.max; r++) {
+      for (let c = 0; c < state.length; c++) {
+        const x = x0 + c * (size + gap), y = y0 + r * (size + gap);
+        const mark = state.rows[r] ? state.rows[r].marks[c] : null;
+        roundRect(g, x, y, size, size, 10);
+        if (mark) {
+          g.fillStyle = colors[mark];
+          g.fill();
+        } else {
+          g.strokeStyle = colors.border;
+          g.lineWidth = 4;
+          g.stroke();
+        }
+      }
+    }
+
+    const won = state.status === 'won';
+    const scoreY = y0 + state.max * (size + gap) + 70;
+    g.font = `800 64px ${font}`;
+    g.fillStyle = won ? colors.correct : colors.text;
+    g.fillText((won ? state.rows.length : 'X') + '/' + state.max, W / 2, scoreY);
+    g.font = `600 30px ${font}`;
+    g.fillStyle = colors.text;
+    g.fillText(won ? WN.t('win_titles')[state.rows.length - 1] : WN.t('card_lost'), W / 2, scoreY + 48);
+
+    g.font = `500 26px ${font}`;
+    g.fillStyle = colors.muted;
+    g.fillText(location.host, W / 2, H - 118);
+    return canvas;
+  }
+
+  async function shareCard() {
+    const btn = $('cardBtn');
+    btn.disabled = true;
+    try {
+      const blob = await new Promise(resolve => drawCard().toBlob(resolve, 'image/png'));
+      const file = new File([blob], 'wordnerd.png', { type: 'image/png' });
+      const mobile = matchMedia('(pointer: coarse)').matches;
+      if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: shareText() });
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        showToast(WN.t('card_copied'), 2600);
+        return;
+      } catch (e) { }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wordnerd.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast(WN.t('card_downloaded'));
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   const definitions = {};
@@ -442,6 +583,7 @@
   }
 
   $('shareBtn').addEventListener('click', () => copy(shareText()));
+  $('cardBtn').addEventListener('click', e => { e.target.blur(); shareCard(); });
   $('showResultBtn').addEventListener('click', e => { e.target.blur(); openResult(); });
   if (noteBtn) noteBtn.addEventListener('click', addToNotebook);
   for (const id of ['newGameBtn', 'nextRoundBtn']) {

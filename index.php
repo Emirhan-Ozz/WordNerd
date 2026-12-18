@@ -32,6 +32,7 @@ page_header('nav_play', 'Oyna', 'index.php');
 </section>
 
 <p class="game-sub" id="gameSub"></p>
+<p class="prev-word" id="prevWord" hidden></p>
 <p class="result-link"><button type="button" class="btn small" id="showResultBtn" data-i18n="show_result" hidden>Sonucu gör</button></p>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -55,6 +56,7 @@ page_header('nav_play', 'Oyna', 'index.php');
     <pre id="shareText" class="share-text"></pre>
     <div class="dialog-actions">
         <button type="button" class="btn primary" id="shareBtn" data-i18n="share">Sonucu kopyala</button>
+        <button type="button" class="btn" id="cardBtn" data-i18n="share_card">Kartı paylaş</button>
         <button type="button" class="btn" id="newGameBtn" data-i18n="new_game">Yeni oyun</button>
         <button type="button" class="btn primary" id="nextRoundBtn" hidden data-i18n="next_round">Sonraki tur</button>
         <a class="btn" id="seriesLink" href="#" hidden data-i18n="back_to_series">Seriye dön</a>

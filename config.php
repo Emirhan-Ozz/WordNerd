@@ -27,6 +27,12 @@ define('MAX_GUESSES', 6);
 define('CHALLENGE_FORMATS', ['bo1' => 1, 'bo3' => 3, 'bo5' => 5, 'endless' => 0]);
 define('CHALLENGE_SIZES',   [2, 3]);
 
+define('SEASON_START', '2026-12-21');
+define('SEASON_DAYS',  14);
+define('TIMED_MINUTES', [1, 2]);
+define('LOGIN_MAX_FAILS', 5);
+define('LOGIN_LOCK_SECONDS', 3600);
+
 define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 define('IDLE_TIMEOUT', 60 * 30);
 if (session_status() === PHP_SESSION_NONE) {
@@ -72,6 +78,8 @@ require_once __DIR__ . '/includes/backup.php';
 require_once __DIR__ . '/includes/dictionary.php';
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/filters.php';
+require_once __DIR__ . '/includes/seasons.php';
+require_once __DIR__ . '/includes/timed.php';
 
 set_exception_handler(function (Throwable $ex): void {
     if ($ex instanceof StorageException) {
@@ -84,3 +92,4 @@ set_exception_handler(function (Throwable $ex): void {
 });
 
 sync_accounts();
+settle_seasons();

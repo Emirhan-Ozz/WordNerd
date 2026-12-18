@@ -15,6 +15,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     ];
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
     $nav['about.php'] = ['nav_about', 'Hakkında'];
+    $nav['timed.php'] = ['nav_timed', 'Zamanlı'];
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>
@@ -30,6 +31,16 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             document.documentElement.lang = localStorage.getItem('wn_ui_lang') || 'tr';
         } catch (e) {}
     </script>
+    <?php $base = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'wordnerd.gamer.free') . rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/\\'); $base = preg_replace('#/api$#', '', $base); ?>
+    <meta name="description" content="WordNerd: Türkçe ve İngilizce kelime tahmin oyunu. Günlük kelime, sınırsız mod, zamanlı mod ve arkadaşlarınla canlı meydan okumalar.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WordNerd">
+    <meta property="og:title" content="WordNerd · Türkçe ve İngilizce Wordle">
+    <meta property="og:description" content="5 harfli kelimeyi 6 denemede bul. Günlük kelime, zamanlı mod, sezonlar ve canlı meydan okumalar.">
+    <meta property="og:image" content="<?= e($base . '/assets/img/og.png') ?>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%236aaa64'/><text x='16' y='23' font-size='20' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>">
 </head>
@@ -220,10 +231,11 @@ function flash(string $key, string $type = 'success'): void
     $_SESSION['flash'] = [$key, $type];
 }
 
-function alert_box(?string $key, string $type = 'error'): string
+function alert_box(?string $key, string $type = 'error', array $params = []): string
 {
     if ($key === null) {
         return '';
     }
-    return '<div class="alert ' . e($type) . '" data-i18n="' . e($key) . '">' . e($key) . '</div>';
+    $attr = $params ? ' data-i18n-params="' . e(json_encode($params, JSON_UNESCAPED_UNICODE)) . '"' : '';
+    return '<div class="alert ' . e($type) . '" data-i18n="' . e($key) . '"' . $attr . '>' . e($key) . '</div>';
 }

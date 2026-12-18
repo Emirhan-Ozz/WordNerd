@@ -14,7 +14,7 @@ const AVATAR_CATALOG = [
     'bg'        => ['b1' => null, 'b2' => null, 'b3' => null, 'b4' => null, 'b5' => null,
                     'b6' => null, 'b7' => null, 'b8' => null, 'sunset' => null, 'ocean' => null,
                     'aurora' => null, 'candy' => null, 'dots' => null, 'stripes' => null, 'stars' => null,
-                    'confetti' => 'wins5'],
+                    'confetti' => 'wins5', 'bronze' => 'season_bronze', 'silver' => 'season_silver', 'gold' => 'season_gold'],
     'outfit'    => ['tshirt' => null, 'sweater' => null, 'stripes' => null, 'jersey' => null,
                     'medal' => 'challenge_win', 'hoodie' => 'streak7', 'leather' => 'hard10', 'suit' => 'wins25', 'cape' => 'streak30'],
     'hat'       => ['none' => null, 'cap' => null, 'bow' => null, 'flower' => null,
@@ -65,6 +65,9 @@ const ACHIEVEMENTS = [
     'unlimited_streak10' => 10,
     'challenge_series10' => 10,
     'wins100'            => 100,
+    'season_bronze'      => 1,
+    'season_silver'      => 1,
+    'season_gold'        => 1,
 ];
 
 const ACHIEVEMENT_LEVELS = [
@@ -76,6 +79,7 @@ const ACHIEVEMENT_LEVELS = [
     'two_try' => 'medium', 'unlimited_wins25' => 'medium', 'challenge_series3' => 'medium',
     'streak14' => 'hard', 'hard10' => 'hard', 'wins25' => 'hard', 'streak30' => 'hard', 'streak60' => 'hard',
     'unlimited_streak10' => 'hard', 'challenge_series10' => 'hard', 'wins100' => 'hard',
+    'season_bronze' => 'hard', 'season_silver' => 'hard', 'season_gold' => 'hard',
 ];
 
 function daily_scores(string $username): array
@@ -144,6 +148,7 @@ function achievements(array $dailyScores, array $extra = []): array
         'unlimited_win1' => 0, 'unlimited_play10' => 0, 'notebook5' => 0, 'follow3' => 0, 'two_try' => 0,
         'unlimited_wins25' => 0, 'challenge_series3' => 0, 'unlimited_streak10' => 0,
         'challenge_series10' => 0, 'wins100' => 0,
+        'season_bronze' => 0, 'season_silver' => 0, 'season_gold' => 0,
     ];
     $progress += [
         'first_win' => count($wins),
@@ -181,6 +186,7 @@ function achievement_extras(string $username): array
     $notes = count(notes_of($username));
     $follows = count(following_of($username));
     $ch    = challenge_stats($username);
+    $medals = season_medals(find_user($username) ?? []);
     $chPlayed = 0;
     foreach (challenges_of($username) as $c) {
         $chPlayed += count($c['results'][$username] ?? []);
@@ -205,13 +211,20 @@ function achievement_extras(string $username): array
         'unlimited_streak10' => user_stats($unl)['best'],
         'challenge_series10' => $ch['won'],
         'wins100'            => count($wins),
+        'season_gold'        => $medals[1],
+        'season_silver'      => $medals[2],
+        'season_bronze'      => $medals[3],
     ];
 }
 
 function avatar_of(array $user): array
 {
     $avatar = array_merge(AVATAR_DEFAULT, $user['avatar'] ?? []);
+    $seasonTitles = season_titles_of($user);
     foreach ($avatar as $slot => $value) {
+        if ($slot === 'title' && in_array($value, $seasonTitles, true)) {
+            continue;
+        }
         if (!isset(AVATAR_CATALOG[$slot]) || !array_key_exists($value, AVATAR_CATALOG[$slot])) {
             $avatar[$slot] = AVATAR_DEFAULT[$slot];
         }
@@ -219,11 +232,15 @@ function avatar_of(array $user): array
     return $avatar;
 }
 
-function validate_avatar(array $input, array $achievements): array
+function validate_avatar(array $input, array $achievements, array $seasonTitles = []): array
 {
     $clean = [];
     foreach (AVATAR_DEFAULT as $slot => $default) {
         $value = is_string($input[$slot] ?? null) ? $input[$slot] : $default;
+        if ($slot === 'title' && in_array($value, $seasonTitles, true)) {
+            $clean[$slot] = $value;
+            continue;
+        }
         if (!array_key_exists($value, AVATAR_CATALOG[$slot])) {
             $value = $default;
         }
@@ -332,12 +349,9 @@ function score_leaderboard(array $scores, string $mode): array
 
 function challenge_leaderboard(array $f): array
 {
-    $since = null;
-    if (($f['period'] ?? '') === 'today') {
-        $since = date('Y-m-d');
-    } elseif (($f['period'] ?? '') === 'week') {
-        $since = date('Y-m-d', strtotime('-6 days'));
-    }
+    [$from, $to] = period_range($f['period'] ?? '');
+    $from = $f['from'] ?? $from;
+    $to   = $f['to'] ?? $to;
 
     $table = [];
     foreach (all_challenges() as $c) {
@@ -349,7 +363,7 @@ function challenge_leaderboard(array $f): array
             continue;
         }
         $day = substr((string)($c['finished_at'] ?? $c['created_at']), 0, 10);
-        if ($since !== null && $day < $since) {
+        if (!in_range($day, $from, $to)) {
             continue;
         }
         foreach ($c['players'] as $p) {

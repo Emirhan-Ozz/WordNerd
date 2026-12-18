@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isMe) {
     } elseif (post_text('action') !== 'save_avatar') {
         flash('err_bad_request', 'error');
     } else {
-        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $itemAch));
+        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $itemAch, season_titles_of($user)));
         flash('msg_avatar_saved');
     }
     header('Location: profile.php?' . ($_SERVER['QUERY_STRING'] ?? ''));
@@ -141,6 +141,9 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
             <fieldset class="opt-group">
                 <legend data-i18n="slot_title">Unvan</legend>
                 <select name="avatar[title]">
+                    <?php foreach (season_titles_of($user) as $item): ?>
+                        <option value="<?= e($item) ?>" <?= $avatar['title'] === $item ? 'selected' : '' ?> data-i18n="title_<?= e($item) ?>"><?= e($item) ?></option>
+                    <?php endforeach; ?>
                     <?php foreach (AVATAR_CATALOG['title'] as $item => $need):
                         $locked = $need !== null && !$itemAch[$need]['unlocked']; ?>
                         <option value="<?= e($item) ?>" <?= $avatar['title'] === $item ? 'selected' : '' ?> <?= $locked ? 'disabled' : '' ?>
@@ -177,6 +180,14 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
 
 <section class="card">
     <h2 data-i18n="rewards">Ödüller</h2>
+    <?php if (season_titles_of($user)): ?>
+        <p class="muted small" data-i18n="season_titles_label">Sezon unvanları</p>
+        <div class="season-titles">
+            <?php foreach (season_titles_of($user) as $t): ?>
+                <span class="badge accent" data-i18n="title_<?= e($t) ?>"><?= e($t) ?></span>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     <?php if ($unlockAll && $isMe): ?>
         <p class="badge accent" data-i18n="unlock_all_note">Admin modu: tüm avatar parçaları açık. Başarım ilerlemen gerçek değerleri gösterir.</p>
     <?php endif; ?>

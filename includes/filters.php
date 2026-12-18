@@ -6,7 +6,7 @@ function read_filters(array $fields): array
         $f['lang'] = in_array($_GET['lang'] ?? '', LANGS, true) ? $_GET['lang'] : '';
     }
     if (in_array('period', $fields, true)) {
-        $f['period'] = in_array($_GET['period'] ?? '', ['today', 'week'], true) ? $_GET['period'] : '';
+        $f['period'] = in_array($_GET['period'] ?? '', ['today', 'week', 'season'], true) ? $_GET['period'] : '';
     }
     if (in_array('scope', $fields, true)) {
         $f['scope'] = ($_GET['scope'] ?? '') === 'following' ? 'following' : '';
@@ -35,6 +35,7 @@ function filter_form(array $f, string $storageKey, array $hidden = []): void
         <?php if (array_key_exists('period', $f)): ?>
         <select name="period" onchange="this.form.submit()">
             <?= $opt('', $f['period'], 'period_all', 'Tüm zamanlar') ?>
+            <?= $opt('season', $f['period'], 'period_season', 'Bu sezon') ?>
             <?= $opt('week', $f['period'], 'period_week', 'Son 7 gün') ?>
             <?= $opt('today', $f['period'], 'period_today', 'Bugün') ?>
         </select>

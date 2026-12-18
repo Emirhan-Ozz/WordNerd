@@ -9,6 +9,9 @@
     aurora: ['#9cf6c5', '#00c9a7', '#845ec2'], candy: ['#fbd786', '#f7797d', '#c06cf0'],
     dots: ['#5d8aa8', '#3f6c8c', 'dots'], stripes: ['#f2a65a', '#e08a3a', 'stripes'], stars: ['#2d3250', '#141729', 'stars'],
     confetti: ['#fff4d6', '#ffd9e8', 'confetti'],
+    bronze: ['#ffd9b3', '#cd7f32', '#7a4419'],
+    silver: ['#ffffff', '#c3cad1', '#6f7a85'],
+    gold: ['#fff4b8', '#f5c518', '#a87400'],
   };
   const BG_FALLBACK = BG.b1;
   const INK = '#2b2b2b';

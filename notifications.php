@@ -26,6 +26,9 @@ page_header('notifications', 'Bildirimler', '');
                 if ($n['type'] === 'challenge_invite') {
                     $params['f'] = format_label($n['data']['format']);
                     $params['n'] = $n['data']['size'];
+                } elseif ($n['type'] === 'season_award') {
+                    $href = 'profile.php';
+                    $params['t'] = '@t:title_' . $n['data']['title'];
                 } elseif ($n['type'] === 'passed') {
                     $href = 'leaderboard.php';
                     $params['p'] = $n['data']['points'];

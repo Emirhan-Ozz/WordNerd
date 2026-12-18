@@ -114,12 +114,73 @@ function register_user(string $username, string $password, string $password2): ?
     return null;
 }
 
+function login_key(string $username): string
+{
+    return mb_strtolower(trim($username), 'UTF-8');
+}
+
+function login_attempts(string $username): array
+{
+    $all = read_json('login_attempts.json');
+    $a = $all[login_key($username)] ?? ['fails' => 0, 'last' => 0, 'locked_until' => 0];
+    if ($a['locked_until'] <= time() && $a['last'] < time() - LOGIN_LOCK_SECONDS) {
+        $a['fails'] = 0;
+    }
+    return $a;
+}
+
+function save_login_attempts(string $username, ?array $a): void
+{
+    $all = read_json('login_attempts.json');
+    $key = login_key($username);
+    if ($a === null) {
+        if (!isset($all[$key])) {
+            return;
+        }
+        unset($all[$key]);
+    } else {
+        $all[$key] = $a;
+    }
+    foreach ($all as $k => $v) {
+        if ($v['locked_until'] <= time() && $v['last'] < time() - LOGIN_LOCK_SECONDS) {
+            unset($all[$k]);
+        }
+    }
+    write_json('login_attempts.json', $all);
+}
+
+function login_locked_minutes(string $username): int
+{
+    $left = login_attempts($username)['locked_until'] - time();
+    return $left > 0 ? (int)ceil($left / 60) : 0;
+}
+
 function login_user(string $username, string $password, bool $adminOnly = false): ?string
 {
-    $user = find_user(trim($username));
-    if ($user === null || !password_verify($password, $user['password'])) {
+    if (trim($username) === '') {
         return $adminOnly ? 'err_admin_login' : 'err_login';
     }
+    $attempts = login_attempts($username);
+    if ($attempts['locked_until'] > time()) {
+        return 'err_login_locked';
+    }
+    $user = find_user(trim($username));
+    if ($user === null || !password_verify($password, $user['password'])) {
+        $attempts['fails']++;
+        $attempts['last'] = time();
+        if ($attempts['fails'] >= LOGIN_MAX_FAILS) {
+            $attempts['fails'] = 0;
+            $attempts['locked_until'] = time() + LOGIN_LOCK_SECONDS;
+            save_login_attempts($username, $attempts);
+            return 'err_login_locked';
+        }
+        save_login_attempts($username, $attempts);
+        if ($attempts['fails'] === LOGIN_MAX_FAILS - 1) {
+            return 'err_login_last_try';
+        }
+        return $adminOnly ? 'err_admin_login' : 'err_login';
+    }
+    save_login_attempts($username, null);
     if ($adminOnly && $user['role'] !== 'admin') {
         return 'err_admin_login';
     }

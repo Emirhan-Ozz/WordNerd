@@ -57,6 +57,7 @@ function reset_password(string $username, string $code, string $new, string $rep
         return [$error, null];
     }
     update_user($user['username'], ['password' => password_hash($new, PASSWORD_DEFAULT)]);
+    save_login_attempts($user['username'], null);
     return [null, new_recovery_code($user['username'])];
 }
 

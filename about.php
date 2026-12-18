@@ -24,8 +24,9 @@ page_header('nav_about', 'Hakkında', 'about.php');
         <li><b data-i18n="mode_daily">Günlük</b> · <span data-i18n="about_f_daily">Her gün herkes için aynı kelime, gece 00.00'da yenilenir.</span></li>
         <li><b data-i18n="mode_unlimited">Sınırsız</b> · <span data-i18n="about_f_unlimited">İstediğin kadar oyna, her oyunda yeni kelime.</span></li>
         <li><b data-i18n="hard_mode">Zor mod</b> · <span data-i18n="about_f_hard">Bulduğun harfleri sonraki tahminlerde kullanmak zorundasın.</span></li>
+        <li><b data-i18n="nav_timed">Zamanlı</b> · <span data-i18n="about_f_timed">1 ya da 2 dakikada olabildiğince çok kelime bil.</span></li>
         <li><b data-i18n="challenges">Meydan okumalar</b> · <span data-i18n="about_f_challenge">2-3 kişiyle canlı seri; rakibin tahtasını renklerle anlık görürsün.</span></li>
-        <li><b data-i18n="nav_leaderboard">Liderlik</b> · <span data-i18n="about_f_leaderboard">Günlük, sınırsız ve meydan okuma sıralamaları.</span></li>
+        <li><b data-i18n="nav_leaderboard">Liderlik</b> · <span data-i18n="about_f_leaderboard">Günlük, sınırsız, meydan okuma ve zamanlı sıralamalar; 2 haftalık sezonlar ve ilk 3'e özel unvanlar.</span></li>
         <li><b data-i18n="rewards">Ödüller</b> · <span data-i18n="about_f_rewards">Kolay, orta ve zor başarımlarla açılan avatar parçaları ve unvanlar.</span></li>
         <li><b data-i18n="nav_notebook">Kelime defteri</b> · <span data-i18n="about_f_notebook">Öğrendiğin kelimeleri anlamlarıyla sakla.</span></li>
         <li><b data-i18n="theme">Tema</b> · <span data-i18n="about_f_themes">7 tema, renk körü modu, Türkçe ve İngilizce arayüz.</span></li>
