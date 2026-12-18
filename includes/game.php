@@ -213,7 +213,7 @@ function start_challenge(array $user, array $c): ?array
     $next = next_round($c, challenge_series($c), $name);
     $played = $c['results'][$name] ?? [];
 
-    if ($game !== null && $game['status'] === 'playing' && !isset($played[$game['round']])) {
+    if ($game !== null && $game['status'] === 'playing' && !isset($played[$game['round']]) && $next === $game['round']) {
         return $game;
     }
     if ($next !== null) {

@@ -912,8 +912,10 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rival-status.st-won { color: var(--correct); }
 .rival-status.st-lost { color: var(--danger); }
 .rivals { align-self: center; }
-.rivals .live-grid { flex-direction: column; }
-@media (max-width: 760px) { .rivals .live-grid { flex-direction: row; } }
+.rivals .live-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.game-area:has(.rivals:not([hidden])) { justify-content: center; align-items: center; }
+.rb-sq.reveal { animation: flip .32s ease both; }
+@media (prefers-reduced-motion: reduce) { .rb-sq.reveal { animation: none; } }
 
 .emoji-btn { font-size: 1.15rem; line-height: 1; }
 .lang-btn { gap: 6px; }

@@ -190,9 +190,7 @@ function challenge_series(array $c): array
         }
         $w = round_winner($res);
         $rounds[] = $w;
-        if ($w === null) {
-            $length++;
-        } else {
+        if ($w !== null) {
             $wins[$w]++;
         }
         if ($nominal === 0) {
@@ -208,7 +206,8 @@ function challenge_series(array $c): array
             break;
         }
         if ($remaining === 0) {
-            $length++;
+            $decided = true;
+            break;
         }
     }
 

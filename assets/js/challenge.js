@@ -9,7 +9,13 @@
     return res.json();
   };
 
+  const FLIP_STEP = 90;
+  const FLIP_TIME = 320;
+
   WN.renderChallengeBoards = function (container, data, opts = {}) {
+    const first = !container.__seen;
+    const seen = container.__seen || (container.__seen = {});
+    const now = Date.now();
     container.innerHTML = '';
     const head = document.createElement('div');
     head.className = 'live-head';
@@ -44,12 +50,22 @@
       const board = document.createElement('div');
       board.className = 'rival-board';
       board.style.setProperty('--cols', data.length);
+      const prev = seen[b.name];
+      let flip = prev && prev.round === data.round ? prev.flip : null;
+      const known = prev && prev.round === data.round ? prev.rows : 0;
+      if (!first && b.rows.length > known) flip = { from: known, at: now };
+      if (flip && now - flip.at > data.length * FLIP_STEP + FLIP_TIME) flip = null;
+      seen[b.name] = { round: data.round, rows: b.rows.length, flip };
       for (let r = 0; r < data.max; r++) {
         for (let c = 0; c < data.length; c++) {
           const sq = document.createElement('i');
           const mark = b.rows[r] ? b.rows[r][c] : '';
           const typing = r === b.rows.length && c < (b.typing || 0);
           sq.className = 'rb-sq ' + mark + (typing ? ' typing' : '');
+          if (flip && mark && r >= flip.from) {
+            sq.classList.add('reveal');
+            sq.style.animationDelay = (c * FLIP_STEP - (now - flip.at)) + 'ms';
+          }
           board.appendChild(sq);
         }
       }
