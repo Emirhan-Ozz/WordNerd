@@ -13,9 +13,9 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
         'index.php'      => ['nav_play', 'Oyna'],
         'challenges.php' => ['nav_challenges', 'Meydan oku'],
     ];
-    $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
-    $nav['about.php'] = ['nav_about', 'Hakkında'];
     $nav['timed.php'] = ['nav_timed', 'Zamanlı'];
+    $nav['about.php'] = ['nav_about', 'Hakkında'];
+    $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>
