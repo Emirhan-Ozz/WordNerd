@@ -1012,7 +1012,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .about-features { padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; }
 .about-dev { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .about-dev p { margin: 4px 0 0; }
-.prev-word { text-align: center; margin: -4px auto 10px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+.prev-word { text-align: center; margin: 12px auto 10px; line-height: 1.4; width: fit-content; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
 .prev-word b { color: var(--text); letter-spacing: .06em; }
 .sub-tabs { margin-top: -6px; }
 .sub-tabs a { font-size: .88rem; padding: 5px 10px; }
