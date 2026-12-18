@@ -1040,3 +1040,9 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .timed-words { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; }
 .timed-words li { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 600; font-size: .9rem; }
 .timed-words li.won { border-color: var(--correct); }
+.countdown { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(3px); }
+.countdown span { font-size: clamp(6rem, 24vw, 13rem); font-weight: 800; color: var(--accent); text-shadow: 0 0 40px var(--glow); font-variant-numeric: tabular-nums; }
+.countdown span.go { font-size: clamp(4rem, 16vw, 9rem); color: var(--correct); }
+.countdown span.tick { animation: count-pop .9s ease-out both; }
+@keyframes count-pop { 0% { transform: scale(1.7); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(.85); opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .countdown span.tick { animation: none; } }

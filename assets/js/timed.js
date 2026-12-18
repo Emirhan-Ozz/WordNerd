@@ -181,11 +181,31 @@
     }
   }
 
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  async function countdown() {
+    const box = $('countdown'), text = $('countdownText');
+    box.hidden = false;
+    for (const step of ['3', '2', '1', WN.t('timed_go')]) {
+      text.textContent = step;
+      text.classList.toggle('go', step.length > 1);
+      text.classList.remove('tick');
+      void text.offsetWidth;
+      text.classList.add('tick');
+      await wait(step.length > 1 ? 700 : 1000);
+    }
+    box.hidden = true;
+  }
+
   async function begin() {
+    if (busy) return;
     busy = true;
+    if (dialog.open) dialog.close();
+    intro.hidden = true;
+    await countdown();
     try {
       const data = await api('start', { lang: settings.lang, minutes: settings.minutes });
-      if (!data || !data.ok) { showToast(WN.t((data && data.error) || 'err_network')); return; }
+      if (!data || !data.ok) { intro.hidden = false; showToast(WN.t((data && data.error) || 'err_network')); return; }
       lastCompleted = null;
       current = '';
       intro.hidden = true;
@@ -194,6 +214,7 @@
       apply(data.state, false);
       startClock();
     } catch (e) {
+      intro.hidden = false;
       showToast(WN.t('err_network'));
     } finally {
       busy = false;

@@ -43,6 +43,8 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
     <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 </div>
 
+<div class="countdown" id="countdown" hidden aria-live="assertive"><span id="countdownText"></span></div>
+
 <dialog id="timedDialog" class="dialog">
     <h2 data-i18n="timed_over">Süre doldu!</h2>
     <p class="timed-result"><b id="timedFinal">0</b> <span data-i18n="timed_words_solved">kelime bildin</span></p>
