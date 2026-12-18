@@ -899,8 +899,8 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rival.me { border-color: var(--accent); }
 .rival.winner { box-shadow: 0 0 0 2px var(--correct), var(--shadow); }
 .rival-head { display: flex; align-items: center; gap: 6px; }
-.rival-board { display: grid; grid-template-columns: repeat(var(--cols, 5), 30px); gap: 4px; }
-.rb-sq { width: 30px; height: 30px; border-radius: 4px; border: 2px solid color-mix(in srgb, var(--text) 30%, var(--tile-border)); background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
+.rival-board { display: grid; grid-template-columns: repeat(var(--cols, 5), var(--rb, 30px)); gap: 4px; }
+.rb-sq { width: var(--rb, 30px); height: var(--rb, 30px); border-radius: 4px; border: 2px solid color-mix(in srgb, var(--text) 30%, var(--tile-border)); background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
 .rb-sq.correct, .rb-sq.present, .rb-sq.absent { border-color: color-mix(in srgb, var(--text) 18%, transparent); }
 .rb-sq.correct { background: var(--correct); box-shadow: 0 0 6px var(--correct-glow); }
 .rb-sq.typing { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 40%, transparent); animation: rb-pulse .9s ease-in-out infinite alternate; }
@@ -913,7 +913,12 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rival-status.st-lost { color: var(--danger); }
 .rivals { align-self: center; }
 .rivals .live-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
-.game-area:has(.rivals:not([hidden])) { justify-content: center; align-items: center; }
+@media (min-width: 1100px) {
+    .game-area:has(.rivals:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; }
+    .game-area:has(.rivals:not([hidden])) .board { grid-column: 2; margin: 8px 0 20px; }
+    .game-area .rivals:not([hidden]) { grid-column: 3; justify-self: start; --rb: clamp(28px, 2.35vw, 38px); }
+    .game-area .rivals .live-grid { flex-wrap: nowrap; justify-content: flex-start; }
+}
 .rb-sq.reveal { animation: flip .32s ease both; }
 @media (prefers-reduced-motion: reduce) { .rb-sq.reveal { animation: none; } }
 
@@ -985,7 +990,7 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
     .logout-form [data-i18n="logout"] { display: none; }
     .nav a { padding: 7px 7px; }
 }
-@media (max-width: 1439px) {
+@media (max-width: 1679px) {
     .tool-label { display: none; }
     .tools .icon-btn.labeled { width: 36px; padding: 0; }
 }
