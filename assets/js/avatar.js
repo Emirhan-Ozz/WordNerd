@@ -15,8 +15,9 @@
 
   let uid = 0;
 
-  function outfit(id) {
+  function outfit(id, clip) {
     const body = 'M20 124 Q22 90 60 88 Q98 90 100 124 Z';
+    const inside = (decor) => `<clipPath id="${clip}"><path d="${body}"/></clipPath><g clip-path="url(#${clip})">${decor}</g>`;
     switch (id) {
       case 'hoodie':
         return `<path d="${body}" fill="#7a5af5"/>
@@ -43,15 +44,15 @@
           <text x="60" y="113.5" text-anchor="middle" font-size="9" font-weight="800" font-family="Arial" fill="#8a6a00">1</text>`;
       case 'sweater':
         return `<path d="${body}" fill="#c0504d"/>
-          <path d="M26 104 H94 M24 112 H96" stroke="#f3d7c4" stroke-width="3" stroke-dasharray="4 3"/>
+          ${inside('<path d="M14 104 H106 M14 112 H106" stroke="#f3d7c4" stroke-width="3" stroke-dasharray="4 3"/>')}
           <path d="M48 89 Q60 96 72 89" fill="none" stroke="#8e3533" stroke-width="5" stroke-linecap="round"/>`;
       case 'stripes':
         return `<path d="${body}" fill="#f4f1ea"/>
-          <path d="M22 98 H98 M21 106 H99 M20 114 H100 M20 122 H100" stroke="#2d4c8f" stroke-width="4"/>
+          ${inside('<path d="M14 98 H106 M14 106 H106 M14 114 H106 M14 122 H106" stroke="#2d4c8f" stroke-width="4"/>')}
           <path d="M50 89 Q60 97 70 89" fill="none" stroke="#2d4c8f" stroke-width="3" stroke-linecap="round"/>`;
       case 'jersey':
         return `<path d="${body}" fill="#2fa86b"/>
-          <path d="M24 100 L36 92 M96 100 L84 92" stroke="#fff" stroke-width="4"/>
+          ${inside('<path d="M20 102 L36 92 M100 102 L84 92" stroke="#fff" stroke-width="4"/>')}
           <text x="60" y="117" text-anchor="middle" font-size="16" font-weight="800" font-family="Arial" fill="#fff">5</text>
           <path d="M50 89 L60 97 L70 89" fill="none" stroke="#fff" stroke-width="3"/>`;
       default:
@@ -288,7 +289,7 @@
       <g clip-path="url(#${id})">
         ${background(a.bg, id)}
         ${hairBack(a.hair, hairColor)}
-        ${outfit(a.outfit)}
+        ${outfit(a.outfit, id + 'o')}
         <rect x="53" y="76" width="14" height="14" rx="5" fill="${skin}"/>
         <circle cx="60" cy="56" r="29" fill="${skin}"/>
         <ellipse cx="40" cy="66" rx="5" ry="3.2" fill="#f08c8c" opacity=".55"/>

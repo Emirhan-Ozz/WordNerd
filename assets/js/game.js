@@ -215,22 +215,22 @@
   }
 
   function renderSub(animate) {
-    const label = state.mode === 'challenge'
-      ? WN.t('sub_challenge', { u: '@' + state.creator }) + ' · ' + roundLabel()
-      : WN.t(state.mode === 'daily' ? 'sub_daily' : 'sub_unlimited');
-    const tail = state.mode === 'daily' ? state.date
-      : state.mode === 'challenge' ? (state.lang === 'tr' ? 'Türkçe' : 'English') + (state.hard ? ' · ' + WN.t('hard_mode') : '')
-      : WN.t('sub_unlimited_tail');
+    const parts = [];
+    if (state.mode === 'challenge') parts.push(WN.t('sub_challenge', { u: '@' + state.creator }) + ' · ' + roundLabel());
+    if (state.mode === 'daily') parts.push(WN.t('sub_daily'));
     sub.innerHTML = '';
-    sub.append(label);
+    parts.forEach(p => sub.append(p));
     if (state.status === 'lost' && revealed) {
       const ans = document.createElement('span');
       ans.className = 'sub-answer' + (animate ? ' rise' : '');
       ans.textContent = up(state.answer);
       ans.setAttribute('aria-label', WN.t('the_word_was') + ' ' + up(state.answer));
-      sub.append(' · ', ans);
+      if (parts.length) sub.append(' · ');
+      sub.append(ans);
     }
-    sub.append(' · ' + tail);
+    if (state.mode === 'daily') sub.append(' · ' + state.date);
+    if (state.mode === 'challenge') sub.append(' · ' + (state.lang === 'tr' ? 'Türkçe' : 'English') + (state.hard ? ' · ' + WN.t('hard_mode') : ''));
+    sub.hidden = !sub.childNodes.length;
   }
 
   function roundLabel() {

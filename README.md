@@ -305,6 +305,7 @@ WordNerd/
 ├── guest.php            Misafir girişi (GuestXXXX)
 ├── profile.php          Profil, avatar, ödüller, istatistikler
 ├── leaderboard.php      Liderlik tabloları (günlük, sınırsız, meydan okuma)
+├── about.php            Hakkında: sitenin amacı, özellikleri ve geliştirici
 ├── search.php           @kullanıcı arama
 ├── follow.php           Takip et / takipten çık
 ├── follows.php          Takipçi ve takip edilen listeleri
@@ -354,7 +355,7 @@ WordNerd/
 │   ├── backups/         Sunucudaki otomatik yedekler
 │   └── words/words_{tr|en}_5.json
 └── assets/
-    ├── css/style.css    7 tema: Classic, Aqua, Neon, Granite, Chill, Ruby, Forest (Orman)
+    ├── css/style.css    7 tema: Klasik, Okyanus, Neon, Granit, Toprak, Yakut, Orman
     └── js/
         ├── i18n.js      TR/EN arayüz çevirileri
         ├── common.js    Tema, arayüz dili, filtre hafızası (localStorage)

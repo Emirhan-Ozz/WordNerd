@@ -28,12 +28,12 @@
 
   const THEME_COLORS = {
     classic: ['#f7f8f7', '#6aaa64', '#c9b458'],
-    aqua:    ['#04263f', '#12b5a5', '#f2a65a'],
+    aqua:    ['#032c4d', '#14c8b4', '#ffaa52'],
     neon:    ['#0a0a14', '#00c97b', '#ff2bd6'],
     granite: ['#26292c', '#5f9a64', '#5d8aa8'],
     chill:   ['#262624', '#7fa86a', '#d97757'],
     ruby:    ['#24161a', '#4fae8a', '#d65d6e'],
-    forest:  ['#1b2420', '#5f9a6c', '#c4a253'],
+    forest:  ['#13291d', '#3daf62', '#dcb446'],
   };
   const swatch = theme => '<span class="theme-swatch" aria-hidden="true">' +
     (THEME_COLORS[theme] || THEME_COLORS.classic).map(c => `<i style="background:${c}"></i>`).join('') + '</span>';
