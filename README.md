@@ -13,7 +13,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
-- **Sosyal:** profil ve avatar, 20 başarım ve ödülleri (unvan, şapka, gözlük, kıyafet, arka plan), liderlik tablosu, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
+- **Sosyal:** profil ve avatar, kolay, orta ve zor seviyelerde 30 başarım ve ödülleri (unvan, saç stili, şapka, gözlük, kıyafet, arka plan), günlük, sınırsız ve meydan okuma liderlik tabloları, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
 - **Meydan okuma:** 2-3 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri. Canlıdır: biri katılınca sayfa yenilenmeden oyun başlar, herkesin tahtası (harfler gizli, sadece renkler) yan yana ve anlık görünür. Misafirler meydan okuma oluşturamaz, sadece linkle katılabilir.
 - **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme. Admin için her sayfanın sağ altında durur; üzerine gelince bölümler açılır.
 - **Canlı meydan okuma:** rakibin tahtası renklerle, o an yazdığı harf sayısı da dolu kutularla canlı görünür (harfler gizli).
@@ -192,7 +192,7 @@ Sayfalar: [challenges.php](challenges.php), [challenge.php](challenge.php) · AP
 1. Bir oyuncu meydan okuma oluşturur ve arkadaşını davet eder (en fazla 3 oyuncu). Misafirler meydan okuma oluşturamaz.
 2. Herkes katılana kadar `next_round()` tur vermez; meydan okuma sayfası "bekleniyor" durumunda kalır.
 3. `challenge.js` her 2,5 saniyede bir `api/challenge.php` adresine `fetch` ile sorar (polling). Cevaptaki `version` değeri `challenge_version()` ile hesaplanır ve katılan oyuncu, davet veya biten tur olunca değişir. Değişince sayfa kendini yeniler; son oyuncu da katıldıysa herkes doğrudan oyun ekranına geçer. F5'e gerek kalmaz.
-4. Oyun ekranında her tahmin `api/game.php` üzerinden `record_live()` ile `challenges.json` dosyasına yazılır. Diğer oyuncuların ekranı her 2,5 saniyede o turdaki ilerlemeyi alır ve tahtaları yan yana çizer.
+4. Oyun ekranında her tahmin `api/game.php` üzerinden `record_live()` ile `challenges.json` dosyasına, yazılan harf sayısı da `api/typing.php` ile `typing.json` dosyasına yazılır. Oyun ekranı "long polling" kullanır: istek, son gördüğü durumun özetini (`since`) gönderir; `api/challenge.php` bir değişiklik olana kadar (en fazla 12 saniye) cevabı bekletir ve değişiklik olur olmaz döner. Böylece rakibin yazdığı harfler neredeyse anında görünür, boşta beklerken de daha az istek gider. PHP'nin yerleşik sunucusunda (`php -S`) bekletme kapalıdır, normal aralıklı sorguya döner.
 5. API başkalarının tahminlerini harf olarak göndermez; sadece `evaluate_guess()` ile hesaplanan renkleri (yeşil, sarı, gri) gönderir. Bu yüzden rakibin kelimesi tarayıcıda görünmez ve kopya çekilemez.
 6. Tur bitince sonuç `record_round()` ile kaydedilir. Seri bitince kazanan herkesin ekranında gösterilir.
 
@@ -263,7 +263,7 @@ Kullanıcının yazdığı metni `htmlspecialchars()` ile güvenli hale getirir.
 Session verisi sunucuda durur ve giriş bilgisi için kullanılır. localStorage tarayıcıdadır ve kullanıcı değiştirebilir, bu yüzden sadece tema gibi tercihler için kullanılır.
 
 **Meydan okuma nasıl canlı oluyor, neden WebSocket yok?**
-Tarayıcı birkaç saniyede bir sunucuya "yeni bir şey var mı?" diye sorar (polling). WebSocket, PHP'nin sürekli açık kalan ayrı bir sunucu sürecini gerektirir; XAMPP ve ücretsiz hostingde bu yoktur. Polling, normal PHP ile her ortamda çalışır.
+Tarayıcı sunucuya "yeni bir şey var mı?" diye sorar (polling); oyun ekranında sunucu, değişiklik olana kadar cevabı kısa süre bekletir (long polling). WebSocket, PHP'nin sürekli açık kalan ayrı bir sunucu sürecini gerektirir; XAMPP ve ücretsiz hostingde bu yoktur. Polling, normal PHP ile her ortamda çalışır.
 
 **Rakibin tahminlerini tarayıcıdan (F12) görebilir miyim?**
 Hayır. API başkalarının tahminleri için sadece renkleri gönderir; kelimeler sunucuda kalır. Cevap kelime de oyun bitene kadar tarayıcıya gönderilmez.
@@ -304,7 +304,7 @@ WordNerd/
 ├── logout.php           Çıkış
 ├── guest.php            Misafir girişi (GuestXXXX)
 ├── profile.php          Profil, avatar, ödüller, istatistikler
-├── leaderboard.php      Günlük liderlik tablosu
+├── leaderboard.php      Liderlik tabloları (günlük, sınırsız, meydan okuma)
 ├── search.php           @kullanıcı arama
 ├── follow.php           Takip et / takipten çık
 ├── follows.php          Takipçi ve takip edilen listeleri

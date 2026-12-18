@@ -255,7 +255,7 @@
     const key = now.round + ':' + now.n;
     if (key === typing.sent) return;
     clearTimeout(typing.timer);
-    const wait = Math.max(0, 250 - (Date.now() - typing.last));
+    const wait = Math.max(0, 80 - (Date.now() - typing.last));
     typing.timer = setTimeout(() => {
       typing.sent = key;
       typing.last = Date.now();

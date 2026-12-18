@@ -162,13 +162,21 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
 
 <section class="card">
     <h2 data-i18n="rewards">Ödüller</h2>
-    <p class="muted" data-i18n="rewards_hint">Ödüller sadece günlük oyunlardan kazanılır.</p>
+    <p class="muted" data-i18n="rewards_hint">Seriler günlük oyunlardan sayılır; diğer ödüller günlük, sınırsız ve meydan okuma oyunlarından kazanılır.</p>
+    <?php
+    $levelOrder = ['easy' => 0, 'medium' => 1, 'hard' => 2];
+    $achList = array_values($ach);
+    usort($achList, fn($x, $y) => $levelOrder[$x['level']] <=> $levelOrder[$y['level']]);
+    ?>
     <div class="achievements">
-        <?php foreach ($ach as $a): ?>
+        <?php foreach ($achList as $a): ?>
         <div class="ach <?= $a['unlocked'] ? 'done' : '' ?>">
             <div class="ach-icon" aria-hidden="true"><?= $a['unlocked'] ? '🏆' : '🔒' ?></div>
             <div class="ach-body">
-                <b data-i18n="ach_<?= $a['id'] ?>"><?= $a['id'] ?></b>
+                <div class="ach-title">
+                    <b data-i18n="ach_<?= $a['id'] ?>"><?= $a['id'] ?></b>
+                    <span class="lvl lvl-<?= $a['level'] ?>" data-i18n="lvl_<?= $a['level'] ?>"><?= $a['level'] ?></span>
+                </div>
                 <small class="muted">
                     <?php foreach ($rewardItems[$a['id']] ?? [] as $i => $itemKey): ?>
                         <?= $i > 0 ? ' + ' : '' ?><span data-i18n="item_<?= e($itemKey) ?>"><?= e($itemKey) ?></span>

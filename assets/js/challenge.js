@@ -1,10 +1,11 @@
 (function () {
   const POLL_MS = 2500;
 
-  WN.fetchChallenge = async function (id, round) {
+  WN.fetchChallenge = async function (id, round, since, signal) {
     const params = new URLSearchParams({ id });
     if (round !== undefined && round !== null) params.set('round', round);
-    const res = await fetch('api/challenge.php?' + params, { cache: 'no-store' });
+    if (since) params.set('since', since);
+    const res = await fetch('api/challenge.php?' + params, { cache: 'no-store', signal });
     return res.json();
   };
 
@@ -66,18 +67,47 @@
 
   WN.pollChallenge = function (id, getRound, onData, every = POLL_MS) {
     let stopped = false;
+    let stamp = null;
+    let asked = null;
+    let ctrl = null;
+    let timer = null;
+
+    function schedule(ms) {
+      clearTimeout(timer);
+      timer = setTimeout(tick, ms);
+    }
+
     async function tick() {
       if (stopped) return;
-      if (!document.hidden) {
-        try {
-          const data = await WN.fetchChallenge(id, getRound());
-          if (data.ok) onData(data);
-        } catch (e) { }
+      if (document.hidden) { schedule(every); return; }
+      asked = getRound();
+      const mine = ctrl = new AbortController();
+      try {
+        const data = await WN.fetchChallenge(id, asked, stamp, mine.signal);
+        if (ctrl === mine) ctrl = null;
+        if (data.ok) {
+          stamp = data.stamp;
+          onData(data);
+        }
+        schedule(data.lp ? 60 : every);
+      } catch (e) {
+        if (ctrl === mine) ctrl = null;
+        if (e.name === 'AbortError') { stamp = null; schedule(0); return; }
+        schedule(every);
       }
-      setTimeout(tick, every);
     }
+
+    function refresh() {
+      if (ctrl) ctrl.abort(); else schedule(0);
+    }
+
+    const watch = setInterval(() => {
+      if (ctrl && getRound() !== asked) refresh();
+    }, 300);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
     tick();
-    return () => { stopped = true; };
+    return () => { stopped = true; clearInterval(watch); clearTimeout(timer); if (ctrl) ctrl.abort(); };
   };
 
   const live = document.getElementById('liveBoards');

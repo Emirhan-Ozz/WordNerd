@@ -3,7 +3,9 @@ const AVATAR_CATALOG = [
     'skin'      => ['s1' => null, 's2' => null, 's3' => null, 's4' => null,
                     's5' => null, 's6' => null, 's7' => null, 's8' => null],
     'hair'      => ['short' => null, 'long' => null, 'curly' => null, 'spiky' => null, 'bob' => null,
-                    'ponytail' => null, 'mohawk' => null, 'buzz' => null, 'none' => null],
+                    'ponytail' => null, 'mohawk' => null, 'buzz' => null, 'none' => null,
+                    'afro' => 'unlimited_win1', 'bun' => 'unlimited_play10', 'braids' => 'unlimited_wins25',
+                    'sidepart' => 'challenge_series3', 'longcurly' => 'unlimited_streak10'],
     'hairColor' => ['h1' => null, 'h2' => null, 'h3' => null, 'h4' => null, 'h5' => null,
                     'h6' => null, 'h7' => null, 'h8' => null, 'h9' => null, 'h10' => null],
     'face'      => ['smile' => null, 'surprised' => null, 'calm' => null, 'grin' => null,
@@ -17,8 +19,10 @@ const AVATAR_CATALOG = [
                     'medal' => 'challenge_win', 'hoodie' => 'streak7', 'leather' => 'hard10', 'suit' => 'wins25', 'cape' => 'streak30'],
     'hat'       => ['none' => null, 'cap' => null, 'bow' => null, 'flower' => null,
                     'party' => 'play10', 'headband' => 'challenge1',
-                    'beanie' => 'first_win', 'headphones' => 'streak14', 'gradcap' => 'wins25', 'crown' => 'streak60'],
-    'glasses'   => ['none' => null, 'shades' => null, 'hearts' => 'quick3', 'glasses' => 'bilingual'],
+                    'beanie' => 'first_win', 'headphones' => 'streak14', 'gradcap' => 'wins25', 'crown' => 'streak60',
+                    'bandana' => 'follow3', 'laurel' => 'challenge_series10', 'wizard' => 'wins100'],
+    'glasses'   => ['none' => null, 'shades' => null, 'hearts' => 'quick3', 'glasses' => 'bilingual',
+                    'monocle' => 'notebook5', 'stars' => 'two_try'],
     'title'     => ['none' => null, 'rookie' => 'first_game', 'brave' => 'hard1', 'bookworm' => 'notebook1',
                     'social' => 'follow1', 'challenger' => 'challenge1',
                     'warming' => 'streak3', 'weekly' => 'streak7', 'oneshot' => 'first_try',
@@ -51,6 +55,27 @@ const ACHIEVEMENTS = [
     'wins25'    => 25,
     'streak30'  => 30,
     'streak60'  => 60,
+    'unlimited_win1'     => 1,
+    'unlimited_play10'   => 10,
+    'notebook5'          => 5,
+    'follow3'            => 3,
+    'two_try'            => 1,
+    'unlimited_wins25'   => 25,
+    'challenge_series3'  => 3,
+    'unlimited_streak10' => 10,
+    'challenge_series10' => 10,
+    'wins100'            => 100,
+];
+
+const ACHIEVEMENT_LEVELS = [
+    'first_game' => 'easy', 'first_win' => 'easy', 'notebook1' => 'easy', 'follow1' => 'easy',
+    'challenge1' => 'easy', 'hard1' => 'easy', 'quick3' => 'easy', 'streak2' => 'easy',
+    'unlimited_win1' => 'easy', 'unlimited_play10' => 'easy', 'notebook5' => 'easy', 'follow3' => 'easy',
+    'wins5' => 'medium', 'play10' => 'medium', 'challenge_win' => 'medium', 'streak3' => 'medium',
+    'streak7' => 'medium', 'first_try' => 'medium', 'bilingual' => 'medium',
+    'two_try' => 'medium', 'unlimited_wins25' => 'medium', 'challenge_series3' => 'medium',
+    'streak14' => 'hard', 'hard10' => 'hard', 'wins25' => 'hard', 'streak30' => 'hard', 'streak60' => 'hard',
+    'unlimited_streak10' => 'hard', 'challenge_series10' => 'hard', 'wins100' => 'hard',
 ];
 
 function daily_scores(string $username): array
@@ -116,6 +141,9 @@ function achievements(array $dailyScores, array $extra = []): array
     $progress = $extra + [
         'first_game' => 0, 'quick3' => 0, 'notebook1' => 0, 'follow1' => 0, 'challenge1' => 0,
         'wins5' => 0, 'hard1' => 0, 'play10' => 0, 'challenge_win' => 0,
+        'unlimited_win1' => 0, 'unlimited_play10' => 0, 'notebook5' => 0, 'follow3' => 0, 'two_try' => 0,
+        'unlimited_wins25' => 0, 'challenge_series3' => 0, 'unlimited_streak10' => 0,
+        'challenge_series10' => 0, 'wins100' => 0,
     ];
     $progress += [
         'first_win' => count($wins),
@@ -138,6 +166,7 @@ function achievements(array $dailyScores, array $extra = []): array
             'target'   => $target,
             'progress' => min($progress[$id], $target),
             'unlocked' => $progress[$id] >= $target,
+            'level'    => ACHIEVEMENT_LEVELS[$id] ?? 'easy',
         ];
     }
     return $list;
@@ -147,6 +176,10 @@ function achievement_extras(string $username): array
 {
     $all   = filter_scores(['username' => $username]);
     $wins  = array_filter($all, fn($s) => $s['won']);
+    $unl   = array_values(array_filter($all, fn($s) => $s['mode'] === 'unlimited'));
+    $unlWins = count(array_filter($unl, fn($s) => $s['won']));
+    $notes = count(notes_of($username));
+    $follows = count(following_of($username));
     $ch    = challenge_stats($username);
     $chPlayed = 0;
     foreach (challenges_of($username) as $c) {
@@ -155,13 +188,23 @@ function achievement_extras(string $username): array
     return [
         'first_game'    => count($all),
         'quick3'        => count(array_filter($wins, fn($s) => $s['attempts'] <= 3)),
-        'notebook1'     => count(notes_of($username)),
-        'follow1'       => count(following_of($username)),
+        'notebook1'     => $notes,
+        'follow1'       => $follows,
         'challenge1'    => $chPlayed,
         'wins5'         => count($wins),
         'hard1'         => count(array_filter($wins, fn($s) => $s['hard'])),
         'play10'        => count($all),
         'challenge_win' => $ch['round_wins'],
+        'unlimited_win1'     => $unlWins,
+        'unlimited_play10'   => count($unl),
+        'notebook5'          => $notes,
+        'follow3'            => $follows,
+        'two_try'            => count(array_filter($wins, fn($s) => $s['attempts'] <= 2)),
+        'unlimited_wins25'   => $unlWins,
+        'challenge_series3'  => $ch['won'],
+        'unlimited_streak10' => user_stats($unl)['best'],
+        'challenge_series10' => $ch['won'],
+        'wins100'            => count($wins),
     ];
 }
 
@@ -212,21 +255,36 @@ function avatar_tag(array $avatar, int $size, string $mood = ''): string
     return '<span class="avatar" style="width:' . $size . 'px;height:' . $size . 'px" data-avatar="' . $json . '"' . $moodAttr . '></span>';
 }
 
-function daily_leaderboard(array $scores): array
+function users_indexed(): array
 {
     $users = [];
     foreach (read_json('users.json') as $u) {
         $users[$u['username']] = $u;
     }
+    return $users;
+}
+
+function daily_leaderboard(array $scores): array
+{
+    return score_leaderboard($scores, 'daily');
+}
+
+function score_leaderboard(array $scores, string $mode): array
+{
+    $users = users_indexed();
 
     $history = [];
-    foreach (filter_scores(['mode' => 'daily']) as $s) {
-        $history[$s['username']][] = $s;
+    if ($mode === 'daily') {
+        foreach (filter_scores(['mode' => 'daily']) as $s) {
+            $history[$s['username']][] = $s;
+        }
     }
 
     $table = [];
+    $byUser = [];
     foreach ($scores as $s) {
         $u = $s['username'];
+        $byUser[$u][] = $s;
         $table[$u] ??= ['username' => $u, 'points' => 0, 'played' => 0, 'wins' => 0, 'attempt_sum' => 0];
         $table[$u]['played']++;
         $table[$u]['points'] += game_points($s);
@@ -238,7 +296,10 @@ function daily_leaderboard(array $scores): array
 
     foreach ($table as $name => &$row) {
         $row['avg'] = $row['wins'] > 0 ? round($row['attempt_sum'] / $row['wins'], 2) : null;
-        $row['streak'] = streaks($history[$name] ?? [])['current'];
+        $row['win_rate'] = round($row['wins'] / $row['played'] * 100);
+        $row['streak'] = $mode === 'daily'
+            ? streaks($history[$name] ?? [])['current']
+            : user_stats($byUser[$name])['best'];
         $row['avatar'] = avatar_of($users[$name] ?? []);
         $row['title'] = $row['avatar']['title'];
     }
@@ -246,6 +307,59 @@ function daily_leaderboard(array $scores): array
 
     usort($table, function ($a, $b) {
         return [$b['points'], $b['wins'], $a['avg'] ?? 99] <=> [$a['points'], $a['wins'], $b['avg'] ?? 99];
+    });
+    return array_values($table);
+}
+
+function challenge_leaderboard(array $f): array
+{
+    $since = null;
+    if (($f['period'] ?? '') === 'today') {
+        $since = date('Y-m-d');
+    } elseif (($f['period'] ?? '') === 'week') {
+        $since = date('Y-m-d', strtotime('-6 days'));
+    }
+
+    $table = [];
+    foreach (all_challenges() as $c) {
+        if (!empty($f['lang']) && $c['lang'] !== $f['lang']) {
+            continue;
+        }
+        $s = challenge_series($c);
+        if (!$s['finished']) {
+            continue;
+        }
+        $day = substr((string)($c['finished_at'] ?? $c['created_at']), 0, 10);
+        if ($since !== null && $day < $since) {
+            continue;
+        }
+        foreach ($c['players'] as $p) {
+            if (isset($f['usernames']) && !in_array($p, $f['usernames'], true)) {
+                continue;
+            }
+            $table[$p] ??= ['username' => $p, 'played' => 0, 'won' => 0, 'draw' => 0, 'lost' => 0, 'round_wins' => 0];
+            $table[$p]['played']++;
+            $table[$p]['round_wins'] += $s['wins'][$p] ?? 0;
+            if ($s['winner'] === $p) {
+                $table[$p]['won']++;
+            } elseif ($s['winner'] === null) {
+                $table[$p]['draw']++;
+            } else {
+                $table[$p]['lost']++;
+            }
+        }
+    }
+
+    $users = users_indexed();
+    foreach ($table as $name => &$row) {
+        $row['win_rate'] = round($row['won'] / $row['played'] * 100);
+        $row['avatar'] = avatar_of($users[$name] ?? []);
+        $row['title'] = $row['avatar']['title'];
+    }
+    unset($row);
+
+    usort($table, function ($a, $b) {
+        return [$b['won'], $b['win_rate'], $b['round_wins'], $a['lost']] <=> [$a['won'], $a['win_rate'], $a['round_wins'], $b['lost']];
     });
     return array_values($table);
 }

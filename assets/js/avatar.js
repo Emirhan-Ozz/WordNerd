@@ -60,7 +60,20 @@
     }
   }
 
+  function curls(list, color) {
+    return list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join('');
+  }
+
   function hairBack(id, color) {
+    if (id === 'afro') return curls([[60, 32, 26], [36, 38, 19], [84, 38, 19], [28, 56, 15], [92, 56, 15],
+      [30, 72, 11], [90, 72, 11], [46, 20, 15], [74, 20, 15]], color);
+    if (id === 'longcurly') return curls([[60, 32, 22], [32, 46, 11], [88, 46, 11], [27, 61, 10], [93, 61, 10],
+      [27, 76, 10], [93, 76, 10], [31, 90, 9], [89, 90, 9], [37, 101, 8], [83, 101, 8]], color);
+    if (id === 'braids') {
+      const braid = (x) => [64, 73, 82, 91, 100].map(y => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="5" fill="${color}" stroke="rgba(0,0,0,.22)" stroke-width="1"/>`).join('')
+        + `<circle cx="${x}" cy="108" r="3" fill="#e86a6a"/>`;
+      return `<path d="M30 52 Q30 26 60 24 Q90 26 90 52 L88 64 L32 64 Z" fill="${color}"/>` + braid(30) + braid(90);
+    }
     if (id === 'bob') return `<path d="M29 54 Q28 24 60 23 Q92 24 91 54 L92 78 Q84 82 78 76 L42 76 Q36 82 28 78 Z" fill="${color}"/>`;
     if (id === 'ponytail') return `<path d="M84 40 Q104 44 100 70 Q98 84 90 90 Q94 70 82 52 Z" fill="${color}"/>`;
     if (id === 'long') return `<path d="M30 52 Q30 26 60 24 Q90 26 90 52 L92 96 Q76 92 76 80 L44 80 Q44 92 28 96 Z" fill="${color}"/>`;
@@ -88,6 +101,21 @@
           <path d="M33 50 Q40 36 50 34 L70 34 Q80 36 87 50" fill="none" stroke="${color}" stroke-width="2" opacity=".5"/>`;
       case 'buzz':
         return `<path d="M32 50 Q31 25 60 24 Q89 25 88 50 Q80 34 60 33 Q40 34 32 50 Z" fill="${color}" opacity=".85"/>`;
+      case 'afro':
+        return curls([[38, 42, 8], [48, 35, 8.5], [60, 32, 9], [72, 35, 8.5], [82, 42, 8]]
+          .filter(([, y]) => covered !== 'all' || y >= 40), color);
+      case 'longcurly':
+        return curls([[40, 38, 8], [52, 31, 9], [66, 31, 9], [78, 38, 8], [33, 48, 6], [87, 48, 6]]
+          .filter(([, y]) => covered !== 'all' || y >= 40), color);
+      case 'bun':
+        return `<path d="M31 54 Q30 24 60 23 Q90 24 89 54 Q82 36 60 35 Q38 36 31 54 Z" fill="${color}"/>`
+          + (covered ? '' : `<circle cx="60" cy="16" r="10" fill="${color}"/><path d="M51 22 Q60 26 69 22" fill="none" stroke="#e86a6a" stroke-width="3" stroke-linecap="round"/>`);
+      case 'braids':
+        return `<path d="M31 56 Q30 24 60 23 Q90 24 89 56 Q80 34 60 31 Q40 34 31 56 Z" fill="${color}"/>
+          <path d="M60 24 L60 31" stroke="rgba(0,0,0,.25)" stroke-width="1.6"/>`;
+      case 'sidepart':
+        return `<path d="M31 54 Q29 24 58 22 Q90 22 89 52 Q86 36 74 34 Q56 30 42 42 Q35 46 31 54 Z" fill="${color}"/>
+          <path d="M44 25 Q46 32 44 40" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.6"/>`;
       case 'spiky':
         return `<path d="M31 52 L30 36 L38 40 L40 24 L48 34 L54 20 L60 32 L66 20 L72 34 L80 24 L82 40 L90 36 L89 52 Q78 40 60 40 Q42 40 31 52 Z" fill="${color}"/>`;
       default:
@@ -149,6 +177,17 @@
       const heart = (x) => `<path d="M${x} 63 L${x - 8} 55 Q${x - 10} 49 ${x - 5} 48 Q${x - 1} 48 ${x} 52 Q${x + 1} 48 ${x + 5} 48 Q${x + 10} 49 ${x + 8} 55 Z" fill="#ff4f8b" stroke="#c2185b" stroke-width="1.2"/>`;
       return `<g>${heart(49)}${heart(71)}<path d="M57 53 Q60 51 63 53 M41 52 L34 50 M79 52 L86 50" fill="none" stroke="#c2185b" stroke-width="2"/></g>`;
     }
+    if (id === 'monocle') return `<g><circle cx="71" cy="56" r="9" fill="rgba(255,255,255,.18)" stroke="#c99a00" stroke-width="2.4"/>
+      <path d="M79 61 Q88 74 82 92" fill="none" stroke="#c99a00" stroke-width="1.4"/></g>`;
+    if (id === 'stars') {
+      const pts = (x) => Array.from({ length: 10 }, (_, i) => {
+        const r = i % 2 ? 4.6 : 10.5, a = Math.PI / 5 * i - Math.PI / 2;
+        return `${(x + r * Math.cos(a)).toFixed(1)},${(56 + r * Math.sin(a)).toFixed(1)}`;
+      }).join(' ');
+      return `<g><polygon points="${pts(49)}" fill="rgba(255,214,64,.55)" stroke="#e0a800" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="${pts(71)}" fill="rgba(255,214,64,.55)" stroke="#e0a800" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M57.5 55 Q60 53 62.5 55 M39 53 L33 50 M81 53 L87 50" fill="none" stroke="#e0a800" stroke-width="2"/></g>`;
+    }
     if (id !== 'glasses') return '';
     return `<g fill="none" stroke="${INK}" stroke-width="2.2">
       <circle cx="49" cy="56" r="8.5" fill="rgba(255,255,255,.15)"/><circle cx="71" cy="56" r="8.5" fill="rgba(255,255,255,.15)"/>
@@ -184,6 +223,21 @@
       case 'headband':
         return `<path d="M31 42 Q60 30 89 42 L89 49 Q60 37 31 49 Z" fill="#d23b3b"/>
           <path d="M31 45 Q60 33 89 45" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
+      case 'bandana':
+        return `<path d="M30 47 Q30 19 60 19 Q90 19 90 47 Q60 37 30 47 Z" fill="#d23b3b"/>
+          ${[[44, 30], [60, 26], [76, 30], [52, 38], [68, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#fff" opacity=".85"/>`).join('')}
+          <path d="M88 42 L102 36 L99 46 Z M88 44 L101 54 L94 56 Z" fill="#b52f2f"/>`;
+      case 'laurel': {
+        const leaf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="2.8" fill="#7fae3f" stroke="#4f7a22" stroke-width="1" transform="rotate(${r} ${x} ${y})"/>`;
+        const left = [[33, 50, -70], [35, 41, -55], [40, 33, -40], [47, 27, -25], [55, 24, -10]];
+        return `<g>${left.map(([x, y, r]) => leaf(x, y, r) + leaf(120 - x, y, -r)).join('')}
+          <circle cx="60" cy="25" r="2.6" fill="#f5c518"/></g>`;
+      }
+      case 'wizard':
+        return `<path d="M38 38 L58 2 Q62 -1 64 4 L70 14 Q66 10 64 12 L82 38 Z" fill="#4b3a9c"/>
+          <ellipse cx="60" cy="38" rx="36" ry="6.5" fill="#3a2c80"/>
+          <path d="M44 34 Q60 30 77 34" fill="none" stroke="#f5c518" stroke-width="3"/>
+          <path d="M60 14 L61.6 18.4 L66 18.6 L62.5 21.4 L63.8 26 L60 23.4 L56.2 26 L57.5 21.4 L54 18.6 L58.4 18.4 Z" fill="#f5c518"/>`;
       case 'crown':
         return `<path d="M36 34 L38 14 L49 26 L60 10 L71 26 L82 14 L84 34 Z" fill="#f5c518" stroke="#c99a00" stroke-width="1.5"/>
           <circle cx="60" cy="18" r="2.6" fill="#d23b3b"/><circle cx="45" cy="28" r="2.2" fill="#3b82c4"/><circle cx="75" cy="28" r="2.2" fill="#3b82c4"/>`;
@@ -241,7 +295,7 @@
         <ellipse cx="80" cy="66" rx="5" ry="3.2" fill="#f08c8c" opacity=".55"/>
         ${eyes(face)}
         ${mouth(face)}
-        ${hairFront(a.hair, hairColor, ['cap', 'beanie', 'gradcap'].includes(a.hat) ? 'all' : ['crown', 'party'].includes(a.hat) ? 'top' : '')}
+        ${hairFront(a.hair, hairColor, ['cap', 'beanie', 'gradcap', 'bandana', 'wizard'].includes(a.hat) ? 'all' : ['crown', 'party'].includes(a.hat) ? 'top' : '')}
         ${glasses(a.glasses)}
         ${hat(a.hat)}
       </g>

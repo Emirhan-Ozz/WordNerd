@@ -647,6 +647,12 @@ html.fade-colors, html.fade-colors * {
 .ach.done { opacity: 1; border-color: var(--correct); box-shadow: 0 0 10px var(--correct-glow); }
 .ach-icon { font-size: 1.6rem; line-height: 1; }
 .ach-body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.ach-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.lvl { flex: none; font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: #fff; }
+.lvl-easy { background: #2e8b57; }
+.lvl-medium { background: #b7791f; }
+.lvl-hard { background: #c0392b; }
+.lb-tabs { margin: 0 0 14px; flex-wrap: wrap; }
 .progress { height: 6px; border-radius: 99px; background: var(--key); overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--correct); }
 
@@ -871,12 +877,14 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rival.winner { box-shadow: 0 0 0 2px var(--correct), var(--shadow); }
 .rival-head { display: flex; align-items: center; gap: 6px; }
 .rival-board { display: grid; grid-template-columns: repeat(var(--cols, 5), 30px); gap: 4px; }
-.rb-sq { width: 30px; height: 30px; border-radius: 4px; border: 2px solid var(--tile-border); background: var(--surface); }
-.rb-sq.correct, .rb-sq.present, .rb-sq.absent { border-color: transparent; }
-.rb-sq.correct { background: var(--correct); }
-.rb-sq.typing { border-color: var(--tile-active); background: color-mix(in srgb, var(--tile-active) 35%, transparent); }
+.rb-sq { width: 30px; height: 30px; border-radius: 4px; border: 2px solid color-mix(in srgb, var(--text) 30%, var(--tile-border)); background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
+.rb-sq.correct, .rb-sq.present, .rb-sq.absent { border-color: color-mix(in srgb, var(--text) 18%, transparent); }
+.rb-sq.correct { background: var(--correct); box-shadow: 0 0 6px var(--correct-glow); }
+.rb-sq.typing { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 40%, transparent); animation: rb-pulse .9s ease-in-out infinite alternate; }
 .rb-sq.present { background: var(--present); }
-.rb-sq.absent { background: var(--absent); }
+.rb-sq.absent { background: color-mix(in srgb, var(--text) 22%, var(--absent)); }
+@keyframes rb-pulse { to { background: color-mix(in srgb, var(--accent) 15%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .rb-sq.typing { animation: none; } }
 .rival-status { color: var(--muted); font-weight: 600; }
 .rival-status.st-won { color: var(--correct); }
 .rival-status.st-lost { color: var(--danger); }
