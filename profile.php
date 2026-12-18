@@ -10,14 +10,19 @@ $isMe = $user['username'] === $me['username'];
 
 $allDaily = daily_scores($user['username']);
 $ach = achievements($allDaily, achievement_extras($user['username']));
+$unlockAll = unlocks_all($user);
+$itemAch = $unlockAll ? with_all_unlocked($ach) : $ach;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isMe) {
     if (!check_csrf()) {
         flash('err_csrf', 'error');
+    } elseif (post_text('action') === 'unlock_all' && $user['role'] === 'admin') {
+        set_unlock_all($user['username'], !$unlockAll);
+        flash($unlockAll ? 'msg_unlock_all_off' : 'msg_unlock_all_on');
     } elseif (post_text('action') !== 'save_avatar') {
         flash('err_bad_request', 'error');
     } else {
-        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $ach));
+        save_avatar($user['username'], validate_avatar(is_array($_POST['avatar'] ?? null) ? $_POST['avatar'] : [], $itemAch));
         flash('msg_avatar_saved');
     }
     header('Location: profile.php?' . ($_SERVER['QUERY_STRING'] ?? ''));
@@ -76,6 +81,16 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     <?php if ($isMe): ?>
         <div class="profile-actions">
             <button type="button" class="btn primary" id="editAvatarBtn" data-i18n="edit_avatar">Avatarı düzenle</button>
+            <?php if ($user['role'] === 'admin'): ?>
+                <form method="post" class="inline-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="unlock_all">
+                    <button class="btn <?= $unlockAll ? 'primary' : '' ?>" aria-pressed="<?= $unlockAll ? 'true' : 'false' ?>">
+                        <span aria-hidden="true"><?= $unlockAll ? '🔓' : '🔒' ?></span>
+                        <span data-i18n="<?= $unlockAll ? 'unlock_all_off' : 'unlock_all_on' ?>"><?= $unlockAll ? 'Kilitleri geri kapat' : 'Tüm kilitleri aç' ?></span>
+                    </button>
+                </form>
+            <?php endif; ?>
             <?php if (!is_guest($me)): ?>
                 <a class="btn" href="notebook.php"><span aria-hidden="true">📒</span> <span data-i18n="nav_notebook">Kelime defteri</span></a>
             <?php endif; ?>
@@ -106,7 +121,7 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
                 <legend data-i18n="slot_<?= $slot ?>"><?= $slot ?></legend>
                 <div class="opts <?= in_array($slot, $colorSlots, true) ? 'swatches' : 'thumbs' ?>">
                 <?php foreach (AVATAR_CATALOG[$slot] as $item => $need):
-                    $locked = $need !== null && !$ach[$need]['unlocked'];
+                    $locked = $need !== null && !$itemAch[$need]['unlocked'];
                     $preview = array_merge($avatar, [$slot => $item]);
                 ?>
                     <label class="opt <?= $locked ? 'locked' : '' ?>" <?= $locked ? 'data-need="' . e($need) . '"' : '' ?> data-i18n-title="item_<?= $slot ?>_<?= $item ?>">
@@ -127,7 +142,7 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
                 <legend data-i18n="slot_title">Unvan</legend>
                 <select name="avatar[title]">
                     <?php foreach (AVATAR_CATALOG['title'] as $item => $need):
-                        $locked = $need !== null && !$ach[$need]['unlocked']; ?>
+                        $locked = $need !== null && !$itemAch[$need]['unlocked']; ?>
                         <option value="<?= e($item) ?>" <?= $avatar['title'] === $item ? 'selected' : '' ?> <?= $locked ? 'disabled' : '' ?>
                                 data-i18n="title_<?= e($item) ?>"><?= e($item) ?></option>
                     <?php endforeach; ?>
@@ -162,6 +177,9 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
 
 <section class="card">
     <h2 data-i18n="rewards">Ödüller</h2>
+    <?php if ($unlockAll && $isMe): ?>
+        <p class="badge accent" data-i18n="unlock_all_note">Admin modu: tüm avatar parçaları açık. Başarım ilerlemen gerçek değerleri gösterir.</p>
+    <?php endif; ?>
     <p class="muted" data-i18n="rewards_hint">Seriler günlük oyunlardan sayılır; diğer ödüller günlük, sınırsız ve meydan okuma oyunlarından kazanılır.</p>
     <?php
     $levelOrder = ['easy' => 0, 'medium' => 1, 'hard' => 2];

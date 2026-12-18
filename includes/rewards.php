@@ -248,6 +248,25 @@ function save_avatar(string $username, array $avatar): void
     write_json('users.json', $users);
 }
 
+function unlocks_all(array $user): bool
+{
+    return ($user['role'] ?? '') === 'admin' && !empty($user['unlock_all']);
+}
+
+function set_unlock_all(string $username, bool $on): void
+{
+    update_user($username, ['unlock_all' => $on]);
+}
+
+function with_all_unlocked(array $achievements): array
+{
+    foreach ($achievements as &$a) {
+        $a['unlocked'] = true;
+    }
+    unset($a);
+    return $achievements;
+}
+
 function avatar_tag(array $avatar, int $size, string $mood = ''): string
 {
     $json = e(json_encode($avatar));

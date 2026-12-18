@@ -970,3 +970,4 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .pw-toggle:hover, .pw-toggle:focus-visible { opacity: 1; background: var(--surface-2); }
 .pw-toggle[aria-pressed="true"] { color: var(--accent); opacity: 1; }
 input::-ms-reveal, input::-ms-clear { display: none; }
+.inline-form { display: inline; margin: 0; }

@@ -416,6 +416,11 @@ const I18N = {
     item_hat_wizard: "Büyücü şapkası",
     item_glasses_monocle: "Monokl",
     item_glasses_stars: "Yıldız gözlük",
+    unlock_all_on: "Tüm kilitleri aç",
+    unlock_all_off: "Kilitleri geri kapat",
+    unlock_all_note: "Admin modu: tüm avatar parçaları açık. Başarım ilerlemen gerçek değerleri gösterir.",
+    msg_unlock_all_on: "Tüm kilitler açıldı. Bütün avatar parçalarını kullanabilirsin.",
+    msg_unlock_all_off: "Kilitler geri kapandı. Takılı parçaların kalır, kaydedince kilitli olanlar sıfırlanır.",
   },
 
   en: {
@@ -835,6 +840,11 @@ const I18N = {
     item_hat_wizard: "Wizard hat",
     item_glasses_monocle: "Monocle",
     item_glasses_stars: "Star glasses",
+    unlock_all_on: "Unlock everything",
+    unlock_all_off: "Lock items again",
+    unlock_all_note: "Admin mode: every avatar item is unlocked. Achievement progress still shows your real values.",
+    msg_unlock_all_on: "Everything is unlocked. You can use every avatar item.",
+    msg_unlock_all_off: "Items are locked again. What you wear stays; locked items reset when you save.",
   },
 };
 
