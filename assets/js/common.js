@@ -33,6 +33,7 @@
     granite: ['#26292c', '#5f9a64', '#5d8aa8'],
     chill:   ['#262624', '#7fa86a', '#d97757'],
     ruby:    ['#24161a', '#4fae8a', '#d65d6e'],
+    forest:  ['#1b2420', '#5f9a6c', '#c4a253'],
   };
   const swatch = theme => '<span class="theme-swatch" aria-hidden="true">' +
     (THEME_COLORS[theme] || THEME_COLORS.classic).map(c => `<i style="background:${c}"></i>`).join('') + '</span>';

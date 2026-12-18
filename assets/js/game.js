@@ -21,6 +21,7 @@
 
   let state = null;
   let revealed = false;
+  const REVEAL_STEP = 140;
   let current = '';
   let busy = false;
 
@@ -151,7 +152,7 @@
       }
       render(true);
       if (state.status !== 'playing') {
-        setTimeout(openResult, state.length * 250 + 500);
+        setTimeout(openResult, state.length * REVEAL_STEP + 450);
       }
     } catch (err) {
       showToast(WN.t('err_network'));
@@ -200,7 +201,7 @@
           tile.classList.add('filled', done.marks[c]);
           if (animateLast && r === state.rows.length - 1) {
             tile.classList.add('reveal');
-            tile.style.animationDelay = (c * 250) + 'ms';
+            tile.style.animationDelay = (c * REVEAL_STEP) + 'ms';
           }
         }
         row.appendChild(tile);
@@ -341,18 +342,25 @@
     if (def.audio) $('playAudio').addEventListener('click', () => new Audio(def.audio).play().catch(() => {}));
   }
 
+  const pendingDefs = {};
+
+  function fetchDefinition(lang, word) {
+    const key = lang + ':' + word;
+    if (key in definitions) return Promise.resolve(definitions[key]);
+    pendingDefs[key] ??= fetch(`api/define.php?lang=${lang}&word=${encodeURIComponent(word)}`)
+      .then(res => res.json())
+      .then(data => data.ok ? data.definition : null)
+      .catch(() => null)
+      .then(def => { definitions[key] = def; delete pendingDefs[key]; return def; });
+    return pendingDefs[key];
+  }
+
   async function loadDefinition() {
     const key = state.lang + ':' + state.answer;
     if (key in definitions) return renderDefinition(definitions[key]);
     $('definitionBox').innerHTML = `<p class="muted">${esc(WN.t('def_loading'))}</p>`;
-    try {
-      const res = await fetch(`api/define.php?lang=${state.lang}&word=${encodeURIComponent(state.answer)}`);
-      const data = await res.json();
-      definitions[key] = data.ok ? data.definition : null;
-    } catch (e) {
-      definitions[key] = null;
-    }
-    if (dialog.open) renderDefinition(definitions[key]);
+    const def = await fetchDefinition(state.lang, state.answer);
+    if (dialog.open && key === state.lang + ':' + state.answer) renderDefinition(def);
   }
 
   const noteBtn = $('noteBtn');
@@ -367,13 +375,14 @@
 
   async function addToNotebook() {
     const word = state.answer;
-    const key = state.lang + ':' + word;
-    const def = definitions[key];
+    const lang = state.lang;
+    const key = lang + ':' + word;
+    setNoteButton('note_adding', true);
+    const def = await fetchDefinition(lang, word);
     if (!def || !def.found) {
-      location.href = 'notebook.php?lang=' + state.lang + '&word=' + encodeURIComponent(word);
+      location.href = 'notebook.php?lang=' + lang + '&word=' + encodeURIComponent(word);
       return;
     }
-    setNoteButton('note_adding', true);
     let result = 'err_network';
     try {
       const res = await fetch('api/notebook.php', {
@@ -382,7 +391,7 @@
           'Content-Type': 'application/json',
           'X-CSRF': document.querySelector('meta[name="csrf"]').content,
         },
-        body: JSON.stringify({ word, lang: state.lang, meaning: [...def.meanings[0].text].slice(0, 200).join('') }),
+        body: JSON.stringify({ word, lang, meaning: [...def.meanings[0].text].slice(0, 200).join('') }),
       });
       const data = await res.json();
       result = data.ok ? 'note_added' : data.error;
@@ -411,8 +420,8 @@
     if (state.mode === 'challenge') series.href = 'challenge.php?id=' + encodeURIComponent(state.challenge);
     if (!dialog.open) dialog.showModal();
     const noted = noteResults[state.lang + ':' + state.answer];
-    setNoteButton('note_add_btn', true);
-    loadDefinition().then(() => setNoteButton(noted || 'note_add_btn', !!noted));
+    setNoteButton(noted || 'note_add_btn', !!noted);
+    loadDefinition();
   }
 
   async function copy(text) {

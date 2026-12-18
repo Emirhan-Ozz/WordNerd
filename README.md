@@ -19,7 +19,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Canlı meydan okuma:** rakibin tahtası renklerle, o an yazdığı harf sayısı da dolu kutularla canlı görünür (harfler gizli).
 - **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
 - **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
-- **Arayüz:** 6 tema, Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
+- **Arayüz:** 7 tema, Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
 
 ## Kurulum (XAMPP)
 
@@ -354,7 +354,7 @@ WordNerd/
 │   ├── backups/         Sunucudaki otomatik yedekler
 │   └── words/words_{tr|en}_5.json
 └── assets/
-    ├── css/style.css    6 tema: Classic, Aqua, Neon, Granite, Chill, Ruby
+    ├── css/style.css    7 tema: Classic, Aqua, Neon, Granite, Chill, Ruby, Forest (Orman)
     └── js/
         ├── i18n.js      TR/EN arayüz çevirileri
         ├── common.js    Tema, arayüz dili, filtre hafızası (localStorage)
