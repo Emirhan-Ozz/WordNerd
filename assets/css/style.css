@@ -1607,18 +1607,12 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 
 /* Toprak: canyon mesas along the bottom and tumbleweeds rolling by */
-[data-theme="chill"] .theme-fx::before, [data-theme="chill"] .theme-fx::after { display: block; left: 0; right: 0; bottom: 0; }
-[data-theme="chill"] .theme-fx::before {
-    height: min(28vh, 230px);
-    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 30%, var(--bg)), color-mix(in srgb, var(--accent) 42%, var(--bg)));
-    -webkit-mask: url("../img/fx-canyon-back.svg") repeat-x 0 100% / auto 100%; mask: url("../img/fx-canyon-back.svg") repeat-x 0 100% / auto 100%;
-    opacity: .75;
+[data-theme="chill"] .theme-fx::before, [data-theme="chill"] .theme-fx::after, [data-theme="chill"] .theme-fx i:nth-child(4) {
+    display: block; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-position: 0 100%; background-size: auto 100%;
 }
-[data-theme="chill"] .theme-fx::after {
-    height: min(19vh, 150px);
-    background: color-mix(in srgb, var(--accent) 22%, var(--bg-bottom));
-    -webkit-mask: url("../img/fx-canyon.svg") repeat-x 340px 100% / auto 100%; mask: url("../img/fx-canyon.svg") repeat-x 340px 100% / auto 100%;
-}
+[data-theme="chill"] .theme-fx i:nth-child(4) { height: min(34vh, 280px); background-image: url("../img/fx-canyon-far.svg"); background-position: 420px 100%; opacity: .42; }
+[data-theme="chill"] .theme-fx::before { height: min(27vh, 225px); background-image: url("../img/fx-canyon-back.svg"); opacity: .62; }
+[data-theme="chill"] .theme-fx::after { height: min(19vh, 160px); background-image: url("../img/fx-canyon.svg"); background-position: 260px 100%; opacity: .85; }
 [data-theme="chill"] .theme-fx i:nth-child(-n+2) {
     display: block; z-index: 1; left: 0; bottom: 1.2vh; width: 46px; height: 46px; background-image: url("../img/fx-tumbleweed.svg");
     animation: tw-roll 14s linear infinite, tw-spin 14s linear infinite, tw-bounce .85s cubic-bezier(.4, 0, .6, 1) infinite;
