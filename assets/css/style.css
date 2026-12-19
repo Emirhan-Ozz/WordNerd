@@ -24,6 +24,31 @@
     --shadow: 0 4px 16px rgba(0, 0, 0, .07);
 }
 
+[data-theme="classic-dark"] {
+    --bg: #121213;
+    --bg-top: #18191b;
+    --bg-bottom: #0d0d0e;
+    --glow: rgba(83, 141, 78, .14);
+    --topbar-bg: rgba(18, 18, 19, .88);
+    --surface: #1a1a1b;
+    --surface-2: #232325;
+    --text: #f2f2f2;
+    --muted: #9a9ca0;
+    --border: #3a3a3c;
+    --tile-border: #3a3a3c;
+    --tile-active: #565758;
+    --correct: #538d4e;
+    --present: #b59f3b;
+    --absent: #3a3a3c;
+    --correct-glow: rgba(83, 141, 78, .3);
+    --present-glow: transparent;
+    --on-color: #ffffff;
+    --key: #818384;
+    --key-text: #ffffff;
+    --accent: #538d4e;
+    --shadow: 0 4px 16px rgba(0, 0, 0, .35);
+}
+
 [data-theme="aqua"] {
     --bg: #032c4d;
     --bg-top: #06497a;
@@ -252,7 +277,7 @@ html[data-colorblind="on"][data-theme="classic"] {
 
 * { box-sizing: border-box; }
 html { color-scheme: light; background-color: var(--bg-bottom); }
-[data-theme="aqua"], [data-theme="neon"], [data-theme="granite"], [data-theme="chill"], [data-theme="ruby"], [data-theme="forest"], [data-theme="amethyst"], [data-theme="retro"], [data-theme="gold"] { color-scheme: dark; --danger: #f2716b; }
+[data-theme="classic-dark"], [data-theme="aqua"], [data-theme="neon"], [data-theme="granite"], [data-theme="chill"], [data-theme="ruby"], [data-theme="forest"], [data-theme="amethyst"], [data-theme="retro"], [data-theme="gold"] { color-scheme: dark; --danger: #f2716b; }
 
 body {
     margin: 0;
@@ -352,7 +377,7 @@ html.fade-colors, html.fade-colors * {
 .btn.small { min-height: 34px; padding: 4px 12px; font-size: .9rem; }
 
 .page { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; flex: 1; }
-.footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 16px; }
+.footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 26px 16px 10px; }
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -1293,23 +1318,22 @@ input::-ms-reveal, input::-ms-clear { display: none; }
     content: ""; position: fixed; z-index: -1; pointer-events: none; will-change: transform;
 }
 
-/* Okyanus: two waves rolling in at the bottom */
-[data-theme="aqua"] body::before, [data-theme="aqua"] body::after {
-    left: 0; right: -400px; bottom: -6px;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C50 15 75 15 100 30 S150 55 200 40 S260 10 300 30 S360 60 400 40 V80 H0Z'/%3E%3C/svg%3E") repeat-x 0 100% / 400px 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C50 15 75 15 100 30 S150 55 200 40 S260 10 300 30 S360 60 400 40 V80 H0Z'/%3E%3C/svg%3E") repeat-x 0 100% / 400px 100%;
-}
+/* Okyanus: three layers of waves in the theme colours, rolling and swelling */
+[data-theme="aqua"] body::before, [data-theme="aqua"] body::after { left: 0; bottom: -4px; }
 [data-theme="aqua"] body::before {
-    height: 96px;
-    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 9%, transparent));
-    animation: aqua-wave 9s ease-in-out infinite;
+    height: 150px; right: -520px;
+    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 16%, var(--bg-bottom)), color-mix(in srgb, var(--accent) 24%, var(--bg)));
+    -webkit-mask: url("../img/fx-wave.svg") repeat-x 0 100% / 520px 100%; mask: url("../img/fx-wave.svg") repeat-x 0 100% / 520px 100%;
+    opacity: .7; animation: aqua-swell 13s ease-in-out infinite;
 }
 [data-theme="aqua"] body::after {
-    height: 70px; right: -400px;
-    background: linear-gradient(to top, color-mix(in srgb, var(--correct) 30%, transparent), color-mix(in srgb, var(--correct) 10%, transparent));
-    animation: aqua-wave2 6.5s ease-in-out infinite;
+    height: 108px; right: -380px;
+    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 22%, var(--bg-bottom)), color-mix(in srgb, var(--accent) 38%, var(--bg)));
+    -webkit-mask: url("../img/fx-wave.svg") repeat-x 120px 100% / 380px 100%; mask: url("../img/fx-wave.svg") repeat-x 120px 100% / 380px 100%;
+    opacity: .85; animation: aqua-swell2 8.5s ease-in-out infinite;
 }
-@keyframes aqua-wave { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-200px, 10px, 0); } 100% { transform: translate3d(-400px, 0, 0); } }
-@keyframes aqua-wave2 { 0% { transform: translate3d(-400px, 4px, 0); } 50% { transform: translate3d(-200px, -6px, 0) scaleY(1.12); } 100% { transform: translate3d(0, 4px, 0); } }
+@keyframes aqua-swell { 0% { transform: translate3d(0, 6px, 0) scaleY(.94); } 50% { transform: translate3d(-260px, -6px, 0) scaleY(1.08); } 100% { transform: translate3d(-520px, 6px, 0) scaleY(.94); } }
+@keyframes aqua-swell2 { 0% { transform: translate3d(-380px, -4px, 0) scaleY(1.06); } 50% { transform: translate3d(-190px, 7px, 0) scaleY(.92); } 100% { transform: translate3d(0, -4px, 0) scaleY(1.06); } }
 
 /* Orman: two rows of pines swaying in the wind */
 [data-theme="forest"] body::before, [data-theme="forest"] body::after {
@@ -1426,7 +1450,8 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 /* Theme scenery: extra layers that some themes draw behind the page */
 .theme-fx { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 [data-theme="retro"] .theme-fx, [data-theme="neon"] .theme-fx, [data-theme="amethyst"] .theme-fx,
-[data-theme="granite"] .theme-fx, [data-theme="forest"] .theme-fx, [data-theme="gold"] .theme-fx { display: block; }
+[data-theme="granite"] .theme-fx, [data-theme="forest"] .theme-fx, [data-theme="gold"] .theme-fx,
+[data-theme="chill"] .theme-fx, [data-theme="aqua"] .theme-fx { display: block; }
 .theme-fx::before, .theme-fx::after, .theme-fx i { content: ""; position: absolute; display: none; background-repeat: no-repeat; background-size: contain; will-change: transform; }
 
 /* Retro Dalga: a neon sports car speeding by, leaving a blue light trail */
@@ -1533,6 +1558,81 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 @keyframes breeze { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 60%, 100% { transform: translateX(300vw); opacity: 0; } }
 
+/* Okyanus: front wave with foam, shimmering ripples, gulls overhead (fish are added by themefx.js) */
+[data-theme="aqua"] .theme-fx::before {
+    display: block; left: 0; right: -300px; bottom: -4px; height: 76px;
+    background:
+        linear-gradient(to top, color-mix(in srgb, var(--accent) 30%, var(--bg-bottom)), color-mix(in srgb, var(--accent) 52%, var(--bg)) 85%, color-mix(in srgb, var(--accent) 70%, #fff));
+    -webkit-mask: url("../img/fx-wave.svg") repeat-x 60px 100% / 300px 100%; mask: url("../img/fx-wave.svg") repeat-x 60px 100% / 300px 100%;
+    animation: aqua-front 5.5s ease-in-out infinite;
+}
+@keyframes aqua-front { 0% { transform: translate3d(0, 3px, 0); } 30% { transform: translate3d(-110px, -5px, 0) scaleY(1.1); } 60% { transform: translate3d(-200px, 2px, 0); } 100% { transform: translate3d(-300px, 3px, 0); } }
+[data-theme="aqua"] .theme-fx::after {
+    display: block; left: -140px; right: -140px; bottom: 0; height: 140px;
+    background:
+        radial-gradient(ellipse 13px 1.3px at 50% 50%, color-mix(in srgb, var(--accent) 45%, #fff), transparent) 0 0 / 70px 17px,
+        radial-gradient(ellipse 9px 1px at 50% 50%, color-mix(in srgb, var(--accent) 35%, #fff), transparent) 35px 8px / 70px 17px,
+        radial-gradient(ellipse 18px 1.4px at 50% 50%, color-mix(in srgb, var(--accent) 40%, #fff), transparent) 20px 4px / 140px 29px;
+    -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 95%); mask-image: linear-gradient(to top, #000 15%, transparent 95%);
+    opacity: .22; animation: ripples 6s linear infinite;
+}
+@keyframes ripples { 0% { transform: translate3d(0, 0, 0); opacity: .16; } 50% { transform: translate3d(70px, 2px, 0); opacity: .34; } 100% { transform: translate3d(140px, 0, 0); opacity: .16; } }
+[data-theme="aqua"] .theme-fx i:nth-child(-n+3) {
+    display: block; top: 12vh; left: 0; width: 34px; height: 16px;
+    background: none; color: color-mix(in srgb, var(--text) 85%, var(--accent));
+    animation: gull-fly 26s linear infinite;
+}
+[data-theme="aqua"] .theme-fx i:nth-child(-n+3)::before {
+    content: ""; position: absolute; inset: 0; background: currentColor;
+    -webkit-mask: url("../img/fx-gull.svg") center / contain no-repeat; mask: url("../img/fx-gull.svg") center / contain no-repeat;
+    transform-origin: 50% 40%; animation: gull-flap .55s ease-in-out infinite alternate;
+}
+[data-theme="aqua"] .theme-fx i:nth-child(2) { top: 7vh; width: 24px; height: 11px; opacity: .7; animation-duration: 34s; animation-delay: -12s; }
+[data-theme="aqua"] .theme-fx i:nth-child(3) { top: 17vh; width: 20px; height: 9px; opacity: .55; animation-duration: 40s; animation-delay: -27s; animation-direction: reverse; }
+[data-theme="aqua"] .theme-fx i:nth-child(2)::before { animation-duration: .45s; }
+[data-theme="aqua"] .theme-fx i:nth-child(3)::before { animation-duration: .4s; }
+@keyframes gull-fly {
+    0% { translate: -60px 0; } 25% { translate: 25vw -18px; } 50% { translate: 50vw 10px; } 75% { translate: 75vw -12px; } 100% { translate: calc(100vw + 60px) 4px; }
+}
+@keyframes gull-flap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+.fx-fish, .fx-splash, .fx-gull { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.fx-fish { width: 30px; height: 14px; color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.fx-fish svg, .fx-gull svg { display: block; width: 100%; height: 100%; }
+.fx-gull { width: 44px; height: 22px; color: color-mix(in srgb, var(--text) 90%, var(--accent)); }
+.fx-gull svg { animation: gull-flap .3s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+.fx-splash {
+    width: 34px; height: 18px; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--accent) 50%, #fff); border-bottom: 0;
+    opacity: 0;
+}
+
+/* Toprak: canyon mesas along the bottom and tumbleweeds rolling by */
+[data-theme="chill"] .theme-fx::before, [data-theme="chill"] .theme-fx::after { display: block; left: 0; right: 0; bottom: 0; }
+[data-theme="chill"] .theme-fx::before {
+    height: min(28vh, 230px);
+    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 30%, var(--bg)), color-mix(in srgb, var(--accent) 42%, var(--bg)));
+    -webkit-mask: url("../img/fx-canyon-back.svg") repeat-x 0 100% / auto 100%; mask: url("../img/fx-canyon-back.svg") repeat-x 0 100% / auto 100%;
+    opacity: .75;
+}
+[data-theme="chill"] .theme-fx::after {
+    height: min(19vh, 150px);
+    background: color-mix(in srgb, var(--accent) 22%, var(--bg-bottom));
+    -webkit-mask: url("../img/fx-canyon.svg") repeat-x 340px 100% / auto 100%; mask: url("../img/fx-canyon.svg") repeat-x 340px 100% / auto 100%;
+}
+[data-theme="chill"] .theme-fx i:nth-child(-n+2) {
+    display: block; z-index: 1; left: 0; bottom: 1.2vh; width: 46px; height: 46px; background-image: url("../img/fx-tumbleweed.svg");
+    animation: tw-roll 14s linear infinite, tw-spin 14s linear infinite, tw-bounce .85s cubic-bezier(.4, 0, .6, 1) infinite;
+}
+[data-theme="chill"] .theme-fx i:nth-child(2) { width: 30px; height: 30px; bottom: .6vh; opacity: .8; animation-delay: -6s, -6s, -.3s; animation-duration: 19s, 19s, .7s; }
+[data-theme="chill"] .theme-fx i:nth-child(3) {
+    display: block; left: 0; bottom: 0; width: 160px; height: 46px;
+    background: radial-gradient(ellipse at 70% 80%, color-mix(in srgb, var(--present) 30%, transparent), transparent 70%);
+    filter: blur(4px); animation: tw-roll 14s linear infinite; translate: -60px 0;
+}
+@keyframes tw-roll { 0% { translate: -80px 0; } 60%, 100% { translate: calc(100vw + 80px) 0; } }
+@keyframes tw-spin { 0% { rotate: 0deg; } 60%, 100% { rotate: 1260deg; } }
+@keyframes tw-bounce { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-28px); } }
+
 /* Altın: slowly falling spinning coins, rising gold dust and twinkling stars */
 [data-theme="gold"] .theme-fx i:nth-child(-n+6) {
     display: block; top: -60px; width: 22px; height: 22px; background-image: url("../img/fx-coin.svg");
@@ -1633,6 +1733,11 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .nerdy[data-anim="cheer"] { --n: 36; --n1: 35; --d: 1.5s; --it: infinite; }
 .nerdy[data-anim="cheer"] b { background-image: url("../img/nerdy/cheer.webp"); }
 .nerdy[data-anim="cheer"] i { -webkit-mask-image: url("../img/nerdy/cheer-mask.webp"); mask-image: url("../img/nerdy/cheer-mask.webp"); }
+.nerdy[data-anim="flick"] b { animation-timing-function: steps(72, jump-none); }
+.nerdy[data-anim="flick"] i { animation-timing-function: steps(72, jump-none), ease-in-out, ease-in-out; }
+.nerdy[data-anim="flick"] { --n: 72; --n1: 71; --d: 3s; --it: infinite; }
+.nerdy[data-anim="flick"] b { background-image: url("../img/nerdy/flick.webp"); }
+.nerdy[data-anim="flick"] i { -webkit-mask-image: url("../img/nerdy/flick-mask.webp"); mask-image: url("../img/nerdy/flick-mask.webp"); }
 .nerdy[data-anim="sad"] b { animation-timing-function: steps(48, jump-none); }
 .nerdy[data-anim="sad"] i { animation-timing-function: steps(48, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="sad"] { --n: 48; --n1: 47; --d: 2.0s; --it: infinite; }
@@ -1640,15 +1745,12 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .nerdy[data-anim="sad"] i { -webkit-mask-image: url("../img/nerdy/sad-mask.webp"); mask-image: url("../img/nerdy/sad-mask.webp"); }
 
 .brand { display: inline-flex; align-items: center; gap: 6px; }
-.brand-nerdy { width: 40px; margin: -6px 0 -4px; }
+.brand-nerdy { width: 44px; margin: -8px 0 -6px; }
 .brand-nerdy::after { display: none; }
-.brand-nerdy b { animation-play-state: paused; }
-.brand-nerdy i { animation-play-state: paused, running, running; }
-.brand:hover .brand-nerdy b, .brand:hover .brand-nerdy i { animation-play-state: running; }
 
 .about-side { position: relative; }
 .about-title { display: flex; align-items: flex-end; gap: 6px; }
-.about-nerdy { width: 86px; margin: -46px 0 -10px; }
+.about-nerdy { width: 96px; margin: -52px 0 -12px; }
 
 .board-wrap { position: relative; }
 .game-nerdy {
@@ -1694,3 +1796,24 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 [data-theme="forest"] .theme-fx i:nth-child(9) { top: 47vh; width: 11px; height: 11px; animation-duration: 26s; animation-delay: -20s; opacity: .35; }
 [data-theme="forest"] .theme-fx i:nth-child(10) { top: 39vh; width: 19px; height: 19px; animation-duration: 16s; animation-delay: -4.5s; background: color-mix(in srgb, var(--present) 60%, var(--accent)); }
+
+/* Letter tile that Nerdy flicks into the air (only in the "flick" animation) */
+.nerdy { container-type: inline-size; }
+.nerdy-tile {
+    display: none; position: absolute; left: 50%; top: 44%; width: 17%; aspect-ratio: 1; z-index: 2;
+    place-items: center; border-radius: 12%; font-style: normal; font-weight: 900; font-size: 11.5cqw; line-height: 1;
+    color: #fff; background: var(--correct); box-shadow: 0 0 0 .6cqw rgba(255, 255, 255, .25), 0 1.5cqw 3cqw rgba(0, 0, 0, .3);
+    pointer-events: none;
+}
+.nerdy-tile[data-tone="present"] { background: var(--present); }
+.nerdy[data-anim="flick"].ready .nerdy-tile { display: grid; animation: nerdy-tile 3s linear infinite; }
+@keyframes nerdy-tile {
+    0%, 31% { transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    52% { transform: translate(-20%, -380%) rotate(380deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+    74% { transform: translate(0, 0) rotate(720deg); }
+    79% { transform: translate(0, 20%) rotate(720deg); }
+    86%, 100% { transform: translate(0, 0) rotate(720deg); }
+}
+@media (prefers-reduced-motion: reduce) { .nerdy-tile { animation: none !important; } }
+[data-theme="aqua"] body::before { z-index: -3; }
+[data-theme="aqua"] body::after { z-index: -2; }

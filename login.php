@@ -28,7 +28,7 @@ page_header('login_title', 'Giriş yap');
 ?>
 <div class="auth-layout">
 <section class="card about about-side">
-    <?php about_intro(nerdy_tag('wave', 'about-nerdy')); ?>
+    <?php about_intro(nerdy_tag('flick', 'about-nerdy')); ?>
 </section>
 <section class="card auth">
     <nav class="tabs login-tabs">

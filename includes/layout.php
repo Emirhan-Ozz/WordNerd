@@ -8,7 +8,7 @@ function asset_url(string $path): string
 function nerdy_tag(string $anim = 'idle', string $class = '', string $id = ''): string
 {
     return '<span class="nerdy ' . e($class) . '"' . ($id !== '' ? ' id="' . e($id) . '"' : '')
-        . ' data-anim="' . e($anim) . '" aria-hidden="true"><b></b><i></i></span>';
+        . ' data-anim="' . e($anim) . '" aria-hidden="true"><b></b><i></i><em class="nerdy-tile"></em></span>';
 }
 
 function page_header(string $titleKey, string $titleTr, string $active = ''): void
@@ -53,7 +53,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 <body>
 <div class="theme-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <header class="topbar">
-    <a class="brand" href="index.php"><?= nerdy_tag('idle', 'brand-nerdy') ?><span class="brand-text">Word<span>Nerd</span></span></a>
+    <a class="brand" href="index.php"><?= nerdy_tag('flick', 'brand-nerdy') ?><span class="brand-text">Word<span>Nerd</span></span></a>
 
     <?php if ($user !== null): ?>
     <nav class="nav">
@@ -72,6 +72,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     <div class="tools">
         <select id="themeSelect" title="Tema" data-i18n-title="theme">
             <option value="classic" data-i18n="theme_classic">Klasik</option>
+            <option value="classic-dark" data-i18n="theme_classic_dark">Klasik Koyu</option>
             <option value="aqua" data-i18n="theme_aqua">Okyanus</option>
             <option value="neon" data-i18n="theme_neon">Neon</option>
             <option value="granite" data-i18n="theme_granite">Granit</option>
@@ -144,7 +145,7 @@ function page_footer(array $scripts = []): void
     <a class="admin-fab-btn" href="admin.php" title="Yönetim paneli" data-i18n-title="admin_title"><span aria-hidden="true">🛠️</span> <span data-i18n="nav_admin">Yönetim</span></a>
 </nav>
 <?php endif; ?>
-<?php foreach (array_merge(['assets/js/i18n.js', 'assets/js/common.js', 'assets/js/avatar.js', 'assets/js/suggest.js'], $scripts) as $src): ?>
+<?php foreach (array_merge(['assets/js/i18n.js', 'assets/js/common.js', 'assets/js/avatar.js', 'assets/js/suggest.js', 'assets/js/themefx.js'], $scripts) as $src): ?>
 <script src="<?= e(asset_url($src)) ?>"></script>
 <?php endforeach; ?>
 </body>

@@ -29,7 +29,7 @@ DEFAULT = {
     'blink': 0.0, 'look': (0.0, 0.0), 'brow_z': 0.0, 'brow_tilt': 0.12,
     'mouth': 'smile', 'smile': 1.0, 'open': 0.0,
     'hand_l': (-1.35, -0.05, 0.85), 'hand_r': (1.35, -0.05, 0.85),
-    'feet_lift': 0.0,
+    'feet_lift': 0.0, 'wink': 0.0, 'thumb': 0.0, 'akimbo': 0.0,
 }
 
 
@@ -54,8 +54,8 @@ def build(p, body='#ffffff'):
     # eyes
     ez = BODY_Z + 0.28
     lx, lz = p['look']
-    open_f = max(0.06, 1 - p['blink'])
     for s in (-1, 1):
+        open_f = max(0.06, 1 - max(p['blink'], p['wink'] if s == 1 else 0.0))
         w = N.sphere((s * 0.4, FRONT + 0.02, ez), 0.27, scale=(1, 0.45, 1.08 * open_f))
         add(w, M['white'])
         if open_f > 0.35:
@@ -64,10 +64,13 @@ def build(p, body='#ffffff'):
             sh = N.sphere((s * 0.4 + 0.04 + lx, FRONT - 0.17, ez + 0.06 + lz), 0.04)
             add(sh, M['shine'])
         else:
-            lid = N.curve([(s * 0.4 - 0.24, FRONT - 0.06, ez), (s * 0.4, FRONT - 0.09, ez - 0.05), (s * 0.4 + 0.24, FRONT - 0.06, ez)], 0.03, 'Lid')
+            if p['wink'] and s == 1:
+                lid = N.curve([(s * 0.4 - 0.2, FRONT - 0.1, ez - 0.04), (s * 0.4, FRONT - 0.12, ez + 0.08), (s * 0.4 + 0.2, FRONT - 0.1, ez - 0.04)], 0.045, 'Lid')
+            else:
+                lid = N.curve([(s * 0.4 - 0.24, FRONT - 0.06, ez), (s * 0.4, FRONT - 0.09, ez - 0.05), (s * 0.4 + 0.24, FRONT - 0.06, ez)], 0.03, 'Lid')
             add(lid, M['pupil'], smooth=False)
         tilt = p['brow_tilt']
-        bz = ez + 0.42 + p['brow_z']
+        bz = ez + 0.42 + p['brow_z'] + (0.06 * p['wink'] if s == -1 else -0.03 * p['wink'])
         br = N.capsule((s * 0.4 - 0.15, FRONT - 0.02, bz + s * tilt * 0.15), (s * 0.4 + 0.15, FRONT - 0.02, bz - s * tilt * 0.15), 0.055)
         add(N.join(br, 'Brow'), M['rim'])
         c = N.sphere((s * 0.72, FRONT - 0.005, BODY_Z - 0.12), 0.14, scale=(1.1, 0.25, 0.7))
@@ -103,8 +106,13 @@ def build(p, body='#ffffff'):
         a = (s * (HALF - 0.02), 0, sh_z)
         h = p[key]
         mid = ((a[0] + h[0]) / 2 + s * 0.12, (a[1] + h[1]) / 2, (a[2] + h[2]) / 2 + (0.05 if h[2] < sh_z else -0.05))
+        if s == -1 and p['akimbo']:
+            mid = (a[0] - 0.42 * p['akimbo'], a[1], (a[2] + h[2]) / 2 - 0.05)
         add(N.curve([a, mid, h], 0.075, 'Arm'), M['limb'], smooth=False)
         add(N.sphere(h, 0.19, scale=(1, 0.9, 1)), M['glove'])
+        if s == 1 and p['thumb']:
+            th = N.join(N.capsule((h[0] - 0.04, h[1] - 0.05, h[2] + 0.08), (h[0] - 0.06, h[1] - 0.08, h[2] + 0.08 + 0.2 * p['thumb']), 0.065), 'Thumb')
+            add(th, M['glove'])
 
     # legs and shoes (feet stay on the ground unless the body jumps)
     fl = p['feet_lift']
@@ -235,6 +243,32 @@ def anim_sad(t):
     }
 
 
+R0 = (0.78, -1.12, 1.08)
+
+
+def anim_flick(t):
+    # leaning, looks at the viewer, winks, flicks a letter tile up with the thumb and catches it
+    sway = math.sin(t * 2 * math.pi)
+    wink = blink_at(t, 0.17, 0.07) * 1.4
+    hand = list(R0)
+    if 0.28 <= t < 0.45:  # flick: quick jerk up, then back down
+        k = (t - 0.28) / 0.17
+        hand[2] += 0.32 * math.sin(math.pi * min(1, k * 1.6)) if k < 0.625 else 0.0
+    if 0.66 <= t < 0.86:  # reach up to catch, then dip with the weight
+        k = (t - 0.66) / 0.2
+        hand[2] += 0.16 * math.sin(math.pi * k) - 0.08 * math.sin(math.pi * max(0, k - 0.4) / 0.6)
+    up = ease((t - 0.34) / 0.12) * (1 - ease((t - 0.58) / 0.14))
+    p = {
+        'tilt': -0.13 + 0.015 * sway, 'turn': 0.06, 'squash': 0.01 * sway,
+        'look': (0.03 * up, 0.08 * up), 'wink': min(1.0, wink), 'blink': blink_at(t, 0.93, 0.04),
+        'brow_z': 0.03 * up, 'smile': 1.0, 'thumb': 1.0, 'akimbo': 1.0,
+        'hand_r': tuple(hand), 'hand_l': (-0.98, -0.05, 0.95),
+    }
+    if 0.72 <= t < 0.9:
+        p.update({'mouth': 'grin', 'open': 0.35 * math.sin(math.pi * (t - 0.72) / 0.18)})
+    return p
+
+
 ANIMS = {
     'idle': (anim_idle, 48, True),
     'wave': (anim_wave, 36, True),
@@ -242,4 +276,5 @@ ANIMS = {
     'hop': (anim_hop, 18, False),
     'cheer': (anim_cheer, 36, True),
     'sad': (anim_sad, 48, True),
+    'flick': (anim_flick, 72, True),
 }

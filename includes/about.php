@@ -27,7 +27,7 @@ function about_intro(string $titleExtra = ''): void
         <li><b data-i18n="nav_leaderboard">Liderlik</b> · <span data-i18n="about_f_leaderboard">Günlük, sınırsız, meydan okuma ve zamanlı sıralamalar; 2 haftalık sezonlar ve ilk 3'e özel unvanlar.</span></li>
         <li><b data-i18n="rewards">Ödüller</b> · <span data-i18n="about_f_rewards">Kolay, orta ve zor başarımlarla açılan avatar parçaları ve unvanlar.</span></li>
         <li><b data-i18n="nav_notebook">Kelime defteri</b> · <span data-i18n="about_f_notebook">Öğrendiğin kelimeleri anlamlarıyla sakla.</span></li>
-        <li><b data-i18n="theme">Tema</b> · <span data-i18n="about_f_themes">10 tema, renk körü modu, Türkçe ve İngilizce arayüz.</span></li>
+        <li><b data-i18n="theme">Tema</b> · <span data-i18n="about_f_themes">11 tema, renk körü modu, Türkçe ve İngilizce arayüz.</span></li>
     </ul>
 
     <h3 data-i18n="about_dev_title">Geliştirici</h3>

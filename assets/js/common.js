@@ -10,7 +10,7 @@
   };
 
   // Nerdy: sprite-strip animations rendered in Blender (see design/nerdy).
-  const nerdyAnims = ['idle', 'wave', 'think', 'hop', 'cheer', 'sad'];
+  const nerdyAnims = ['idle', 'wave', 'think', 'hop', 'cheer', 'sad', 'flick'];
   const nerdyLoaded = {};
   function nerdyLoad(anim) {
     if (!nerdyLoaded[anim]) {
@@ -44,8 +44,20 @@
     if (!el || !el.classList.contains('nerdy') || e.target.tagName !== 'B') return;
     if (el.dataset.anim === 'hop') WN.nerdy(el, el.dataset.then || 'idle');
   });
+  // The letter tile Nerdy flicks up: a random letter (and tile colour) every round.
+  const nerdyLetters = { tr: 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ', en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' };
+  function nerdyTile(em) {
+    const abc = [...(nerdyLetters[document.documentElement.lang] || nerdyLetters.tr)];
+    em.textContent = abc[Math.floor(Math.random() * abc.length)];
+    em.dataset.tone = Math.random() < 0.6 ? 'correct' : 'present';
+  }
+  document.addEventListener('animationiteration', e => {
+    if (e.target.classList && e.target.classList.contains('nerdy-tile')) nerdyTile(e.target);
+  });
   document.querySelectorAll('.nerdy').forEach(el => {
     const anim = el.dataset.anim;
+    const em = el.querySelector('.nerdy-tile');
+    if (em) nerdyTile(em);
     nerdyLoad(anim).then(() => el.classList.add('ready'));
   });
 
@@ -68,6 +80,7 @@
 
   const THEME_COLORS = {
     classic: ['#f7f8f7', '#6aaa64', '#c9b458'],
+    'classic-dark': ['#121213', '#538d4e', '#b59f3b'],
     aqua:    ['#032c4d', '#14c8b4', '#ffaa52'],
     neon:    ['#0a0a14', '#00c97b', '#ff2bd6'],
     granite: ['#26292c', '#5f9a64', '#5d8aa8'],
