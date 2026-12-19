@@ -1053,3 +1053,13 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .countdown span.tick { animation: count-pop .9s ease-out both; }
 @keyframes count-pop { 0% { transform: scale(1.7); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(.85); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .countdown span.tick { animation: none; } }
+.timed-rules { list-style: none; padding: 0; margin: 10px auto 4px; display: grid; gap: 4px; width: fit-content; text-align: left; color: var(--muted); }
+.timed-streak { font-size: .95rem; font-weight: 600; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.timed-streak.hot { color: var(--text); border-color: var(--present); box-shadow: 0 0 10px color-mix(in srgb, var(--present) 35%, transparent); }
+.timed-clock { position: relative; }
+.timed-plus { position: absolute; right: -6px; top: -10px; font-size: 1rem; font-weight: 800; color: var(--correct); opacity: 0; pointer-events: none; }
+.timed-plus.show { animation: plus-rise 1.2s ease-out both; }
+@keyframes plus-rise { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-18px) scale(1); } }
+.board .clue-row .tile { opacity: .82; }
+#timedGame .board .clue-row + .row:not(.clue-row) { margin-top: 10px; }
+#timedGame .board { grid-template-rows: none; grid-auto-rows: auto; }

@@ -17,6 +17,9 @@ if (!is_array($in)) {
 }
 
 $run = $_SESSION['timed'] ?? null;
+if ($run !== null && ($run['v'] ?? 1) !== 2) {
+    $run = null;
+}
 
 switch ($in['action'] ?? '') {
     case 'start':

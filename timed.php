@@ -7,7 +7,13 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
 ?>
 <section class="card timed-intro" id="timedIntro">
     <h2 data-i18n="timed_title">Zamanlı mod</h2>
-    <p data-i18n="timed_desc">Süre bitene kadar olabildiğince çok kelime bil. Her kelime için 6 hakkın var; bilemezsen sıradaki kelimeye geçilir. 1 ve 2 dakikalık iki mod var ve ikisinin de ayrı liderlik tablosu var.</p>
+    <p data-i18n="timed_desc">Her kelimede tahtada 1 ya da 2 hazır tahmin seni bekler. Renklerine bakıp gizli kelimeyi bul; her kelime için 2 hakkın var. İlk hakta bilirsen süreye 10 saniye eklenir. Arka arkaya bildiğin kelimeler 1, 2, 3, 4, 5 puan getirir; bilemezsen seri baştan başlar.</p>
+    <ul class="timed-rules">
+        <li data-i18n="timed_rule_clue">🧩 1-2 hazır tahmin, en fazla 5 olası cevap bırakacak şekilde seçilir.</li>
+        <li data-i18n="timed_rule_tries">🎯 Kelime başına 2 hak; ilk hakta bilirsen +10 sn.</li>
+        <li data-i18n="timed_rule_streak">🔥 Seri puanı: 1 → 2 → 3 → 4 → 5 (en fazla 5).</li>
+        <li data-i18n="timed_rule_modes">⏱️ 1 ve 2 dakikalık iki mod, ayrı liderlik tabloları.</li>
+    </ul>
     <?php if ($guest): ?>
         <p class="muted small" data-i18n="timed_guest">Misafir olarak oynayabilirsin ama skorun liderliğe yazılmaz.</p>
     <?php else: ?>
@@ -34,8 +40,9 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
 
 <div id="timedGame" hidden>
     <div class="timed-bar">
-        <div class="timed-clock" id="timedClock" aria-live="off">1:00</div>
-        <div class="timed-score"><b id="timedSolved">0</b> <span data-i18n="timed_solved_label">kelime</span></div>
+        <div class="timed-clock" id="timedClock" aria-live="off"><span id="timedTime">1:00</span><span class="timed-plus" id="timedPlus" aria-hidden="true"></span></div>
+        <div class="timed-score"><b id="timedScore">0</b> <span data-i18n="timed_points_label">puan</span></div>
+        <div class="timed-streak" id="timedStreak"></div>
     </div>
     <p class="game-sub timed-last" id="timedLast" hidden></p>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -47,7 +54,8 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
 
 <dialog id="timedDialog" class="dialog">
     <h2 data-i18n="timed_over">Süre doldu!</h2>
-    <p class="timed-result"><b id="timedFinal">0</b> <span data-i18n="timed_words_solved">kelime bildin</span></p>
+    <p class="timed-result"><b id="timedFinal">0</b> <span data-i18n="timed_points_label">puan</span></p>
+    <p class="muted" id="timedSummary"></p>
     <p class="muted small" id="timedBestLine" hidden><span data-i18n="timed_your_best">En iyi skorların</span>: <b id="timedBest"></b></p>
     <ul class="timed-words" id="timedWords"></ul>
     <div class="dialog-actions">

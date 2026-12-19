@@ -9,7 +9,8 @@
   };
   const $ = id => document.getElementById(id);
   const intro = $('timedIntro'), game = $('timedGame'), board = $('board'), keyboard = $('keyboard');
-  const clock = $('timedClock'), solvedEl = $('timedSolved'), lastEl = $('timedLast'), toast = $('toast');
+  const clock = $('timedClock'), timeEl = $('timedTime'), scoreEl = $('timedScore'), streakEl = $('timedStreak');
+  const lastEl = $('timedLast'), toast = $('toast');
   const dialog = $('timedDialog');
 
   const stored = WN.store.get('wn_timed_settings', {});
@@ -66,7 +67,7 @@
     clearInterval(tick);
     const draw = () => {
       const left = endsAt - Date.now();
-      clock.textContent = fmt(left);
+      timeEl.textContent = fmt(left);
       clock.classList.toggle('low', left <= 10000);
       if (left <= 0) {
         clearInterval(tick);
@@ -77,20 +78,22 @@
     tick = setInterval(draw, 200);
   }
 
-  function renderBoard(rows, final = false) {
+  function renderBoard(clues, rows, final = false) {
     board.style.setProperty('--cols', state.length);
     board.innerHTML = '';
-    for (let r = 0; r < state.max; r++) {
+    const all = clues.map(r => Object.assign({ clue: true }, r)).concat(rows);
+    const total = clues.length + state.tries;
+    for (let r = 0; r < total; r++) {
       const row = document.createElement('div');
-      row.className = 'row';
-      const done = rows[r];
+      row.className = 'row' + (r < clues.length ? ' clue-row' : '');
+      const done = all[r];
       for (let c = 0; c < state.length; c++) {
         const tile = document.createElement('div');
         tile.className = 'tile';
         if (done) {
           tile.textContent = up([...done.word][c]);
           tile.classList.add('filled', done.marks[c]);
-          if (final && r === rows.length - 1) {
+          if (final && r === all.length - 1) {
             tile.classList.add('reveal');
             tile.style.animationDelay = (c * 90) + 'ms';
           }
@@ -102,7 +105,7 @@
   }
 
   function renderCurrentRow() {
-    const row = board.children[state.rows.length];
+    const row = board.children[state.clues.length + state.rows.length];
     if (!row) return;
     const letters = [...current];
     [...row.children].forEach((tile, i) => {
@@ -114,7 +117,7 @@
   function renderKeyboard() {
     const rank = { absent: 1, present: 2, correct: 3 };
     const best = {};
-    state.rows.forEach(r => [...r.word].forEach((ch, i) => {
+    state.clues.concat(state.rows).forEach(r => [...r.word].forEach((ch, i) => {
       const m = r.marks[i];
       if (!best[ch] || rank[m] > rank[best[ch]]) best[ch] = m;
     }));
@@ -144,15 +147,31 @@
     lastEl.textContent = '';
     const word = document.createElement('b');
     word.textContent = up(lastCompleted.answer);
-    lastEl.append(WN.t('timed_prev') + ': ', word, lastCompleted.won ? ' ✅' : ' ❌');
+    lastEl.append(WN.t('timed_prev') + ': ', word, lastCompleted.won ? ' ✅ +' + lastCompleted.points : ' ❌');
+  }
+
+  function renderStatus() {
+    scoreEl.textContent = state.score;
+    streakEl.textContent = state.streak > 0
+      ? WN.t('timed_streak', { n: state.streak, p: state.next })
+      : WN.t('timed_next_worth', { p: state.next });
+    streakEl.classList.toggle('hot', state.streak >= 2);
   }
 
   function render() {
-    solvedEl.textContent = state.solved;
-    renderBoard(state.rows);
+    renderBoard(state.clues, state.rows);
     renderCurrentRow();
     renderKeyboard();
     renderLast();
+    renderStatus();
+  }
+
+  function flashBonus(sec) {
+    const plus = $('timedPlus');
+    plus.textContent = '+' + sec;
+    plus.classList.remove('show');
+    void plus.offsetWidth;
+    plus.classList.add('show');
   }
 
   function apply(next, animate) {
@@ -164,19 +183,23 @@
       return;
     }
     if (state.completed) {
-      lastCompleted = state.completed;
-      const shown = state.completed.rows;
-      renderBoard(shown, animate);
-      solvedEl.textContent = state.solved;
+      const done = state.completed;
+      lastCompleted = done;
+      renderBoard(done.clues, done.rows, animate);
+      renderStatus();
       busy = true;
-      setTimeout(() => { busy = false; render(); }, animate ? 650 : 0);
-      if (state.completed.won) showToast('✓ ' + up(state.completed.answer), 900);
-      else showToast(WN.t('timed_missed', { w: up(state.completed.answer) }), 1300);
+      setTimeout(() => { busy = false; render(); }, animate ? 750 : 0);
+      if (done.won) {
+        showToast('✓ ' + up(done.answer) + ' · +' + done.points + ' ' + WN.t('timed_points_label'), 1100);
+        if (done.bonus) flashBonus(done.bonus);
+      } else {
+        showToast(WN.t('timed_missed', { w: up(done.answer) }), 1500);
+      }
       return;
     }
     render();
     if (animate) {
-      const row = board.children[state.rows.length - 1];
+      const row = board.children[state.clues.length + state.rows.length - 1];
       if (row) [...row.children].forEach((t, c) => { t.classList.add('reveal'); t.style.animationDelay = (c * 90) + 'ms'; });
     }
   }
@@ -258,7 +281,7 @@
   }
 
   function shake() {
-    const row = board.children[state ? state.rows.length : 0];
+    const row = board.children[state ? state.clues.length + state.rows.length : 0];
     if (!row) return;
     row.classList.remove('shake');
     void row.offsetWidth;
@@ -283,7 +306,8 @@
   });
 
   function showResult() {
-    $('timedFinal').textContent = state.solved;
+    $('timedFinal').textContent = state.score;
+    $('timedSummary').textContent = WN.t('timed_summary', { s: state.solved, w: state.words, b: state.bonus || 0 });
     const bestLine = $('timedBestLine');
     bestLine.hidden = state.best === null || state.best === undefined;
     if (!bestLine.hidden) $('timedBest').textContent = state.best;
@@ -293,7 +317,7 @@
     (state.done || []).forEach(d => {
       const li = document.createElement('li');
       li.className = d.won ? 'won' : 'lost';
-      li.textContent = (d.won ? '✅ ' : '❌ ') + up(d.answer) + (d.won ? ' · ' + d.attempts + '/' + state.max : '');
+      li.textContent = (d.won ? '✅ ' : '❌ ') + up(d.answer) + (d.won ? ' · +' + d.points : '');
       list.appendChild(li);
     });
     if (state.unfinished) {

@@ -1,36 +1,129 @@
 <?php
-const TIMED_GRACE = 2;
+const TIMED_GRACE     = 2;
+const TIMED_TRIES     = 2;
+const TIMED_BONUS     = 10;
+const TIMED_MAX_POINT = 5;
+const TIMED_MAX_CANDS = 5;
+const TIMED_FILE      = 'timed_v2.json';
 
-function timed_new_word(array $run): string
+function mark_code(array $guess, array $answer): string
+{
+    $n = count($answer);
+    $m = array_fill(0, $n, 'a');
+    $left = [];
+    for ($i = 0; $i < $n; $i++) {
+        if ($guess[$i] === $answer[$i]) {
+            $m[$i] = 'c';
+        } else {
+            $left[$answer[$i]] = ($left[$answer[$i]] ?? 0) + 1;
+        }
+    }
+    for ($i = 0; $i < $n; $i++) {
+        if ($m[$i] !== 'c' && !empty($left[$guess[$i]])) {
+            $m[$i] = 'p';
+            $left[$guess[$i]]--;
+        }
+    }
+    return implode('', $m);
+}
+
+function timed_candidates(array $clues, array $answer, array $words, int $limit): int
+{
+    $want = array_map(fn($c) => mark_code($c, $answer), $clues);
+    $count = 0;
+    foreach ($words as $w) {
+        foreach ($clues as $i => $c) {
+            if (mark_code($c, $w) !== $want[$i]) {
+                continue 2;
+            }
+        }
+        if (++$count >= $limit) {
+            break;
+        }
+    }
+    return $count;
+}
+
+function timed_clues(string $lang, string $answer): array
+{
+    static $cache = [];
+    $cache[$lang] ??= array_map('letters', load_words($lang)['answers']);
+    $words = $cache[$lang];
+    $ans = letters($answer);
+    $set = array_unique($ans);
+    $pool = array_values(array_filter($words, fn($w) => $w !== $ans && count(array_intersect(array_unique($w), $set)) >= 2));
+    if (count($pool) < 2) {
+        $pool = array_values(array_filter($words, fn($w) => $w !== $ans));
+    }
+
+    $best = null;
+    $bestCount = PHP_INT_MAX;
+    foreach ([random_int(1, 2), 2] as $k) {
+        for ($try = 0; $try < 150; $try++) {
+            $clues = [];
+            while (count($clues) < $k) {
+                $c = $pool[array_rand($pool)];
+                if (!in_array($c, $clues, true)) {
+                    $clues[] = $c;
+                }
+            }
+            $n = timed_candidates($clues, $ans, $words, TIMED_MAX_CANDS + 1);
+            if ($n <= TIMED_MAX_CANDS) {
+                $best = $clues;
+                break 2;
+            }
+            if ($n < $bestCount) {
+                $bestCount = $n;
+                $best = $clues;
+            }
+        }
+    }
+    return array_map(function ($c) use ($answer) {
+        $word = implode('', $c);
+        return ['word' => $word, 'marks' => evaluate_guess($word, $answer)];
+    }, $best);
+}
+
+function timed_next_word(array &$run): void
 {
     $used = array_column($run['done'], 'answer');
     $word = random_word($run['lang']);
     for ($try = 0; $try < 20 && in_array($word, $used, true); $try++) {
         $word = random_word($run['lang']);
     }
-    return $word;
+    $run['answer'] = $word;
+    $run['clues'] = timed_clues($run['lang'], $word);
+    $run['rows'] = [];
 }
 
 function timed_start(string $lang, int $minutes): array
 {
     $run = [
+        'v'       => 2,
         'lang'    => $lang,
         'minutes' => $minutes,
         'started' => microtime(true),
         'ends'    => microtime(true) + $minutes * 60,
-        'rows'    => [],
         'done'    => [],
         'guesses' => 0,
+        'score'   => 0,
+        'streak'  => 0,
+        'bonus'   => 0,
         'status'  => 'playing',
         'saved'   => false,
     ];
-    $run['answer'] = timed_new_word($run);
+    timed_next_word($run);
     return $run;
 }
 
 function timed_expired(array $run, int $grace = 0): bool
 {
     return microtime(true) > $run['ends'] + $grace;
+}
+
+function timed_next_points(array $run): int
+{
+    return min($run['streak'] + 1, TIMED_MAX_POINT);
 }
 
 function timed_guess(array &$run, string $word): ?array
@@ -50,11 +143,26 @@ function timed_guess(array &$run, string $word): ?array
     $run['guesses']++;
     $run['rows'] = $game['rows'];
     $run['completed'] = null;
-    if ($game['status'] !== 'playing') {
-        $run['done'][] = ['answer' => $run['answer'], 'won' => $game['status'] === 'won', 'attempts' => count($game['rows'])];
-        $run['completed'] = ['answer' => $run['answer'], 'won' => $game['status'] === 'won', 'rows' => $game['rows']];
-        $run['answer'] = timed_new_word($run);
-        $run['rows'] = [];
+
+    $won = $game['status'] === 'won';
+    if ($won || count($run['rows']) >= TIMED_TRIES) {
+        $points = 0;
+        $bonus = 0;
+        if ($won) {
+            $points = timed_next_points($run);
+            $run['streak']++;
+            $run['score'] += $points;
+            if (count($run['rows']) === 1) {
+                $bonus = TIMED_BONUS;
+                $run['ends'] += $bonus;
+                $run['bonus'] += $bonus;
+            }
+        } else {
+            $run['streak'] = 0;
+        }
+        $run['done'][] = ['answer' => $run['answer'], 'won' => $won, 'attempts' => count($run['rows']), 'points' => $points];
+        $run['completed'] = ['answer' => $run['answer'], 'won' => $won, 'clues' => $run['clues'], 'rows' => $run['rows'], 'points' => $points, 'bonus' => $bonus];
+        timed_next_word($run);
     }
     if (timed_expired($run)) {
         $run['status'] = 'finished';
@@ -73,19 +181,21 @@ function timed_finish(array &$run, array $user): void
     if ($run['saved'] || is_guest($user)) {
         return;
     }
-    $all = read_json('timed.json');
+    $all = read_json(TIMED_FILE);
     $all[] = [
         'id'         => bin2hex(random_bytes(6)),
         'username'   => $user['username'],
         'lang'       => $run['lang'],
         'minutes'    => $run['minutes'],
+        'score'      => $run['score'],
         'solved'     => timed_solved($run),
-        'guesses'    => $run['guesses'],
         'words'      => count($run['done']),
+        'guesses'    => $run['guesses'],
+        'bonus'      => $run['bonus'],
         'date'       => date('Y-m-d'),
         'created_at' => date('c'),
     ];
-    write_json('timed.json', $all);
+    write_json(TIMED_FILE, $all);
     $run['saved'] = true;
 }
 
@@ -96,15 +206,20 @@ function timed_state(array $run): array
         'minutes'   => $run['minutes'],
         'remaining' => max(0, (int)round(($run['ends'] - microtime(true)) * 1000)),
         'length'    => WORD_LENGTH,
-        'max'       => MAX_GUESSES,
+        'tries'     => TIMED_TRIES,
+        'clues'     => $run['clues'],
         'rows'      => $run['rows'],
+        'score'     => $run['score'],
         'solved'    => timed_solved($run),
+        'streak'    => $run['streak'],
+        'next'      => timed_next_points($run),
         'words'     => count($run['done']),
         'status'    => $run['status'],
         'completed' => $run['completed'] ?? null,
     ];
     if ($run['status'] === 'finished') {
         $state['done'] = $run['done'];
+        $state['bonus'] = $run['bonus'];
         if ($run['rows']) {
             $state['unfinished'] = $run['answer'];
         }
@@ -117,7 +232,7 @@ function timed_scores(array $f): array
     [$from, $to] = period_range($f['period'] ?? '');
     $from = $f['from'] ?? $from;
     $to   = $f['to'] ?? $to;
-    return array_values(array_filter(read_json('timed.json'), function ($s) use ($f, $from, $to) {
+    return array_values(array_filter(read_json(TIMED_FILE), function ($s) use ($f, $from, $to) {
         return (empty($f['username']) || $s['username'] === $f['username'])
             && (!isset($f['usernames']) || in_array($s['username'], $f['usernames'], true))
             && (empty($f['lang']) || $s['lang'] === $f['lang'])
@@ -131,12 +246,13 @@ function timed_leaderboard(array $f): array
     $table = [];
     foreach (timed_scores($f) as $s) {
         $u = $s['username'];
-        $table[$u] ??= ['username' => $u, 'best' => 0, 'best_guesses' => PHP_INT_MAX, 'runs' => 0, 'total' => 0];
+        $table[$u] ??= ['username' => $u, 'best' => 0, 'best_solved' => 0, 'best_guesses' => PHP_INT_MAX, 'runs' => 0, 'total' => 0];
         $row = &$table[$u];
         $row['runs']++;
-        $row['total'] += $s['solved'];
-        if ($s['solved'] > $row['best'] || ($s['solved'] === $row['best'] && $s['guesses'] < $row['best_guesses'])) {
-            $row['best'] = $s['solved'];
+        $row['total'] += $s['score'];
+        if ($s['score'] > $row['best'] || ($s['score'] === $row['best'] && $s['guesses'] < $row['best_guesses'])) {
+            $row['best'] = $s['score'];
+            $row['best_solved'] = $s['solved'];
             $row['best_guesses'] = $s['guesses'];
         }
         unset($row);
@@ -156,7 +272,7 @@ function timed_best(string $username, int $minutes): int
 {
     $best = 0;
     foreach (timed_scores(['username' => $username, 'minutes' => $minutes]) as $s) {
-        $best = max($best, $s['solved']);
+        $best = max($best, $s['score']);
     }
     return $best;
 }

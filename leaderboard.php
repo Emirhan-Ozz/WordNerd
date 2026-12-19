@@ -25,7 +25,7 @@ $hints = [
     'daily'     => ['leaderboard_hint', 'Sadece günlük kelimeler sayılır. 1. denemede 6 puan … 6. denemede 1 puan, zor modda +1.'],
     'unlimited' => ['leaderboard_hint_unlimited', 'Sınırsız moddaki oyunlar sayılır. Puanlama günlük modla aynı.'],
     'challenge' => ['leaderboard_hint_challenge', 'Biten meydan okuma serileri sayılır. Sıralama kazanılan seriye göre.'],
-    'timed'     => ['leaderboard_hint_timed', 'Zamanlı modda süre içinde bildiğin en fazla kelime sayılır.'],
+    'timed'     => ['leaderboard_hint_timed', 'Zamanlı modda bir oyunda topladığın en yüksek puan sayılır.'],
 ];
 
 function player_cell(array $r): void
@@ -108,8 +108,8 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
         <div class="table-wrap">
         <table class="table leaderboard">
             <thead><tr>
-                <th>#</th><th data-i18n="player">Oyuncu</th><th data-i18n="timed_best">En iyi</th>
-                <th data-i18n="timed_avg">Ortalama</th><th data-i18n="timed_total">Toplam kelime</th><th data-i18n="timed_runs">Oyun</th>
+                <th>#</th><th data-i18n="player">Oyuncu</th><th data-i18n="timed_best">En iyi puan</th>
+                <th data-i18n="timed_best_words">Kelime</th><th data-i18n="timed_avg">Ortalama</th><th data-i18n="timed_runs">Oyun</th>
             </tr></thead>
             <tbody>
             <?php foreach ($rows as $i => $r): ?>
@@ -117,8 +117,8 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
                     <td class="rank"><?= ['🥇', '🥈', '🥉'][$i] ?? $i + 1 ?></td>
                     <?php player_cell($r); ?>
                     <td><b><?= $r['best'] ?></b></td>
+                    <td><?= $r['best_solved'] ?></td>
                     <td><?= $r['avg'] ?></td>
-                    <td><?= $r['total'] ?></td>
                     <td><?= $r['runs'] ?></td>
                 </tr>
             <?php endforeach; ?>
