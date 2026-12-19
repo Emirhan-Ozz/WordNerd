@@ -1730,8 +1730,8 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .nerdy[data-anim="flick"] b { animation-timing-function: steps(72, jump-none); }
 .nerdy[data-anim="flick"] i { animation-timing-function: steps(72, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="flick"] { --n: 72; --n1: 71; --d: 3s; --it: infinite; }
-.nerdy[data-anim="flick"] b { background-image: url("../img/nerdy/flick.webp"); }
-.nerdy[data-anim="flick"] i { -webkit-mask-image: url("../img/nerdy/flick-mask.webp"); mask-image: url("../img/nerdy/flick-mask.webp"); }
+.nerdy[data-anim="flick"] b { background-image: url("../img/nerdy/toss.webp"); }
+.nerdy[data-anim="flick"] i { -webkit-mask-image: url("../img/nerdy/toss-mask.webp"); mask-image: url("../img/nerdy/toss-mask.webp"); }
 .nerdy[data-anim="sad"] b { animation-timing-function: steps(48, jump-none); }
 .nerdy[data-anim="sad"] i { animation-timing-function: steps(48, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="sad"] { --n: 48; --n1: 47; --d: 2.0s; --it: infinite; }

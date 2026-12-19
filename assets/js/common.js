@@ -15,7 +15,7 @@
   function nerdyLoad(anim) {
     if (!nerdyLoaded[anim]) {
       const one = src => new Promise(done => { const im = new Image(); im.onload = im.onerror = done; im.src = src; });
-      const base = 'assets/img/nerdy/' + anim;
+      const base = 'assets/img/nerdy/' + (anim === 'flick' ? 'toss' : anim);
       nerdyLoaded[anim] = Promise.all([one(base + '.webp'), one(base + '-mask.webp')]);
     }
     return nerdyLoaded[anim];
