@@ -1410,3 +1410,32 @@ input::-ms-reveal, input::-ms-clear { display: none; }
     [data-theme="ruby"] body::before, [data-theme="ruby"] body::after,
     [data-theme="forest"] body::before, [data-theme="forest"] body::after { animation: none; }
 }
+
+/* Theme scenery: retro car and neon light bike */
+.theme-fx { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+[data-theme="retro"] .theme-fx, [data-theme="neon"] .theme-fx { display: block; }
+.theme-fx::before { content: ""; position: absolute; left: 0; background-repeat: no-repeat; background-size: contain; will-change: transform; }
+[data-theme="retro"] .theme-fx::before {
+    bottom: 7vh; width: 200px; height: 62px;
+    background-image: url("../img/fx-car.svg");
+    opacity: .55;
+    animation: car-drive 34s linear infinite, car-bob .5s ease-in-out infinite alternate;
+}
+[data-theme="neon"] .theme-fx::before {
+    bottom: 5vh; width: 560px; height: 47px;
+    background-image: url("../img/fx-bike.svg");
+    opacity: .6;
+    animation: bike-ride 16s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+[data-theme="neon"] .theme-fx::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 5vh; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 229, 255, .25), transparent);
+}
+@keyframes car-drive { from { translate: -220px 0; } to { translate: calc(100vw + 20px) 0; } }
+@keyframes car-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+@keyframes bike-ride { 0% { translate: -580px 0; } 55%, 100% { translate: calc(100vw + 40px) 0; } }
+@media (max-width: 700px) {
+    [data-theme="retro"] .theme-fx::before { width: 130px; height: 40px; }
+    [data-theme="neon"] .theme-fx::before { width: 360px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-fx { display: none !important; } }

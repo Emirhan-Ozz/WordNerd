@@ -44,6 +44,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%236aaa64'/><text x='16' y='23' font-size='20' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>">
 </head>
 <body>
+<div class="theme-fx" aria-hidden="true"></div>
 <header class="topbar">
     <a class="brand" href="index.php">Word<span>Nerd</span></a>
 

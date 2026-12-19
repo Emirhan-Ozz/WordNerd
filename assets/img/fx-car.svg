@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1a5e"/>
+      <stop offset="1" stop-color="#12082a"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- low 80s wedge coupe, facing right -->
+  <path d="M12 56 L14 44 Q16 38 30 36 L82 32 L118 16 Q124 13 134 13 L170 14 Q180 15 190 24 L204 34 L242 40 Q250 42 250 48 L250 56 Z"
+        fill="url(#body)" stroke="#ff4fa3" stroke-width="2.2" stroke-linejoin="round" filter="url(#glow)"/>
+  <!-- windows -->
+  <path d="M96 33 L122 20 Q126 18 132 18 L150 18 L150 33 Z M156 18 L168 18 Q177 19 185 26 L194 33 L156 33 Z"
+        fill="#1fcfc0" fill-opacity=".35" stroke="#1fcfc0" stroke-width="1.4"/>
+  <!-- side stripe -->
+  <path d="M30 46 L236 46" stroke="#1fcfc0" stroke-width="1.6" stroke-opacity=".8"/>
+  <!-- tail light and headlight -->
+  <rect x="12" y="44" width="10" height="5" rx="1.5" fill="#ff3b5c" filter="url(#glow)"/>
+  <rect x="240" y="44" width="9" height="4" rx="1.5" fill="#fff4c2" filter="url(#glow)"/>
+  <!-- wheels -->
+  <g stroke="#ff4fa3" stroke-width="2.2" fill="#0b0618" filter="url(#glow)">
+    <circle cx="62" cy="58" r="13"/>
+    <circle cx="200" cy="58" r="13"/>
+  </g>
+  <g fill="#1fcfc0" fill-opacity=".8">
+    <circle cx="62" cy="58" r="4"/>
+    <circle cx="200" cy="58" r="4"/>
+  </g>
+</svg>
