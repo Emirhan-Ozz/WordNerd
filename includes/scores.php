@@ -8,6 +8,7 @@ function add_score(string $username, array $game): void
         'lang'       => $game['lang'],
         'mode'       => $game['mode'],
         'hard'       => $game['hard'],
+        'hard_bonus' => $game['mode'] === 'unlimited' && $game['hard'] ? ($game['status'] === 'won' ? hard_bonus_for($username, $game['lang']) : 0) : null,
         'won'        => $game['status'] === 'won',
         'attempts'   => count($game['rows']),
         'words'      => array_column($game['rows'], 'word'),
@@ -16,6 +17,36 @@ function add_score(string $username, array $game): void
         'created_at' => date('c'),
     ];
     write_json('scores.json', $scores);
+}
+
+function todays_hard_games(string $username, string $lang): array
+{
+    $today = date('Y-m-d');
+    return array_values(array_filter(read_json('scores.json'), fn($s) => $s['username'] === $username
+        && $s['mode'] === 'unlimited' && $s['lang'] === $lang && $s['date'] === $today && !empty($s['hard'])));
+}
+
+function hard_bonus_for(string $username, string $lang): int
+{
+    $games = todays_hard_games($username, $lang);
+    $used = count(array_filter($games, fn($s) => ($s['hard_bonus'] ?? 0) > 0));
+    if ($used >= HARD_DAILY_BONUS) {
+        return 0;
+    }
+    $streak = 0;
+    foreach (array_reverse($games) as $s) {
+        if (!$s['won']) {
+            break;
+        }
+        $streak++;
+    }
+    return min($streak + 1, HARD_DAILY_BONUS);
+}
+
+function hard_capped(string $username, string $lang): bool
+{
+    $used = count(array_filter(todays_hard_games($username, $lang), fn($s) => ($s['hard_bonus'] ?? 0) > 0));
+    return $used >= HARD_DAILY_BONUS;
 }
 
 function find_daily_score(string $username, string $lang, string $date): ?array

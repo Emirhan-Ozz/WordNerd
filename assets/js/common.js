@@ -34,6 +34,9 @@
     chill:   ['#262624', '#7fa86a', '#d97757'],
     ruby:    ['#24161a', '#4fae8a', '#d65d6e'],
     forest:  ['#13291d', '#3daf62', '#dcb446'],
+    amethyst: ['#1a0f24', '#e879f9', '#f472b6'],
+    retro:   ['#120b2a', '#ff4fa3', '#1fcfc0'],
+    gold:    ['#17130b', '#f5c518', '#46b06a'],
   };
   const swatch = theme => '<span class="theme-swatch" aria-hidden="true">' +
     (THEME_COLORS[theme] || THEME_COLORS.classic).map(c => `<i style="background:${c}"></i>`).join('') + '</span>';

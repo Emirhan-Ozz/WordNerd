@@ -23,6 +23,9 @@ const AVATAR_CATALOG = [
                     'bandana' => 'follow3', 'laurel' => 'challenge_series10', 'wizard' => 'wins100'],
     'glasses'   => ['none' => null, 'shades' => null, 'hearts' => 'quick3', 'glasses' => 'bilingual',
                     'monocle' => 'notebook5', 'stars' => 'two_try'],
+    'banner'    => ['none' => null, 'drift' => null, 'ripple' => null, 'dots' => null, 'grid' => null,
+                    'shimmer' => null, 'bubbles' => null, 'stripes' => null, 'glow' => null, 'tiles' => null,
+                    'aurora' => 'streak7', 'starfield' => 'challenge_series10', 'flames' => 'hard10'],
     'title'     => ['none' => null, 'rookie' => 'first_game', 'brave' => 'hard1', 'bookworm' => 'notebook1',
                     'social' => 'follow1', 'challenger' => 'challenge1',
                     'warming' => 'streak3', 'weekly' => 'streak7', 'oneshot' => 'first_try',
@@ -31,7 +34,7 @@ const AVATAR_CATALOG = [
 
 const AVATAR_DEFAULT = [
     'skin' => 's2', 'hair' => 'short', 'hairColor' => 'h1', 'face' => 'smile',
-    'bg' => 'b1', 'outfit' => 'tshirt', 'hat' => 'none', 'glasses' => 'none', 'title' => 'none',
+    'bg' => 'b1', 'outfit' => 'tshirt', 'hat' => 'none', 'glasses' => 'none', 'title' => 'none', 'banner' => 'none',
 ];
 
 const ACHIEVEMENTS = [
@@ -92,7 +95,8 @@ function game_points(array $s): int
     if (!$s['won']) {
         return 0;
     }
-    return (MAX_GUESSES + 1 - $s['attempts']) + ($s['hard'] ? 1 : 0);
+    $hard = array_key_exists('hard_bonus', $s) && $s['hard_bonus'] !== null ? (int)$s['hard_bonus'] : ($s['hard'] ? 1 : 0);
+    return (MAX_GUESSES + 1 - $s['attempts']) + $hard;
 }
 
 function won_dates(array $dailyScores): array

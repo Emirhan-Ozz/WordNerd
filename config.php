@@ -30,6 +30,7 @@ define('CHALLENGE_SIZES',   [2, 3]);
 define('SEASON_START', '2026-12-21');
 define('SEASON_DAYS',  14);
 define('TIMED_MINUTES', [1, 2]);
+define('HARD_DAILY_BONUS', 3);
 define('LOGIN_MAX_FAILS', 5);
 define('LOGIN_LOCK_SECONDS', 3600);
 
@@ -77,6 +78,7 @@ require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/includes/backup.php';
 require_once __DIR__ . '/includes/dictionary.php';
 require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/includes/about.php';
 require_once __DIR__ . '/includes/filters.php';
 require_once __DIR__ . '/includes/seasons.php';
 require_once __DIR__ . '/includes/timed.php';

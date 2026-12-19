@@ -103,6 +103,12 @@ page_header('nav_challenges', 'Meydan oku', 'challenges.php');
 
 <section class="card">
     <h2 data-i18n="nav_challenges">Meydan oku</h2>
+    <p class="ch-intro" data-i18n="ch_intro">Arkadaşlarınla aynı kelimeler üzerinde kapış! 2 ya da 3 kişilik bir seri aç, linki paylaş veya birini davet et. Herkes aynı kelimeyi çözer; daha az denemede bilen turu alır.</p>
+    <ul class="ch-intro-list">
+        <li data-i18n="ch_intro_formats">🏆 Bo1, Bo3, Bo5 ya da Sınırsız seri: kaç tur oynanacağını sen seçersin.</li>
+        <li data-i18n="ch_intro_live">👀 Rakiplerin tahtası canlı görünür; harfleri değil, sadece renkleri.</li>
+        <li data-i18n="ch_intro_draw">🤝 Aynı denemede bilinen ya da kimsenin bilemediği tur berabere sayılır.</li>
+    </ul>
     <?php if ($guest): ?>
     <p class="muted" data-i18n="guest_challenge_hint">Misafirler meydan okuma oluşturamaz. Sana gönderilen bir meydan okuma linkine katılabilirsin.</p>
     <a class="btn primary" href="register.php" data-i18n="register_link">Kayıt ol</a>

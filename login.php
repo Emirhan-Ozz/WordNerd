@@ -26,6 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 page_header('login_title', 'Giriş yap');
 ?>
+<div class="auth-layout">
+<section class="card about about-side">
+    <?php about_intro(); ?>
+</section>
 <section class="card auth">
     <nav class="tabs login-tabs">
         <a href="login.php?next=<?= e(rawurlencode($next)) ?>" class="<?= $adminMode ? '' : 'active' ?>" data-i18n="login_tab_user">Kullanıcı girişi</a>
@@ -66,4 +70,5 @@ page_header('login_title', 'Giriş yap');
     <?php endif; ?>
     <?php endif; ?>
 </section>
+</div>
 <?php page_footer(); ?>

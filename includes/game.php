@@ -138,6 +138,9 @@ function public_state(array $game): array
     if (isset($game['previous'])) {
         $state['previous'] = $game['previous'];
     }
+    if (!empty($game['hard_capped'])) {
+        $state['hard_capped'] = true;
+    }
     if ($game['mode'] === 'challenge') {
         $state['challenge'] = $game['challenge'];
         $state['creator'] = $game['creator'];
@@ -183,6 +186,7 @@ function start_game(array $user, string $lang, string $mode, bool $hard, array $
         }
         $prev = $_SESSION['prev_word'][$lang] ?? null;
         $game['previous'] = $prev !== null && $prev !== $game['answer'] ? $prev : null;
+        $game['hard_capped'] = !is_guest($user) && hard_capped($user['username'], $lang);
     }
     if ($mode === 'daily') {
         $game['previous'] = yesterday_word($lang);

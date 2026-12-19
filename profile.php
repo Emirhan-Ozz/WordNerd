@@ -60,7 +60,8 @@ $shapeSlots = ['hair', 'face', 'outfit', 'hat', 'glasses'];
 
 page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
 ?>
-<section class="card profile-head">
+<section class="card profile-head" id="profileHead">
+    <span class="profile-banner banner-<?= e($avatar['banner']) ?>" id="profileBanner" aria-hidden="true"></span>
     <div class="profile-avatar"><?= avatar_tag($avatar, 120) ?></div>
     <div class="profile-info">
         <h2>@<?= e($user['username']) ?></h2>
@@ -138,6 +139,20 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
                 </div>
             </fieldset>
             <?php endforeach; ?>
+            <fieldset class="opt-group banner-group">
+                <legend data-i18n="slot_banner">Profil arka planı</legend>
+                <div class="opts banners">
+                <?php foreach (AVATAR_CATALOG['banner'] as $item => $need):
+                    $locked = $need !== null && !$itemAch[$need]['unlocked']; ?>
+                    <label class="opt <?= $locked ? 'locked' : '' ?>" <?= $locked ? 'data-need="' . e($need) . '"' : '' ?> data-i18n-title="item_banner_<?= $item ?>">
+                        <input type="radio" name="avatar[banner]" value="<?= e($item) ?>"
+                               <?= $avatar['banner'] === $item ? 'checked' : '' ?> <?= $locked ? 'disabled' : '' ?>>
+                        <span class="banner-swatch"><span class="profile-banner banner-<?= e($item) ?>"></span></span>
+                        <?php if ($locked): ?><span class="lock" aria-hidden="true">🔒</span><?php endif; ?>
+                    </label>
+                <?php endforeach; ?>
+                </div>
+            </fieldset>
             <fieldset class="opt-group">
                 <legend data-i18n="slot_title">Unvan</legend>
                 <select name="avatar[title]">

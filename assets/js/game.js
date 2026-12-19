@@ -83,8 +83,31 @@
   }
   function saveSettings() { WN.store.set('wn_game_settings', settings); }
 
+  function hardAckKey() {
+    return 'wn_hard_ack_' + settings.lang + '_' + new Date().toLocaleDateString('sv');
+  }
+
+  function checkHardCap() {
+    if (!state || state.mode !== 'unlimited' || !state.hard || !state.hard_capped) return;
+    if (state.status !== 'playing' || state.rows.length > 0) return;
+    if (WN.store.get(hardAckKey(), false)) return;
+    const dlg = $('hardDialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  }
+
   bindSegment('langSeg', 'lang');
   bindSegment('modeSeg', 'mode');
+
+  $('hardKeep').addEventListener('click', () => {
+    WN.store.set(hardAckKey(), true);
+    $('hardDialog').close();
+  });
+  $('hardOff').addEventListener('click', () => {
+    $('hardDialog').close();
+    settings.hard = false;
+    saveSettings();
+    start();
+  });
 
   $('hardToggle').addEventListener('change', e => {
     e.target.blur();
@@ -118,6 +141,7 @@
       state = data.state;
       revealed = state.status === 'lost';
       settings.hard = state.hard;
+      checkHardCap();
       if (challengeId) settings.lang = state.lang;
       syncControls();
       if (board.children.length) WN.smoothly(() => render());

@@ -15,7 +15,6 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     ];
     $nav['timed.php'] = ['nav_timed', 'Zamanlı'];
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
-    $nav['about.php'] = ['nav_about', 'Hakkında'];
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>
@@ -71,6 +70,9 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="chill" data-i18n="theme_chill">Toprak</option>
             <option value="ruby" data-i18n="theme_ruby">Yakut</option>
             <option value="forest" data-i18n="theme_forest">Orman</option>
+            <option value="amethyst" data-i18n="theme_amethyst">Ametist</option>
+            <option value="retro" data-i18n="theme_retro">Retro Dalga</option>
+            <option value="gold" data-i18n="theme_gold">Altın</option>
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tool-label" data-i18n="cb_short">Renk körü</span></button>
         <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">EN</button>
@@ -82,12 +84,12 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <a class="btn small primary" href="register.php" data-i18n="register_link">Kayıt ol</a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
-                <button class="btn small ghost"><span aria-hidden="true">🚪</span> <span data-i18n="logout">Çıkış</span></button>
+                <button class="btn small ghost logout-btn" title="Çıkış" data-i18n-title="logout"><svg class="ico-logout" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="door" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="arrow"><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg> <span data-i18n="logout">Çıkış</span></button>
             </form>
         <?php elseif ($user !== null): ?>
             <?php $unread = unread_count($user['username']); ?>
             <a class="icon-btn labeled" href="notifications.php" title="Bildirimler" data-i18n-title="notifications" aria-label="Bildirimler">
-                <span class="bell"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span class="bell<?= $unread > 0 ? ' ringing' : '' ?>"><svg class="ico-bell" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.6c0 .9-.4 1.8-1 2.4l-.9 1h15l-.9-1c-.6-.6-1-1.5-1-2.4V8.8A5.6 5.6 0 0 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="clapper" d="M9.8 18.8a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?></span>
                 <span class="tool-label" data-i18n="notifications">Bildirimler</span>
             </a>
@@ -95,10 +97,10 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
             </a>
-            <a class="icon-btn emoji-btn labeled" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><span aria-hidden="true">⚙️</span><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
+            <a class="icon-btn labeled settings-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><svg class="ico-gear" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.6A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
-                <button class="btn small ghost"><span aria-hidden="true">🚪</span> <span data-i18n="logout">Çıkış</span></button>
+                <button class="btn small ghost logout-btn" title="Çıkış" data-i18n-title="logout"><svg class="ico-logout" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="door" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="arrow"><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg> <span data-i18n="logout">Çıkış</span></button>
             </form>
         <?php endif; ?>
     </div>
@@ -121,7 +123,7 @@ function page_footer(array $scripts = []): void
 {
     ?>
 </main>
-<footer class="footer">WordNerd · Made by Emirhan Öz · <a href="about.php" data-i18n="nav_about">Hakkında</a></footer>
+<footer class="footer">WordNerd · Made by Emirhan Öz</footer>
 <?php $u = current_user(); if ($u !== null && $u['role'] === 'admin'): ?>
 <nav class="admin-fab" aria-label="Yönetim">
     <div class="admin-fab-menu">

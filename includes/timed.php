@@ -3,7 +3,8 @@ const TIMED_GRACE     = 2;
 const TIMED_TRIES     = 2;
 const TIMED_BONUS     = 10;
 const TIMED_MAX_POINT = 5;
-const TIMED_MAX_CANDS = 5;
+const TIMED_MAX_CANDS = 3;
+const TIMED_COMMON    = 1200;
 const TIMED_FILE      = 'timed_v2.json';
 
 function mark_code(array $guess, array $answer): string
@@ -47,7 +48,7 @@ function timed_candidates(array $clues, array $answer, array $words, int $limit)
 function timed_clues(string $lang, string $answer): array
 {
     static $cache = [];
-    $cache[$lang] ??= array_map('letters', load_words($lang)['answers']);
+    $cache[$lang] ??= array_map('letters', array_slice(load_words($lang)['answers'], 0, TIMED_COMMON));
     $words = $cache[$lang];
     $ans = letters($answer);
     $set = array_unique($ans);
@@ -58,8 +59,8 @@ function timed_clues(string $lang, string $answer): array
 
     $best = null;
     $bestCount = PHP_INT_MAX;
-    foreach ([random_int(1, 2), 2] as $k) {
-        for ($try = 0; $try < 150; $try++) {
+    foreach ([1] as $k) {
+        for ($try = 0; $try < 400; $try++) {
             $clues = [];
             while (count($clues) < $k) {
                 $c = $pool[array_rand($pool)];
@@ -87,10 +88,10 @@ function timed_clues(string $lang, string $answer): array
 function timed_next_word(array &$run): void
 {
     $used = array_column($run['done'], 'answer');
-    $word = random_word($run['lang']);
-    for ($try = 0; $try < 20 && in_array($word, $used, true); $try++) {
-        $word = random_word($run['lang']);
-    }
+    $common = array_slice(load_words($run['lang'])['answers'], 0, TIMED_COMMON);
+    do {
+        $word = $common[array_rand($common)];
+    } while (in_array($word, $used, true) && count($used) < count($common));
     $run['answer'] = $word;
     $run['clues'] = timed_clues($run['lang'], $word);
     $run['rows'] = [];

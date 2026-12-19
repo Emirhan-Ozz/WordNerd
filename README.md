@@ -13,8 +13,8 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
-- **Sosyal:** profil ve avatar, kolay, orta ve zor seviyelerde 30 başarım ve ödülleri (unvan, saç stili, şapka, gözlük, kıyafet, arka plan), günlük, sınırsız ve meydan okuma liderlik tabloları, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
-- **Zamanlı mod:** her kelimede tahtada 1-2 hazır tahmin gelir; sunucu bunları ipuçlarına uyan en fazla 5 aday kalacak şekilde seçer (`timed_clues()`). Kelime başına 2 hak vardır, ilk hakta bilene +10 sn eklenir; arka arkaya bilinen kelimeler 1, 2, 3, 4, 5 puan getirir (en fazla 5), bilinmeyen kelimede seri sıfırlanır. 1 ve 2 dakikalık modların ayrı liderlik tabloları vardır; skorlar `data/timed_v2.json`'da ([timed.php](timed.php), [api/timed.php](api/timed.php), [includes/timed.php](includes/timed.php)).
+- **Sosyal:** profil ve avatar, kolay, orta ve zor seviyelerde 30 başarım ve ödülleri (unvan, saç stili, şapka, gözlük, kıyafet, arka plan, hareketli profil arka planı), günlük, sınırsız ve meydan okuma liderlik tabloları, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
+- **Zamanlı mod:** her kelimede tahtada 1 hazır tahmin ve tek boş satır gelir; cevaplar en yaygın 1200 kelimeden seçilir ve sunucu ipucunu, ona uyan en fazla 3 aday kalacak şekilde seçer (`timed_clues()`). Kelime başına 2 hak vardır (yanlış ilk tahmin renkleriyle görünüp silinir, renkler klavyede kalır), ilk hakta bilene +10 sn eklenir; arka arkaya bilinen kelimeler 1, 2, 3, 4, 5 puan getirir (en fazla 5), bilinmeyen kelimede seri sıfırlanır. 1 ve 2 dakikalık modların ayrı liderlik tabloları vardır; skorlar `data/timed_v2.json`'da ([timed.php](timed.php), [api/timed.php](api/timed.php), [includes/timed.php](includes/timed.php)).
 - **Sezonlar:** 21 Aralık 2026 pazartesi S0 ile başlar, her sezon 2 hafta sürer. Sezon bitince ilk istekte `settle_seasons()` her tablonun (günlük, sınırsız, meydan okuma, zamanlı 1 ve 2 dk) ilk 3'ünü bulur; kazananlara o sezona özel unvan ("S0 Günlük birincisi"), bildirim ve altın/gümüş/bronz başarımı verilir ([includes/seasons.php](includes/seasons.php)).
 - **Giriş güvenliği:** aynı kullanıcı adına 4. hatalı girişte uyarı çıkar, 5. hatada hesap 1 saat kilitlenir (`data/login_attempts.json`).
 - **Paylaşım kartı:** sonuç ekranındaki "Kartı paylaş" temaya uygun renkli bir PNG üretir; telefonda paylaşım menüsünü açar, bilgisayarda panoya kopyalar.
@@ -23,7 +23,9 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Canlı meydan okuma:** rakibin tahtası renklerle, o an yazdığı harf sayısı da dolu kutularla canlı görünür (harfler gizli).
 - **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
 - **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
-- **Arayüz:** 7 tema, Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
+- **Profil arka planları:** profil kartının arkasında temaya uyumlu 12 hareketli arka plan; 9'u açık, 3'ü (Kutup ışığı, Yıldızlar, Alev) başarımla açılır. Avatar düzenleyiciden seçilir.
+- **Giriş ekranı:** giriş ve kayıt sayfalarında solda site tanıtımı (Hakkında), sağda form durur; telefonda form üstte, tanıtım altta.
+- **Arayüz:** 10 tema (Ametist, Retro Dalga ve Altın hareketli arka planlı), Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
 
 ## Kurulum (XAMPP)
 
@@ -309,7 +311,7 @@ WordNerd/
 ├── guest.php            Misafir girişi (GuestXXXX)
 ├── profile.php          Profil, avatar, ödüller, istatistikler
 ├── leaderboard.php      Liderlik tabloları (günlük, sınırsız, meydan okuma)
-├── about.php            Hakkında: sitenin amacı, özellikleri ve geliştirici
+├── about.php            Hakkında sayfası (içerik includes/about.php; giriş ve kayıt ekranında da gösterilir)
 ├── timed.php            Zamanlı mod (1 ve 2 dakika)
 ├── search.php           @kullanıcı arama
 ├── follow.php           Takip et / takipten çık
@@ -348,6 +350,7 @@ WordNerd/
 │   ├── backup.php       Yedekleme ve geri yükleme
 │   ├── dictionary.php   TDK ve Free Dictionary API, önbellek
 │   ├── filters.php      Dil/zaman filtre formu
+│   ├── about.php        Tanıtım içeriği (Hakkında, giriş ve kayıt ekranı)
 │   └── layout.php       Ortak üst bar ve alt bilgi
 ├── data/                (tarayıcıdan erişime kapalı)
 │   ├── users.json
@@ -360,7 +363,7 @@ WordNerd/
 │   ├── backups/         Sunucudaki otomatik yedekler
 │   └── words/words_{tr|en}_5.json
 └── assets/
-    ├── css/style.css    7 tema: Klasik, Okyanus, Neon, Granit, Toprak, Yakut, Orman
+    ├── css/style.css    10 tema: Klasik, Okyanus, Neon, Granit, Toprak, Yakut, Orman ve hareketli arka planlı Ametist, Retro Dalga, Altın
     └── js/
         ├── i18n.js      TR/EN arayüz çevirileri
         ├── common.js    Tema, arayüz dili, filtre hafızası (localStorage)

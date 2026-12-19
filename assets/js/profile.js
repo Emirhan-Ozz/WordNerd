@@ -50,6 +50,8 @@
       el.dataset.avatar = JSON.stringify(Object.assign({}, a, extra, { [slot]: el.closest('.opt').querySelector('input').value }));
     });
     WN.renderAvatars(form);
+    const banner = document.getElementById('profileBanner');
+    if (banner && a.banner) banner.className = 'profile-banner banner-' + a.banner;
   }
 
   form.addEventListener('change', update);

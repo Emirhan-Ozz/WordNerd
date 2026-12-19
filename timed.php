@@ -7,9 +7,9 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
 ?>
 <section class="card timed-intro" id="timedIntro">
     <h2 data-i18n="timed_title">Zamanlı mod</h2>
-    <p data-i18n="timed_desc">Her kelimede tahtada 1 ya da 2 hazır tahmin seni bekler. Renklerine bakıp gizli kelimeyi bul; her kelime için 2 hakkın var. İlk hakta bilirsen süreye 10 saniye eklenir. Arka arkaya bildiğin kelimeler 1, 2, 3, 4, 5 puan getirir; bilemezsen seri baştan başlar.</p>
+    <p data-i18n="timed_desc">Her kelimede tahtada 1 hazır tahmin seni bekler. Renklerine bakıp gizli kelimeyi bul; her kelime için 2 hakkın var. İlk hakta bilirsen süreye 10 saniye eklenir. Arka arkaya bildiğin kelimeler 1, 2, 3, 4, 5 puan getirir; bilemezsen seri baştan başlar.</p>
     <ul class="timed-rules">
-        <li data-i18n="timed_rule_clue">🧩 1-2 hazır tahmin, en fazla 5 olası cevap bırakacak şekilde seçilir.</li>
+        <li data-i18n="timed_rule_clue">🧩 1 hazır tahmin, en fazla 3 olası cevap bırakacak şekilde seçilir.</li>
         <li data-i18n="timed_rule_tries">🎯 Kelime başına 2 hak; ilk hakta bilirsen +10 sn.</li>
         <li data-i18n="timed_rule_streak">🔥 Seri puanı: 1 → 2 → 3 → 4 → 5 (en fazla 5).</li>
         <li data-i18n="timed_rule_modes">⏱️ 1 ve 2 dakikalık iki mod, ayrı liderlik tabloları.</li>
@@ -45,6 +45,7 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
         <div class="timed-streak" id="timedStreak"></div>
     </div>
     <p class="game-sub timed-last" id="timedLast" hidden></p>
+    <p class="timed-tries" id="timedTries" hidden data-i18n="timed_last_try">Son hakkın!</p>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <section id="board" class="board" aria-label="Oyun tahtası"></section>
     <section id="keyboard" class="keyboard" aria-label="Klavye"></section>

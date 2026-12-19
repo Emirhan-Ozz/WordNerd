@@ -29,6 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 page_header('register_title', 'Kayıt ol');
 ?>
+<div class="auth-layout">
+<section class="card about about-side">
+    <?php about_intro(); ?>
+</section>
 <section class="card auth">
     <h2 data-i18n="register_title">Kayıt ol</h2>
     <?= alert_box($error) ?>
@@ -61,4 +65,5 @@ page_header('register_title', 'Kayıt ol');
         <?= guest_box($next) ?>
     <?php endif; ?>
 </section>
+</div>
 <?php page_footer(); ?>

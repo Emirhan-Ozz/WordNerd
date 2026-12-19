@@ -78,11 +78,11 @@
     tick = setInterval(draw, 200);
   }
 
-  function renderBoard(clues, rows, final = false) {
+  function renderBoard(clues, shown, final = false) {
     board.style.setProperty('--cols', state.length);
     board.innerHTML = '';
-    const all = clues.map(r => Object.assign({ clue: true }, r)).concat(rows);
-    const total = clues.length + state.tries;
+    const all = clues.map(r => Object.assign({ clue: true }, r)).concat(shown ? [shown] : []);
+    const total = clues.length + 1;
     for (let r = 0; r < total; r++) {
       const row = document.createElement('div');
       row.className = 'row' + (r < clues.length ? ' clue-row' : '');
@@ -93,7 +93,7 @@
         if (done) {
           tile.textContent = up([...done.word][c]);
           tile.classList.add('filled', done.marks[c]);
-          if (final && r === all.length - 1) {
+          if (final && r === clues.length) {
             tile.classList.add('reveal');
             tile.style.animationDelay = (c * 90) + 'ms';
           }
@@ -105,7 +105,7 @@
   }
 
   function renderCurrentRow() {
-    const row = board.children[state.clues.length + state.rows.length];
+    const row = board.children[state.clues.length];
     if (!row) return;
     const letters = [...current];
     [...row.children].forEach((tile, i) => {
@@ -159,7 +159,9 @@
   }
 
   function render() {
-    renderBoard(state.clues, state.rows);
+    renderBoard(state.clues, null);
+    const tries = $('timedTries');
+    if (tries) tries.hidden = state.rows.length === 0;
     renderCurrentRow();
     renderKeyboard();
     renderLast();
@@ -185,10 +187,11 @@
     if (state.completed) {
       const done = state.completed;
       lastCompleted = done;
-      renderBoard(done.clues, done.rows, animate);
+      renderBoard(done.clues, done.rows[done.rows.length - 1], animate);
+      renderKeyboard();
       renderStatus();
       busy = true;
-      setTimeout(() => { busy = false; render(); }, animate ? 750 : 0);
+      setTimeout(() => { busy = false; render(); }, animate ? 850 : 0);
       if (done.won) {
         showToast('✓ ' + up(done.answer) + ' · +' + done.points + ' ' + WN.t('timed_points_label'), 1100);
         if (done.bonus) flashBonus(done.bonus);
@@ -197,11 +200,15 @@
       }
       return;
     }
-    render();
-    if (animate) {
-      const row = board.children[state.clues.length + state.rows.length - 1];
-      if (row) [...row.children].forEach((t, c) => { t.classList.add('reveal'); t.style.animationDelay = (c * 90) + 'ms'; });
+    if (animate && state.rows.length) {
+      renderBoard(state.clues, state.rows[state.rows.length - 1], true);
+      renderKeyboard();
+      renderStatus();
+      busy = true;
+      setTimeout(() => { busy = false; render(); }, 950);
+      return;
     }
+    render();
   }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -281,7 +288,7 @@
   }
 
   function shake() {
-    const row = board.children[state ? state.clues.length + state.rows.length : 0];
+    const row = board.children[state ? state.clues.length : 0];
     if (!row) return;
     row.classList.remove('shake');
     void row.offsetWidth;

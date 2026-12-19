@@ -44,6 +44,15 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 
+<dialog id="hardDialog" class="dialog small-dialog">
+    <h2 data-i18n="hard_cap_title">Zor mod</h2>
+    <p data-i18n="hard_cap_text">Bugün bu dilde zor moddan ekstra puan almayacaksın. Yine de zor modda devam etmek istiyor musun?</p>
+    <div class="dialog-actions">
+        <button type="button" class="btn primary" id="hardKeep" data-i18n="hard_cap_keep">Zor modda devam et</button>
+        <button type="button" class="btn" id="hardOff" data-i18n="hard_cap_off">Normal moda geç</button>
+    </div>
+</dialog>
+
 <dialog id="resultDialog" class="dialog" data-user="<?= e($user['username']) ?>" data-avatar="<?= e(json_encode(avatar_of($user))) ?>">
     <div class="result-head">
         <span class="avatar" id="resultAvatar" style="width:72px;height:72px"></span>
