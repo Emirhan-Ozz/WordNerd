@@ -84,7 +84,7 @@ page_header('nav_play', 'Oyna', 'index.php');
         <button type="button" class="btn" id="newGameBtn" data-i18n="new_game">Yeni oyun</button>
         <button type="button" class="btn primary" id="nextRoundBtn" hidden data-i18n="next_round">Sonraki tur</button>
         <a class="btn" id="seriesLink" href="#" hidden data-i18n="back_to_series">Seriye dön</a>
-        <a class="btn" id="commentsLink" href="chat.php" hidden data-i18n="chat_go_comments">Yorumlar</a>
+        <a class="btn" id="commentsLink" href="sohbet.php" hidden data-i18n="chat_go_comments">Yorumlar</a>
         <?php if (!is_guest($user)): ?>
             <button type="button" class="btn" id="noteBtn" data-i18n="note_add_btn">Deftere ekle</button>
             <a class="btn ghost" href="profile.php" data-i18n="nav_profile">Profil</a>

@@ -21,7 +21,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     ];
     $nav['timed.php'] = ['nav_timed', 'Zamanlı'];
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
-    $nav['chat.php'] = ['nav_chat', 'Sohbet'];
+    $nav['sohbet.php'] = ['nav_chat', 'Sohbet'];
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>

@@ -13,7 +13,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
 - **Tahmin kuralları:** her modda aynı kelime ikinci kez denenemez ve gri çıkmış (kelimede olmayan) bir harf tekrar yazılamaz; klavyede bu harfler soluk, kesik çizgili ve üstü çizili görünür. Kural hem tarayıcıda hem sunucuda (`repeat_rule_error()`) kontrol edilir; zamanlı modda hazır ipucu satırları da sayılır.
-- **Sohbet:** [chat.php](chat.php) iki odadan oluşur. *Günün kelimesi* her dil ve gün için ayrı yorum akışıdır; o günün kelimesini bitirmeyen oyuncu akışı bulanık ve spoiler uyarısıyla görür ("Yine de göster" ile açabilir) ve yorum yazamaz. Cevabı içeren mesajlar (ı/i farkı gözetmeden) otomatik olarak spoiler olarak gizlenir. *Genel sohbet* herkese açıktır. Mesajlar "Spoiler" işaretlenebilir, Giphy/Tenor linkiyle GIF paylaşılabilir (`config.local.php`'ye `GIPHY_KEY` yazılırsa GIF araması da açılır). Misafirler okur ama yazamaz, küfür filtresi ve 2 saniyelik bekleme vardır; mesajını sahibi ve admin silebilir. Veri `data/chat.json` ([api/chat.php](api/chat.php), [includes/chat.php](includes/chat.php), [assets/js/chat.js](assets/js/chat.js)). Günlük oyunun sonuç penceresindeki "Yorumlar" düğmesi o günün yorumlarına götürür.
+- **Sohbet:** [sohbet.php](sohbet.php) iki odadan oluşur. *Günün kelimesi* her dil ve gün için ayrı yorum akışıdır; o günün kelimesini bitirmeyen oyuncu akışı bulanık ve spoiler uyarısıyla görür ("Yine de göster" ile açabilir) ve yorum yazamaz. Cevabı içeren mesajlar (ı/i farkı gözetmeden) otomatik olarak spoiler olarak gizlenir. *Genel sohbet* herkese açıktır. Mesajlar "Spoiler" işaretlenebilir, Giphy/Tenor linkiyle GIF paylaşılabilir (`config.local.php`'ye `GIPHY_KEY` yazılırsa GIF araması da açılır). Misafirler okur ama yazamaz, küfür filtresi ve 2 saniyelik bekleme vardır; mesajını sahibi ve admin silebilir. Veri `data/chat.json` ([api/sohbet.php](api/sohbet.php), [includes/chat.php](includes/chat.php), [assets/js/sohbet.js](assets/js/sohbet.js)). Sayfa ve API adlarında "chat" kelimesi yok, çünkü InfinityFree adresinde "chat" geçen istekleri 403 ile engelliyor. Günlük oyunun sonuç penceresindeki "Yorumlar" düğmesi o günün yorumlarına götürür.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
 - **Sosyal:** profil ve avatar, kolay, orta ve zor seviyelerde 30 başarım ve ödülleri (unvan, saç stili, şapka, gözlük, kıyafet, arka plan, hareketli profil arka planı), günlük, sınırsız ve meydan okuma liderlik tabloları, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
 - **Zamanlı mod:** her kelimede tahtada 1 hazır tahmin ve tek boş satır gelir; cevaplar en yaygın 1200 kelimeden seçilir ve sunucu ipucunu, çok sayıda yeşil/sarı harf verecek ve ona uyan en fazla 3 aday kalacak şekilde seçer (`timed_clues()`). Kelime başına 3 hak vardır (yanlış tahmin renkleriyle görünüp silinir, renkler klavyede kalır), ilk hakta bilene +10 sn eklenir; arka arkaya bilinen kelimeler 1, 2, 3, 4, 5 puan getirir (en fazla 5), kullanılmayan her hak +1 puan daha ekler, bilinmeyen kelimede seri sıfırlanır. 1 ve 2 dakikalık modların ayrı liderlik tabloları vardır; skorlar `data/timed_v2.json`'da ([timed.php](timed.php), [api/timed.php](api/timed.php), [includes/timed.php](includes/timed.php)).
@@ -322,7 +322,7 @@ WordNerd/
 ├── challenges.php       Meydan okuma oluşturma ve listeler
 ├── challenge.php        Meydan okuma serisi: skor, turlar, katılma, canlı tahtalar
 ├── notifications.php    Bildirimler
-├── chat.php             Sohbet: günün kelimesi yorumları ve genel sohbet
+├── sohbet.php           Sohbet: günün kelimesi yorumları ve genel sohbet
 ├── notebook.php         Kelime defteri (ekleme, listeleme, düzenleme, silme)
 ├── settings.php         Hesap ayarları (kullanıcı adı, şifre, kurtarma kodu, hesabı silme)
 ├── forgot.php           Şifremi unuttum (kurtarma koduyla yeni şifre)
@@ -336,7 +336,7 @@ WordNerd/
 │   ├── define.php       Kelime anlamı API'si
 │   ├── search.php       Canlı arama önerileri (kullanıcılar, admin için kelimeler)
 │   ├── challenge.php    Meydan okumanın canlı durumu (oyuncular, tahtaların renkleri)
-│   ├── chat.php         Sohbet mesajlarını okuma, gönderme, silme
+│   ├── sohbet.php       Sohbet mesajlarını okuma, gönderme, silme
 │   └── notebook.php     Oyundan deftere kelime ekleme API'si
 ├── includes/
 │   ├── helpers.php      e(), lower(), upper(), letters(), json_response()

@@ -647,7 +647,7 @@
     if (state.mode === 'challenge') series.href = 'challenge.php?id=' + encodeURIComponent(state.challenge);
     const comments = $('commentsLink');
     comments.hidden = state.mode !== 'daily';
-    comments.href = 'chat.php?room=daily&lang=' + encodeURIComponent(state.lang);
+    comments.href = 'sohbet.php?room=daily&lang=' + encodeURIComponent(state.lang);
     if (!dialog.open) dialog.showModal();
     const noted = noteResults[state.lang + ':' + state.answer];
     setNoteButton(noted || 'note_add_btn', !!noted);

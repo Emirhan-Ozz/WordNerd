@@ -14,7 +14,7 @@
   let last = 0, gif = '', busy = false, timer = null, canPost = true, solved = true;
   const seen = new Set();
 
-  const query = extra => 'api/chat.php?' + new URLSearchParams(Object.assign({ room, lang }, extra));
+  const query = extra => 'api/sohbet.php?' + new URLSearchParams(Object.assign({ room, lang }, extra));
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,7 +118,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 
   async function post(body) {
-    const r = await fetch('api/chat.php', {
+    const r = await fetch('api/sohbet.php', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-CSRF': csrf },
       body: JSON.stringify(Object.assign({ room, lang }, body)),
