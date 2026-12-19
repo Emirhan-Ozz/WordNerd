@@ -1727,10 +1727,15 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .nerdy[data-anim="cheer"] { --n: 36; --n1: 35; --d: 1.5s; --it: infinite; }
 .nerdy[data-anim="cheer"] b { background-image: url("../img/nerdy/cheer.webp"); }
 .nerdy[data-anim="cheer"] i { -webkit-mask-image: url("../img/nerdy/cheer-mask.webp"); mask-image: url("../img/nerdy/cheer-mask.webp"); }
-.nerdy[data-anim="flick"] b { animation-timing-function: steps(72, jump-none); }
 .nerdy[data-anim="flick"] i { animation-timing-function: steps(72, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="flick"] { --n: 72; --n1: 71; --d: 3s; --it: infinite; }
-.nerdy[data-anim="flick"] b { background-image: url("../img/nerdy/lean.webp"); }
+.nerdy[data-anim="flick"] b {
+    /* 72 frames laid out as a 36 x 2 grid: x runs through a row twice per cycle, y switches row halfway */
+    background-image: url("../img/nerdy/lean-grid.webp"); background-size: 3600% 200%;
+    animation: nerdy-grid-x 1.5s steps(36, jump-none) infinite both, nerdy-grid-y 3s steps(2, jump-none) infinite both;
+}
+@keyframes nerdy-grid-x { from { background-position-x: 0; } to { background-position-x: 100%; } }
+@keyframes nerdy-grid-y { from { background-position-y: 0; } to { background-position-y: 100%; } }
 .nerdy[data-anim="flick"] i { -webkit-mask-image: url("../img/nerdy/lean-mask.webp"); mask-image: url("../img/nerdy/lean-mask.webp"); }
 .nerdy[data-anim="sad"] b { animation-timing-function: steps(48, jump-none); }
 .nerdy[data-anim="sad"] i { animation-timing-function: steps(48, jump-none), ease-in-out, ease-in-out; }

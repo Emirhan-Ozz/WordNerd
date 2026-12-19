@@ -1,9 +1,9 @@
-// Ocean theme: fish jump out of the water next to the board, and now and then a gull snatches one.
+// Ocean theme (the fish SVG faces right, so it always swims head first): fish jump out of the water next to the board, and now and then a gull snatches one.
 (function () {
   const fx = document.querySelector('.theme-fx');
   if (!fx || !fx.animate) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const FISH = '<svg viewBox="0 0 30 14"><path fill="currentColor" d="M2 7 C6 1 16 0 22 5 L29 1 L27 7 L29 13 L22 9 C16 14 6 13 2 7Z"/><circle cx="7" cy="6" r="1.1" fill="#0b2033"/></svg>';
+  const FISH = '<svg viewBox="0 0 30 14"><g transform="matrix(-1 0 0 1 30 0)"><path fill="currentColor" d="M2 7 C6 1 16 0 22 5 L29 1 L27 7 L29 13 L22 9 C16 14 6 13 2 7Z"/><circle cx="7" cy="6" r="1.1" fill="#0b2033"/></g></svg>';
   const GULL = '<svg viewBox="0 0 40 18"><path fill="currentColor" d="M1 9 C7 2 13 2 20 10 C27 2 33 2 39 9 C33 6 27 7 20 14 C13 7 7 6 1 9Z"/></svg>';
   const CATCH_CHANCE = 0.02;
   let timer = null;
