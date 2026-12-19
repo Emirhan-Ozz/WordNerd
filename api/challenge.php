@@ -44,7 +44,7 @@ function challenge_payload(array $c, string $name, string $roundParam): array
             'avatar'   => $avatars[$p] ?? avatar_of([]),
             'wins'     => $series['wins'][$p] ?? 0,
             'rows'     => $rows,
-            'status'   => $result !== null ? ($result['won'] ? 'won' : 'lost') : ($rows ? 'playing' : 'waiting'),
+            'status'   => $result !== null ? ($result['won'] ? 'won' : 'lost') : (has_forfeited($c, $p) ? 'forfeit' : ($rows ? 'playing' : 'waiting')),
             'attempts' => count($rows),
             'typing'   => $result === null && $p !== $name ? ($typing[$p] ?? 0) : 0,
         ];

@@ -48,6 +48,16 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 
+<?php $forfeitC = get_challenge(get_text('challenge')); ?>
+<?php if ($forfeitC !== null && is_player($forfeitC, $user['username']) && !has_forfeited($forfeitC, $user['username'])
+          && count($forfeitC['players']) >= $forfeitC['size'] && !challenge_series($forfeitC)['finished']): ?>
+    <form method="post" action="challenge.php?id=<?= e($forfeitC['id']) ?>" class="forfeit-form" id="forfeitForm"
+          onsubmit="return confirm(WN.t('confirm_forfeit'))">
+        <?= csrf_field() ?>
+        <button class="btn danger small" name="action" value="forfeit" data-i18n="forfeit_challenge">Meydan okumadan çekil</button>
+    </form>
+<?php endif; ?>
+
 <dialog id="hardDialog" class="dialog small-dialog">
     <h2 data-i18n="hard_cap_title">Zor mod</h2>
     <p data-i18n="hard_cap_text">Bugün bu dilde zor moddan ekstra puan almayacaksın. Yine de zor modda devam etmek istiyor musun?</p>
@@ -74,6 +84,7 @@ page_header('nav_play', 'Oyna', 'index.php');
         <button type="button" class="btn" id="newGameBtn" data-i18n="new_game">Yeni oyun</button>
         <button type="button" class="btn primary" id="nextRoundBtn" hidden data-i18n="next_round">Sonraki tur</button>
         <a class="btn" id="seriesLink" href="#" hidden data-i18n="back_to_series">Seriye dön</a>
+        <a class="btn" id="commentsLink" href="chat.php" hidden data-i18n="chat_go_comments">Yorumlar</a>
         <?php if (!is_guest($user)): ?>
             <button type="button" class="btn" id="noteBtn" data-i18n="note_add_btn">Deftere ekle</button>
             <a class="btn ghost" href="profile.php" data-i18n="nav_profile">Profil</a>

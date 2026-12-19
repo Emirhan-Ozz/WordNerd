@@ -204,6 +204,11 @@
       showToast(WN.t('err_length', { n: state.length }));
       return;
     }
+    if (state.rows.some(r => r.word === current)) {
+      shake();
+      showToast(WN.t('err_repeat_word'));
+      return;
+    }
     busy = true;
     try {
       const data = await api('guess', { word: current });
@@ -241,6 +246,11 @@
     if (key === 'back') {
       current = [...current].slice(0, -1).join('');
     } else if ([...current].length < state.length && ALPHABET[settings.lang].includes(key)) {
+      if (WN.absentLetters(state.rows).has(key)) {
+        shake();
+        showToast(WN.t('err_absent_letter', { l: up(key) }));
+        return;
+      }
       current += key;
     }
     renderCurrentRow();
@@ -635,6 +645,9 @@
     const series = $('seriesLink');
     series.hidden = state.mode !== 'challenge';
     if (state.mode === 'challenge') series.href = 'challenge.php?id=' + encodeURIComponent(state.challenge);
+    const comments = $('commentsLink');
+    comments.hidden = state.mode !== 'daily';
+    comments.href = 'chat.php?room=daily&lang=' + encodeURIComponent(state.lang);
     if (!dialog.open) dialog.showModal();
     const noted = noteResults[state.lang + ':' + state.answer];
     setNoteButton(noted || 'note_add_btn', !!noted);
@@ -684,14 +697,27 @@
     let lastLive = null;
     let finishShown = false;
     rivals.hidden = false;
+    // On narrow screens the rivals sit below the keyboard, so your own board and keys stay together.
+    const narrow = window.matchMedia('(max-width: 1099px)');
+    const area = rivals.parentElement;
+    const placeRivals = () => {
+      if (narrow.matches) keyboard.after(rivals);
+      else area.appendChild(rivals);
+      rivals.classList.toggle('below', narrow.matches);
+    };
+    placeRivals();
+    narrow.addEventListener('change', placeRivals);
     WN.pollChallenge(challengeId, () => (state && state.round ? state.round - 1 : null), data => {
       lastLive = data;
       WN.renderChallengeBoards(rivals, data, { skipMe: true });
-      if (data.finished && !finishShown && state && state.status !== 'playing') {
+      const leftOver = data.finished && (data.boards || []).some(b => b.status === 'forfeit');
+      if (leftOver && state && state.status === 'playing') busy = true; // series is over: freeze the round
+      if (data.finished && !finishShown && state && (state.status !== 'playing' || leftOver)) {
         finishShown = true;
         showToast(data.winner ? WN.t('series_winner', { u: '@' + data.winner }) : WN.t('st_draw'), 4000);
         $('nextRoundBtn').hidden = true;
       }
+      if (data.finished && $('forfeitForm')) $('forfeitForm').hidden = true;
     }, 1000);
     document.addEventListener('wn:langchange', () => { if (lastLive) WN.renderChallengeBoards(rivals, lastLive, { skipMe: true }); });
   }

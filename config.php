@@ -73,6 +73,7 @@ require_once __DIR__ . '/includes/rewards.php';
 require_once __DIR__ . '/includes/social.php';
 require_once __DIR__ . '/includes/notifications.php';
 require_once __DIR__ . '/includes/challenges.php';
+require_once __DIR__ . '/includes/chat.php';
 require_once __DIR__ . '/includes/notebook.php';
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/includes/backup.php';

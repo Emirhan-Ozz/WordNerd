@@ -12,13 +12,15 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 
 - **Kelime defteri (CRUD):** kelime, dil, anlam ve not ekleme, listeleme, arama, düzenleme ve silme. Her kaydın değişmeyen bir `id` değeri vardır; herkes sadece kendi kayıtlarını görür ve değiştirir. Kelimeler büyük harfe çevrilerek saklanır (Türkçede i → İ). Oyun sonunda kelime, anlamıyla birlikte tek tıkla deftere eklenebilir.
 - **Oyun:** günlük kelime, sınırsız mod, zor mod, oyun sonunda kelimenin sözlük anlamı.
+- **Tahmin kuralları:** her modda aynı kelime ikinci kez denenemez ve gri çıkmış (kelimede olmayan) bir harf tekrar yazılamaz; klavyede bu harfler soluk, kesik çizgili ve üstü çizili görünür. Kural hem tarayıcıda hem sunucuda (`repeat_rule_error()`) kontrol edilir; zamanlı modda hazır ipucu satırları da sayılır.
+- **Sohbet:** [chat.php](chat.php) iki odadan oluşur. *Günün kelimesi* her dil ve gün için ayrı yorum akışıdır; o günün kelimesini bitirmeyen oyuncu akışı bulanık ve spoiler uyarısıyla görür ("Yine de göster" ile açabilir) ve yorum yazamaz. Cevabı içeren mesajlar (ı/i farkı gözetmeden) otomatik olarak spoiler olarak gizlenir. *Genel sohbet* herkese açıktır. Mesajlar "Spoiler" işaretlenebilir, Giphy/Tenor linkiyle GIF paylaşılabilir (`config.local.php`'ye `GIPHY_KEY` yazılırsa GIF araması da açılır). Misafirler okur ama yazamaz, küfür filtresi ve 2 saniyelik bekleme vardır; mesajını sahibi ve admin silebilir. Veri `data/chat.json` ([api/chat.php](api/chat.php), [includes/chat.php](includes/chat.php), [assets/js/chat.js](assets/js/chat.js)). Günlük oyunun sonuç penceresindeki "Yorumlar" düğmesi o günün yorumlarına götürür.
 - **Hesap:** kayıt, kullanıcı girişi, admin girişi, misafir girişi, kullanıcı adı ve şifre değiştirme, kurtarma koduyla "Şifremi unuttum", hesap silme, çıkış.
 - **Sosyal:** profil ve avatar, kolay, orta ve zor seviyelerde 30 başarım ve ödülleri (unvan, saç stili, şapka, gözlük, kıyafet, arka plan, hareketli profil arka planı), günlük, sınırsız ve meydan okuma liderlik tabloları, takip, bildirimler. Profil sağ üstteki avatardan, kelime defteri profil sayfasındaki düğmeden açılır.
 - **Zamanlı mod:** her kelimede tahtada 1 hazır tahmin ve tek boş satır gelir; cevaplar en yaygın 1200 kelimeden seçilir ve sunucu ipucunu, çok sayıda yeşil/sarı harf verecek ve ona uyan en fazla 3 aday kalacak şekilde seçer (`timed_clues()`). Kelime başına 3 hak vardır (yanlış tahmin renkleriyle görünüp silinir, renkler klavyede kalır), ilk hakta bilene +10 sn eklenir; arka arkaya bilinen kelimeler 1, 2, 3, 4, 5 puan getirir (en fazla 5), kullanılmayan her hak +1 puan daha ekler, bilinmeyen kelimede seri sıfırlanır. 1 ve 2 dakikalık modların ayrı liderlik tabloları vardır; skorlar `data/timed_v2.json`'da ([timed.php](timed.php), [api/timed.php](api/timed.php), [includes/timed.php](includes/timed.php)).
 - **Sezonlar:** 21 Aralık 2026 pazartesi S0 ile başlar, her sezon 2 hafta sürer. Sezon bitince ilk istekte `settle_seasons()` her tablonun (günlük, sınırsız, meydan okuma, zamanlı 1 ve 2 dk) ilk 3'ünü bulur; kazananlara o sezona özel unvan ("S0 Günlük birincisi"), bildirim ve altın/gümüş/bronz başarımı verilir ([includes/seasons.php](includes/seasons.php)).
 - **Giriş güvenliği:** aynı kullanıcı adına 4. hatalı girişte uyarı çıkar, 5. hatada hesap 1 saat kilitlenir (`data/login_attempts.json`).
 - **Paylaşım kartı:** sonuç ekranındaki "Kartı paylaş" temaya uygun renkli bir PNG üretir; telefonda paylaşım menüsünü açar, bilgisayarda panoya kopyalar.
-- **Meydan okuma:** 2-3 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri. Canlıdır: biri katılınca sayfa yenilenmeden oyun başlar, herkesin tahtası (harfler gizli, sadece renkler) yan yana ve anlık görünür. Misafirler meydan okuma oluşturamaz, sadece linkle katılabilir.
+- **Meydan okuma:** 2-3 oyuncuyla tek tur, 3 tur, 5 tur veya sınırsız seri. Oyuncu "Meydan okumadan çekil" ile seriden ayrılabilir; çekilen seriyi kaybeder, tek rakip kaldıysa galibiyet otomatik ona gider, 3 kişilikte kalan ikisi oynamaya devam eder (`forfeit_challenge()`). Telefonda rakiplerin tahtaları klavyenin altına iner, kendi tahtan ve klavyen birlikte görünür. Canlıdır: biri katılınca sayfa yenilenmeden oyun başlar, herkesin tahtası (harfler gizli, sadece renkler) yan yana ve anlık görünür. Misafirler meydan okuma oluşturamaz, sadece linkle katılabilir.
 - **Yönetim paneli:** kelime ekleme, düzenleme ve silme, sözlük kontrolü, kullanıcılar, skorlar, yedekleme ve geri yükleme. Admin için her sayfanın sağ altında durur; üzerine gelince bölümler açılır.
 - **Canlı meydan okuma:** rakibin tahtası renklerle, o an yazdığı harf sayısı da dolu kutularla canlı görünür (harfler gizli).
 - **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
@@ -26,7 +28,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Profil arka planları:** profil kartının arkasında temaya uyumlu 12 hareketli arka plan; 9'u açık, 3'ü (Kutup ışığı, Yıldızlar, Alev) başarımla açılır. Avatar düzenleyiciden seçilir.
 - **Giriş ekranı:** giriş ve kayıt sayfalarında solda site tanıtımı (Hakkında), sağda form durur; telefonda form üstte, tanıtım altta.
 - **Maskot Nerdy:** harf karesi gövdeli, gözlüklü maskot. Blender'da modellendi ve canlandırıldı (`design/nerdy/`: `nerdy.py` model, `anim.py` animasyonlar, `arender.py` kare kare çizim). Sitede 7 animasyon (bekleme, el sallama, düşünme, zıplama, sevinç, üzüntü ve logoda/giriş ekranında yaslanıp göz kırparak rastgele bir harfi havaya atıp yakalama) saniyede 24 karelik şeritler olarak CSS ile oynatılır; gövdesi tema rengine `mask-image` + `mix-blend-mode: multiply` ile boyanır. Logoda, giriş ekranında, oyun tahtasının yanında (yazarken düşünür, doğru harfte zıplar, kazanınca sevinir, kaybedince üzülür) ve sonuç penceresinde görünür. Aksesuarlar Blender dosyasında ayrı koleksiyonlardadır.
-- **Arayüz:** 11 tema (Klasik Koyu dahil); Klasik ve Klasik Koyu dışındakilerin hareketli sahneleri var (Okyanus'ta üç katmanlı dalgalar, martılar ve tahtanın iki yanında zıplayan balıklar — %2 ihtimalle bir martı balığı kapar; Toprak'ta kanyonlar ve yuvarlanan çalılar, Orman'da sallanan çamlar ve uçuşan yapraklar, Granit'te bulut, şimşek ve çisenti, Retro Dalga'da ışık izli araba, Neon'da ışık motoru, Ametist kristalleri, Altın paralar ve parıltılar), Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
+- **Arayüz:** 10 tema (Klasik Koyu dahil); Klasik ve Klasik Koyu dışındakilerin hareketli sahneleri var (Okyanus'ta üç katmanlı dalgalar, martılar ve tahtanın iki yanında zıplayan balıklar — %2 ihtimalle bir martı balığı kapar; Toprak'ta katmanlı kanyon tepeleri ve düz çöl zemininde yuvarlanan çalılar, Orman'da sallanan çamlar ve uçuşan yapraklar, Granit'te bulut, şimşek ve çisenti, Retro Dalga'da ışık izli araba, Neon'da ışık motoru, Altın paralar ve parıltılar), Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm (telefonda üst menü kaydırılabilir tek satır, simgeler logonun yanında).
 
 ## Kurulum (XAMPP)
 
@@ -320,6 +322,7 @@ WordNerd/
 ├── challenges.php       Meydan okuma oluşturma ve listeler
 ├── challenge.php        Meydan okuma serisi: skor, turlar, katılma, canlı tahtalar
 ├── notifications.php    Bildirimler
+├── chat.php             Sohbet: günün kelimesi yorumları ve genel sohbet
 ├── notebook.php         Kelime defteri (ekleme, listeleme, düzenleme, silme)
 ├── settings.php         Hesap ayarları (kullanıcı adı, şifre, kurtarma kodu, hesabı silme)
 ├── forgot.php           Şifremi unuttum (kurtarma koduyla yeni şifre)
@@ -333,6 +336,7 @@ WordNerd/
 │   ├── define.php       Kelime anlamı API'si
 │   ├── search.php       Canlı arama önerileri (kullanıcılar, admin için kelimeler)
 │   ├── challenge.php    Meydan okumanın canlı durumu (oyuncular, tahtaların renkleri)
+│   ├── chat.php         Sohbet mesajlarını okuma, gönderme, silme
 │   └── notebook.php     Oyundan deftere kelime ekleme API'si
 ├── includes/
 │   ├── helpers.php      e(), lower(), upper(), letters(), json_response()
@@ -346,6 +350,7 @@ WordNerd/
 │   ├── notifications.php Bildirimler
 │   ├── challenges.php   Meydan okuma serileri (Bo1/Bo3/Bo5/Sınırsız, 2-3 oyuncu, canlı ilerleme)
 │   ├── notebook.php     Kelime defteri kayıtları ve doğrulama
+│   ├── chat.php         Sohbet odaları, GIF linki doğrulama, spoiler
 │   ├── account.php      Şifre, kullanıcı adı, kurtarma kodu, hesap silme
 │   ├── banned.php       Uygunsuz kelime listesi ve kontrolü
 │   ├── backup.php       Yedekleme ve geri yükleme
@@ -364,7 +369,7 @@ WordNerd/
 │   ├── backups/         Sunucudaki otomatik yedekler
 │   └── words/words_{tr|en}_5.json
 └── assets/
-    ├── css/style.css    10 tema: Klasik, Okyanus, Neon, Granit, Toprak, Yakut, Orman ve hareketli arka planlı Ametist, Retro Dalga, Altın
+    ├── css/style.css    10 tema: Klasik, Okyanus, Neon, Granit, Toprak, Yakut, Orman ve Klasik Koyu ve hareketli arka planlı Retro Dalga, Altın
     └── js/
         ├── i18n.js      TR/EN arayüz çevirileri
         ├── common.js    Tema, arayüz dili, filtre hafızası (localStorage)

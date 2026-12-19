@@ -283,6 +283,11 @@
       showToast(WN.t('err_length', { n: state.length }));
       return;
     }
+    if (state.rows.some(r => r.word === current)) {
+      shake();
+      showToast(WN.t('err_repeat_word'));
+      return;
+    }
     busy = true;
     let data = null;
     try {
@@ -324,7 +329,14 @@
     if (!state || state.status !== 'playing' || busy) return;
     if (key === 'enter') return submit();
     if (key === 'back') current = [...current].slice(0, -1).join('');
-    else if ([...current].length < state.length && ALPHABET[lang()].includes(key)) current += key;
+    else if ([...current].length < state.length && ALPHABET[lang()].includes(key)) {
+      if (WN.absentLetters(state.clues.concat(state.rows)).has(key)) {
+        shake();
+        showToast(WN.t('err_absent_letter', { l: up(key) }));
+        return;
+      }
+      current += key;
+    }
     renderCurrentRow();
   }
 

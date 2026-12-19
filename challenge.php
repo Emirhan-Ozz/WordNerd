@@ -28,6 +28,8 @@ if ($challenge !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $ok = false;
     } elseif ($ok && $action === 'end') {
         $ok = end_challenge($challenge, $name);
+    } elseif ($ok && $action === 'forfeit') {
+        $ok = forfeit_challenge($challenge, $name);
     }
     if (!$ok) {
         flash('err_bad_request', 'error');
@@ -86,7 +88,11 @@ page_header('challenge_title', 'Meydan okuma', 'challenges.php');
                     <?= avatar_tag($avatars[$p] ?? avatar_of([]), 48, $series['winner'] === $p ? 'happy' : '') ?>
                     <b>@<?= e($p) ?></b>
                     <span class="score-num"><?= $series['wins'][$p] ?></span>
-                    <small class="muted"><?= count($c['results'][$p] ?? []) ?> <span data-i18n="rounds_played">tur oynadı</span></small>
+                    <?php if (has_forfeited($c, $p)): ?>
+                        <small class="forfeit-tag" data-i18n="rival_forfeited">Çekildi</small>
+                    <?php else: ?>
+                        <small class="muted"><?= count($c['results'][$p] ?? []) ?> <span data-i18n="rounds_played">tur oynadı</span></small>
+                    <?php endif; ?>
                 </a>
             <?php endforeach; ?>
             <?php foreach ($c['invited'] as $p): ?>
@@ -128,6 +134,12 @@ page_header('challenge_title', 'Meydan okuma', 'challenges.php');
                 <form method="post" onsubmit="return confirm(WN.t('confirm_cancel_challenge'))">
                     <?= csrf_field() ?>
                     <button class="btn danger" name="action" value="cancel" data-i18n="cancel_challenge">Meydan okumayı iptal et</button>
+                </form>
+            <?php endif; ?>
+            <?php if ($isPlayer && !$series['finished'] && count($c['players']) >= $c['size'] && !has_forfeited($c, $name)): ?>
+                <form method="post" onsubmit="return confirm(WN.t('confirm_forfeit'))">
+                    <?= csrf_field() ?>
+                    <button class="btn danger" name="action" value="forfeit" data-i18n="forfeit_challenge">Meydan okumadan çekil</button>
                 </form>
             <?php endif; ?>
             <?php if ($c['format'] === 'endless' && $isPlayer && !$series['finished']): ?>

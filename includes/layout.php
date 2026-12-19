@@ -21,6 +21,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     ];
     $nav['timed.php'] = ['nav_timed', 'Zamanlı'];
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
+    $nav['chat.php'] = ['nav_chat', 'Sohbet'];
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>
@@ -31,7 +32,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     <title><?= e($titleTr) ?> · WordNerd</title>
     <script>
         try {
-            document.documentElement.dataset.theme = localStorage.getItem('wn_theme') || 'classic';
+            var t = localStorage.getItem('wn_theme'); document.documentElement.dataset.theme = t && t !== 'amethyst' ? t : 'classic';
             if (localStorage.getItem('wn_colorblind') === 'on') { document.documentElement.dataset.colorblind = 'on'; }
             document.documentElement.lang = localStorage.getItem('wn_ui_lang') || 'tr';
         } catch (e) {}
@@ -79,7 +80,6 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="chill" data-i18n="theme_chill">Toprak</option>
             <option value="ruby" data-i18n="theme_ruby">Yakut</option>
             <option value="forest" data-i18n="theme_forest">Orman</option>
-            <option value="amethyst" data-i18n="theme_amethyst">Ametist</option>
             <option value="retro" data-i18n="theme_retro">Retro Dalga</option>
             <option value="gold" data-i18n="theme_gold">Altın</option>
         </select>

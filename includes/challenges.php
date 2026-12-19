@@ -152,6 +152,32 @@ function end_challenge(array $c, string $name): bool
     return true;
 }
 
+function has_forfeited(array $c, string $name): bool
+{
+    return in_array($name, $c['forfeits'] ?? [], true);
+}
+
+/** A player leaves a running series: the rest play on, and the last one standing wins at once. */
+function forfeit_challenge(array $c, string $name): bool
+{
+    if (!is_player($c, $name) || $c['finished_at'] !== null || has_forfeited($c, $name)
+        || count($c['players']) < $c['size'] || challenge_series($c)['finished']) {
+        return false;
+    }
+    $c['forfeits'][] = $name;
+    $after = challenge_series($c);
+    if ($after['finished']) {
+        $c['finished_at'] = date('c');
+    }
+    save_challenge($c);
+    foreach ($c['players'] as $p) {
+        if ($p !== $name) {
+            notify($p, $after['finished'] ? 'challenge_finished' : 'challenge_forfeit', $name, ['id' => $c['id']]);
+        }
+    }
+    return true;
+}
+
 function round_winner(array $results): ?string
 {
     $best = null;
@@ -174,6 +200,14 @@ function challenge_series(array $c): array
 {
     $nominal = CHALLENGE_FORMATS[$c['format']];
     $wins = array_fill_keys($c['players'], 0);
+    $forfeits = $c['forfeits'] ?? [];
+    $active = array_values(array_diff($c['players'], $forfeits));
+    // players who left can never top the table
+    $rank = function () use (&$wins, $forfeits): array {
+        $sorted = array_diff_key($wins, array_flip($forfeits));
+        arsort($sorted);
+        return $sorted;
+    };
     $rounds = [];
     $length = $nominal;
     $winner = null;
@@ -182,11 +216,21 @@ function challenge_series(array $c): array
     while (count($c['players']) >= $c['size']) {
         $i = count($rounds);
         $res = [];
+        $any = false;
         foreach ($c['players'] as $p) {
             if (!isset($c['results'][$p][$i])) {
+                if (in_array($p, $forfeits, true)) {
+                    // a player who left loses every round they did not play
+                    $res[$p] = ['won' => false, 'attempts' => MAX_GUESSES + 1];
+                    continue;
+                }
                 break 2;
             }
+            $any = true;
             $res[$p] = $c['results'][$p][$i];
+        }
+        if (!$any) {
+            break;
         }
         $w = round_winner($res);
         $rounds[] = $w;
@@ -196,8 +240,7 @@ function challenge_series(array $c): array
         if ($nominal === 0) {
             continue;
         }
-        $sorted = $wins;
-        arsort($sorted);
+        $sorted = $rank();
         $top = array_values($sorted);
         $remaining = $length - count($rounds);
         if ($top[0] - ($top[1] ?? 0) > $remaining) {
@@ -211,10 +254,12 @@ function challenge_series(array $c): array
         }
     }
 
-    if ($nominal === 0 && $c['ended_by'] !== null) {
+    if ($forfeits && count($active) <= 1 && !$decided) {
         $decided = true;
-        $sorted = $wins;
-        arsort($sorted);
+        $winner = $active[0] ?? null;
+    } elseif ($nominal === 0 && $c['ended_by'] !== null) {
+        $decided = true;
+        $sorted = $rank();
         $top = array_values($sorted);
         if ($top && $top[0] > ($top[1] ?? 0)) {
             $winner = array_key_first($sorted);
@@ -232,7 +277,7 @@ function challenge_series(array $c): array
 
 function next_round(array $c, array $series, string $name): ?int
 {
-    if (!is_player($c, $name) || $series['finished'] || count($c['players']) < $c['size']) {
+    if (!is_player($c, $name) || has_forfeited($c, $name) || $series['finished'] || count($c['players']) < $c['size']) {
         return null;
     }
     $i = count($c['results'][$name] ?? []);
@@ -267,7 +312,7 @@ function challenge_result(array $game): array
 
 function challenge_version(array $c): string
 {
-    return md5(json_encode([$c['players'], $c['invited'], array_map('count', $c['results']), $c['finished_at']]));
+    return md5(json_encode([$c['players'], $c['invited'], array_map('count', $c['results']), $c['finished_at'], $c['forfeits'] ?? []]));
 }
 
 const TYPING_TTL = 20;
@@ -410,6 +455,9 @@ function challenge_status(array $c, array $series, string $name): array
     }
     if (in_array($name, $c['invited'], true)) {
         return ['st_invited', ['u' => '@' . $c['creator']]];
+    }
+    if (has_forfeited($c, $name)) {
+        return ['st_forfeited', []];
     }
     $next = next_round($c, $series, $name);
     if ($next !== null) {

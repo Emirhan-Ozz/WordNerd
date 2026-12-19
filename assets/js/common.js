@@ -15,8 +15,9 @@
   function nerdyLoad(anim) {
     if (!nerdyLoaded[anim]) {
       const one = src => new Promise(done => { const im = new Image(); im.onload = im.onerror = done; im.src = src; });
-      const base = 'assets/img/nerdy/' + (anim === 'flick' ? 'lean-grid' : anim);
-      nerdyLoaded[anim] = Promise.all([one(base + '.webp'), one(base + '-mask.webp')]);
+      const dir = 'assets/img/nerdy/';
+      const files = anim === 'flick' ? ['lean-grid.webp', 'lean-mask.webp'] : [anim + '.webp', anim + '-mask.webp'];
+      nerdyLoaded[anim] = Promise.all(files.map(f => one(dir + f)));
     }
     return nerdyLoaded[anim];
   }
@@ -26,6 +27,17 @@
     el.querySelectorAll('b, i').forEach(x => { x.style.animation = ''; });
   }
   // Play an animation; one-shot animations (hop) go back to `then` when they end.
+  // Letters every earlier row marked grey; they cannot be typed again.
+  WN.absentLetters = function (rows) {
+    const rank = { absent: 1, present: 2, correct: 3 };
+    const best = {};
+    rows.forEach(r => [...r.word].forEach((ch, i) => {
+      const m = r.marks[i] || 'absent';
+      if (!best[ch] || rank[m] > rank[best[ch]]) best[ch] = m;
+    }));
+    return new Set(Object.keys(best).filter(ch => best[ch] === 'absent'));
+  };
+
   WN.nerdy = function (el, anim, then) {
     if (!el || !nerdyAnims.includes(anim)) return;
     el.dataset.want = anim;
@@ -87,7 +99,6 @@
     chill:   ['#262624', '#7fa86a', '#d97757'],
     ruby:    ['#220c11', '#3fae84', '#e11d48'],
     forest:  ['#13291d', '#3daf62', '#dcb446'],
-    amethyst: ['#1a0f24', '#e879f9', '#f472b6'],
     retro:   ['#120b2a', '#ff4fa3', '#1fcfc0'],
     gold:    ['#17130b', '#f5c518', '#46b06a'],
   };

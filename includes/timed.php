@@ -148,7 +148,7 @@ function timed_guess(array &$run, string $word): ?array
         $run['status'] = 'finished';
         return null;
     }
-    $game = ['lang' => $run['lang'], 'mode' => 'timed', 'hard' => false, 'answer' => $run['answer'], 'rows' => $run['rows'], 'status' => 'playing'];
+    $game = ['lang' => $run['lang'], 'mode' => 'timed', 'hard' => false, 'answer' => $run['answer'], 'rows' => $run['rows'], 'known' => $run['clues'] ?? [], 'status' => 'playing'];
     $err = apply_guess($game, $word);
     if ($err !== null) {
         return $err;

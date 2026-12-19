@@ -28,6 +28,38 @@ function evaluate_guess(string $guess, string $answer): array
     return $marks;
 }
 
+/** Letters that every earlier row marked grey: the guess may not use them again. */
+function known_absent_letters(array $rows): array
+{
+    $rank = ['absent' => 1, 'present' => 2, 'correct' => 3];
+    $best = [];
+    foreach ($rows as $row) {
+        foreach (letters($row['word']) as $i => $ch) {
+            $m = $row['marks'][$i] ?? 'absent';
+            if (!isset($best[$ch]) || $rank[$m] > $rank[$best[$ch]]) {
+                $best[$ch] = $m;
+            }
+        }
+    }
+    return array_keys(array_filter($best, fn($m) => $m === 'absent'));
+}
+
+function repeat_rule_error(string $word, array $rows, array $known, string $lang): ?array
+{
+    foreach ($rows as $row) {
+        if ($row['word'] === $word) {
+            return ['err_repeat_word', []];
+        }
+    }
+    $absent = known_absent_letters(array_merge($known, $rows));
+    foreach (letters($word) as $ch) {
+        if (in_array($ch, $absent, true)) {
+            return ['err_absent_letter', ['l' => upper($ch, $lang)]];
+        }
+    }
+    return null;
+}
+
 function hard_mode_error(string $guess, array $rows, string $lang): ?array
 {
     $g = letters($guess);
@@ -77,6 +109,10 @@ function apply_guess(array &$game, string $word): ?array
 
     if (mb_strlen($word, 'UTF-8') !== WORD_LENGTH) {
         return ['err_length', ['n' => WORD_LENGTH]];
+    }
+    $err = repeat_rule_error($word, $game['rows'], $game['known'] ?? [], $game['lang']);
+    if ($err !== null) {
+        return $err;
     }
     if (is_banned_word($word, $game['lang'])) {
         return ['err_banned_word', []];

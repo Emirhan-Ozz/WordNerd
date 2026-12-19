@@ -140,5 +140,6 @@ function delete_account(string $username): void
     remove_from_all_follows($username);
     remove_notifications_of($username);
     remove_challenges_of($username);
+    chat_remove_user($username);
     remove_notes_of($username);
 }
