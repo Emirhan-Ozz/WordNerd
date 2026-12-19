@@ -1458,7 +1458,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
     display: block; left: 0; right: 0; bottom: 0;
     background-repeat: repeat-x; background-position: 0 100%; background-size: auto 100%;
 }
-[data-theme="amethyst"] .theme-fx::before { height: min(27vh, 225px); bottom: 3vh; background-image: url("../img/fx-geode-back.svg"); background-position: 260px 100%; opacity: .55; }
+[data-theme="amethyst"] .theme-fx::before { height: min(27vh, 225px); bottom: 0; background-image: url("../img/fx-geode-back.svg"); background-position: 260px 100%; opacity: .55; }
 [data-theme="amethyst"] .theme-fx::after {
     height: min(24vh, 200px); background-image: url("../img/fx-geode.svg"); background-position: 0 100%; opacity: 1;
     filter: brightness(1.12) drop-shadow(0 0 12px rgba(216, 180, 254, .7)) drop-shadow(0 0 3px rgba(255, 255, 255, .45));
