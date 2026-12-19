@@ -1319,16 +1319,27 @@ input::-ms-reveal, input::-ms-clear { display: none; }
     height: min(30vh, 240px);
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     -webkit-mask: url("../img/fx-pines.svg") repeat-x 0 100% / auto 100%; mask: url("../img/fx-pines.svg") repeat-x 0 100% / auto 100%;
-    animation: forest-sway 7s ease-in-out infinite alternate;
+    animation: forest-gust 9s ease-in-out infinite;
 }
 [data-theme="forest"] body::after {
     height: min(19vh, 150px);
     background: color-mix(in srgb, var(--correct) 22%, var(--bg-bottom));
     opacity: .55;
     -webkit-mask: url("../img/fx-pines-near.svg") repeat-x 120px 100% / auto 100%; mask: url("../img/fx-pines-near.svg") repeat-x 120px 100% / auto 100%;
-    animation: forest-sway 5s ease-in-out -2.5s infinite alternate;
+    animation: forest-gust 9s ease-in-out .35s infinite;
 }
-@keyframes forest-sway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
+@keyframes forest-gust {
+    0%, 100% { transform: skewX(.6deg); }
+    10% { transform: skewX(-.8deg); }
+    18% { transform: skewX(.5deg); }
+    28% { transform: skewX(-5deg); }
+    36% { transform: skewX(-2.2deg); }
+    43% { transform: skewX(-4.2deg); }
+    52% { transform: skewX(.8deg); }
+    62% { transform: skewX(-1.4deg); }
+    74% { transform: skewX(.7deg); }
+    86% { transform: skewX(-.6deg); }
+}
 
 /* Neon: drifting light tubes and a slow scanline */
 [data-theme="neon"] body::before {
@@ -1422,37 +1433,54 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 [data-theme="retro"] .theme-fx::before {
     display: block; left: 0; bottom: 2.5vh; width: 620px; height: 73px;
     background-image: url("../img/fx-car.svg"); opacity: .8;
-    animation: car-drive 11s cubic-bezier(.5, 0, .6, 1) infinite;
+    animation: car-drive 6s cubic-bezier(.5, 0, .6, 1) infinite;
 }
 [data-theme="retro"] .theme-fx::after {
     display: block; left: 0; right: 0; bottom: calc(2.5vh + 9px); height: 2px;
     background: linear-gradient(90deg, transparent, rgba(58, 215, 255, .35), rgba(255, 79, 163, .35), transparent);
 }
-@keyframes car-drive { 0% { translate: -640px 0; } 45%, 100% { translate: calc(100vw + 20px) 0; } }
+@keyframes car-drive { 0% { translate: -640px 0; } 66.6%, 100% { translate: calc(100vw + 20px) 0; } }
 
 /* Neon: a light bike */
 [data-theme="neon"] .theme-fx::before {
     display: block; left: 0; bottom: 5vh; width: 560px; height: 47px;
     background-image: url("../img/fx-bike.svg"); opacity: .6;
-    animation: bike-ride 16s cubic-bezier(.45, 0, .55, 1) infinite;
+    animation: bike-ride 7s cubic-bezier(.45, 0, .55, 1) infinite;
 }
 [data-theme="neon"] .theme-fx::after {
     display: block; left: 0; right: 0; bottom: 5vh; height: 1px;
     background: linear-gradient(90deg, transparent, rgba(0, 229, 255, .25), transparent);
 }
-@keyframes bike-ride { 0% { translate: -580px 0; } 55%, 100% { translate: calc(100vw + 40px) 0; } }
+@keyframes bike-ride { 0% { translate: -580px 0; } 71.4%, 100% { translate: calc(100vw + 40px) 0; } }
 
-/* Ametist: a few softly glowing crystal clusters */
-[data-theme="amethyst"] .theme-fx i:nth-child(-n+4) {
-    display: block; background-image: url("../img/fx-amethyst.svg"); background-position: bottom center;
-    opacity: .32; filter: drop-shadow(0 0 10px rgba(192, 132, 252, .55));
-    animation: crystal-glow 6s ease-in-out infinite alternate;
+/* Ametist: a bed of amethyst crystals along the bottom that glows in pulses */
+[data-theme="amethyst"] .theme-fx::before, [data-theme="amethyst"] .theme-fx::after {
+    display: block; left: 0; right: 0; bottom: 0;
+    background-repeat: repeat-x; background-position: 0 100%; background-size: auto 100%;
 }
-[data-theme="amethyst"] .theme-fx i:nth-child(1) { left: 3vw; bottom: 3vh; width: 150px; height: 157px; }
-[data-theme="amethyst"] .theme-fx i:nth-child(2) { right: 5vw; bottom: 8vh; width: 104px; height: 109px; transform: scaleX(-1); animation-delay: -2s; }
-[data-theme="amethyst"] .theme-fx i:nth-child(3) { left: 7vw; top: 30vh; width: 62px; height: 65px; transform: rotate(-24deg); animation-delay: -4s; opacity: .22; }
-[data-theme="amethyst"] .theme-fx i:nth-child(4) { right: 9vw; top: 22vh; width: 54px; height: 57px; transform: rotate(18deg) scaleX(-1); animation-delay: -1s; opacity: .2; }
-@keyframes crystal-glow { from { filter: drop-shadow(0 0 4px rgba(192, 132, 252, .3)) brightness(.9); } to { filter: drop-shadow(0 0 16px rgba(216, 180, 254, .75)) brightness(1.15); } }
+[data-theme="amethyst"] .theme-fx::before { height: min(30vh, 250px); background-image: url("../img/fx-geode-back.svg"); opacity: .35; }
+[data-theme="amethyst"] .theme-fx::after {
+    height: min(24vh, 200px); background-image: url("../img/fx-geode.svg"); background-position: 140px 100%; opacity: .62;
+    filter: drop-shadow(0 0 8px rgba(192, 132, 252, .35));
+}
+[data-theme="amethyst"] .theme-fx i:nth-child(1) {
+    display: block; left: -10%; right: -10%; bottom: -6vh; height: 38vh; z-index: -1;
+    background: radial-gradient(ellipse 50% 70% at 50% 100%, rgba(192, 132, 252, .55), rgba(147, 51, 234, .18) 55%, transparent 75%);
+    opacity: .25; animation: geode-glow 4.5s ease-in-out infinite;
+}
+[data-theme="amethyst"] .theme-fx i:nth-child(n+2):nth-child(-n+8) {
+    display: block; z-index: 1; width: 22px; height: 22px; background-image: url("../img/fx-sparkle.svg");
+    filter: hue-rotate(230deg) saturate(1.4) drop-shadow(0 0 6px rgba(233, 213, 255, .9));
+    opacity: 0; animation: twinkle 4.5s ease-in-out infinite;
+}
+[data-theme="amethyst"] .theme-fx i:nth-child(2) { left: 9vw; bottom: 14vh; }
+[data-theme="amethyst"] .theme-fx i:nth-child(3) { left: 27vw; bottom: 9vh; width: 16px; height: 16px; animation-delay: -.7s; }
+[data-theme="amethyst"] .theme-fx i:nth-child(4) { left: 46vw; bottom: 16vh; animation-delay: -1.5s; }
+[data-theme="amethyst"] .theme-fx i:nth-child(5) { left: 63vw; bottom: 11vh; width: 18px; height: 18px; animation-delay: -2.2s; }
+[data-theme="amethyst"] .theme-fx i:nth-child(6) { left: 80vw; bottom: 15vh; animation-delay: -3s; }
+[data-theme="amethyst"] .theme-fx i:nth-child(7) { left: 92vw; bottom: 8vh; width: 15px; height: 15px; animation-delay: -3.7s; }
+[data-theme="amethyst"] .theme-fx i:nth-child(8) { left: 3vw; bottom: 7vh; width: 14px; height: 14px; animation-delay: -1.1s; }
+@keyframes geode-glow { 0%, 100% { opacity: .18; } 50% { opacity: .55; } }
 
 /* Granit: lightning flashes inside the clouds and a light drizzle */
 [data-theme="granite"] .theme-fx i:nth-child(1) {
@@ -1542,7 +1570,6 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 @media (max-width: 700px) {
     [data-theme="retro"] .theme-fx::before { width: 400px; height: 47px; }
     [data-theme="neon"] .theme-fx::before { width: 360px; height: 30px; }
-    [data-theme="amethyst"] .theme-fx i:nth-child(n+3) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .theme-fx { display: none !important; } }
 
