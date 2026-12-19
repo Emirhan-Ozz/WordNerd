@@ -104,6 +104,26 @@
     }
   }
 
+  // Wrong tries for the current word, as small rows next to the board.
+  function renderMisses() {
+    const box = $('timedMisses');
+    const list = $('timedMissList');
+    if (!box || !list) return;
+    list.innerHTML = '';
+    state.rows.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'mini-row';
+      [...r.word].forEach((ch, i) => {
+        const t = document.createElement('span');
+        t.className = 'mini-tile ' + r.marks[i];
+        t.textContent = up(ch);
+        row.appendChild(t);
+      });
+      list.appendChild(row);
+    });
+    box.hidden = state.rows.length === 0;
+  }
+
   function renderCurrentRow() {
     const row = board.children[state.clues.length];
     if (!row) return;
@@ -167,6 +187,7 @@
       tries.textContent = left <= 1 ? WN.t('timed_last_try') : WN.t('timed_tries_left', { n: left });
     }
     renderCurrentRow();
+    renderMisses();
     renderKeyboard();
     renderLast();
     renderStatus();

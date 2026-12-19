@@ -126,12 +126,13 @@
   });
 
   const nerdyEl = $('gameNerdy');
-  if (nerdyEl) WN.nerdyPreload();
+  if (nerdyEl) WN.nerdyPreload(['think', 'hop', 'cheer', 'sad']);
   function nerdyMood() {
-    if (!nerdyEl || !state) return;
-    if (state.status === 'won') WN.nerdy(nerdyEl, 'cheer');
-    else if (state.status === 'lost') WN.nerdy(nerdyEl, 'sad');
-    else WN.nerdy(nerdyEl, current ? 'think' : 'idle');
+    if (!nerdyEl || !state) return 'idle';
+    const mood = state.status === 'won' ? 'cheer' : state.status === 'lost' ? 'sad' : current ? 'think' : 'idle';
+    if (nerdyEl.dataset.anim !== 'hop') WN.nerdy(nerdyEl, mood);
+    else nerdyEl.dataset.then = mood;
+    return mood;
   }
 
   async function start(isNew = false) {
@@ -188,7 +189,7 @@
       setTimeout(() => {
         nerdyMood();
         const last = state.rows[state.rows.length - 1];
-        if (state.status === 'playing' && last && last.marks.includes('correct')) WN.nerdyMove(nerdyEl, 'hop');
+        if (state.status === 'playing' && last && last.marks.includes('correct')) WN.nerdy(nerdyEl, 'hop', 'idle');
       }, state.length * REVEAL_STEP + 200);
       if (state.status !== 'playing') {
         setTimeout(openResult, state.length * REVEAL_STEP + 450);

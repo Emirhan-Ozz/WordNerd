@@ -47,7 +47,13 @@ page_header('nav_timed', 'Zamanlı', 'timed.php');
     <p class="game-sub timed-last" id="timedLast" hidden></p>
     <p class="timed-tries" id="timedTries" hidden></p>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <section id="board" class="board" aria-label="Oyun tahtası"></section>
+    <div class="timed-board-wrap">
+        <section id="board" class="board" aria-label="Oyun tahtası"></section>
+        <aside class="timed-misses" id="timedMisses" hidden aria-live="polite">
+            <p class="timed-misses-title" data-i18n="timed_misses">Denemelerin</p>
+            <div class="timed-misses-list" id="timedMissList"></div>
+        </aside>
+    </div>
     <section id="keyboard" class="keyboard" aria-label="Klavye"></section>
 </div>
 

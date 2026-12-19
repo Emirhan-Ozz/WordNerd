@@ -9,25 +9,45 @@
     },
   };
 
-  const nerdyPoses = ['idle', 'wave', 'cheer', 'sad', 'think'];
-  WN.nerdy = function (el, pose) {
-    if (!el || !nerdyPoses.includes(pose) || el.dataset.pose === pose) return;
-    const base = 'assets/img/nerdy/nerdy-' + pose;
-    el.dataset.pose = pose;
-    el.querySelector('img').src = base + '.webp';
-    const mask = el.querySelector('i');
-    mask.style.webkitMaskImage = mask.style.maskImage = 'url(' + base + '-mask.webp)';
-    WN.nerdyMove(el, 'pop');
-  };
-  WN.nerdyMove = function (el, cls) {
-    if (!el) return;
-    el.classList.remove('pop', 'hop');
+  // Nerdy: sprite-strip animations rendered in Blender (see design/nerdy).
+  const nerdyAnims = ['idle', 'wave', 'think', 'hop', 'cheer', 'sad'];
+  const nerdyLoaded = {};
+  function nerdyLoad(anim) {
+    if (!nerdyLoaded[anim]) {
+      const one = src => new Promise(done => { const im = new Image(); im.onload = im.onerror = done; im.src = src; });
+      const base = 'assets/img/nerdy/' + anim;
+      nerdyLoaded[anim] = Promise.all([one(base + '.webp'), one(base + '-mask.webp')]);
+    }
+    return nerdyLoaded[anim];
+  }
+  function nerdyRestart(el) {
+    el.querySelectorAll('b, i').forEach(x => { x.style.animation = 'none'; });
     void el.offsetWidth;
-    el.classList.add(cls);
+    el.querySelectorAll('b, i').forEach(x => { x.style.animation = ''; });
+  }
+  // Play an animation; one-shot animations (hop) go back to `then` when they end.
+  WN.nerdy = function (el, anim, then) {
+    if (!el || !nerdyAnims.includes(anim)) return;
+    el.dataset.want = anim;
+    el.dataset.then = then || '';
+    if (el.dataset.anim === anim && anim !== 'hop') return;
+    nerdyLoad(anim).then(() => {
+      if (el.dataset.want !== anim) return;
+      el.dataset.anim = anim;
+      nerdyRestart(el);
+      el.classList.add('ready');
+    });
   };
-  WN.nerdyPreload = function () {
-    nerdyPoses.forEach(p => { new Image().src = 'assets/img/nerdy/nerdy-' + p + '.webp'; new Image().src = 'assets/img/nerdy/nerdy-' + p + '-mask.webp'; });
-  };
+  WN.nerdyPreload = function (list) { (list || nerdyAnims).forEach(nerdyLoad); };
+  document.addEventListener('animationend', e => {
+    const el = e.target.parentElement;
+    if (!el || !el.classList.contains('nerdy') || e.target.tagName !== 'B') return;
+    if (el.dataset.anim === 'hop') WN.nerdy(el, el.dataset.then || 'idle');
+  });
+  document.querySelectorAll('.nerdy').forEach(el => {
+    const anim = el.dataset.anim;
+    nerdyLoad(anim).then(() => el.classList.add('ready'));
+  });
 
   WN.smoothly = function (change) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,7 +72,7 @@
     neon:    ['#0a0a14', '#00c97b', '#ff2bd6'],
     granite: ['#26292c', '#5f9a64', '#5d8aa8'],
     chill:   ['#262624', '#7fa86a', '#d97757'],
-    ruby:    ['#24161a', '#4fae8a', '#d65d6e'],
+    ruby:    ['#220c11', '#3fae84', '#e11d48'],
     forest:  ['#13291d', '#3daf62', '#dcb446'],
     amethyst: ['#1a0f24', '#e879f9', '#f472b6'],
     retro:   ['#120b2a', '#ff4fa3', '#1fcfc0'],
