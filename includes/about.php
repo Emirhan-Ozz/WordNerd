@@ -1,8 +1,8 @@
 <?php
-function about_intro(): void
+function about_intro(string $titleExtra = ''): void
 {
     ?>
-    <h2 data-i18n="about_title">WordNerd hakkında</h2>
+    <h2 class="about-title"><span data-i18n="about_title">WordNerd hakkında</span><?= $titleExtra ?></h2>
     <p class="about-lead" data-i18n="about_intro">WordNerd, Türkçe ve İngilizce oynanabilen bir kelime tahmin oyunudur. 5 harfli gizli kelimeyi 6 denemede bulmaya çalışırsın; her tahminden sonra harflerin rengi sana ipucu verir.</p>
 
     <div class="about-demo" aria-hidden="true">

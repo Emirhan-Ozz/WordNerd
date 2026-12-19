@@ -40,7 +40,8 @@ page_header('nav_play', 'Oyna', 'index.php');
 <div class="game-area">
     <div class="board-wrap">
         <section id="board" class="board" aria-label="Oyun tahtası"></section>
-        <?= nerdy_tag('idle', 'game-nerdy', 'gameNerdy') ?>
+        <?= nerdy_tag('idle', 'game-nerdy left', 'gameNerdy') ?>
+        <?= nerdy_tag('idle', 'game-nerdy right', 'gameNerdyR') ?>
     </div>
     <section id="rivals" class="live-boards rivals" hidden aria-live="polite"></section>
 </div>

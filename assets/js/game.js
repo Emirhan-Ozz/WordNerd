@@ -125,15 +125,47 @@
     start();
   });
 
-  const nerdyEl = $('gameNerdy');
+  // Two mirrored Nerdys stand on both sides of the row being filled.
+  const nerdyEls = [$('gameNerdy'), $('gameNerdyR')].filter(Boolean);
+  const nerdyEl = nerdyEls[0];
   if (nerdyEl) WN.nerdyPreload(['think', 'hop', 'cheer', 'sad']);
+  function nerdyAll(anim, then) { nerdyEls.forEach(el => WN.nerdy(el, anim, then)); }
   function nerdyMood() {
     if (!nerdyEl || !state) return 'idle';
     const mood = state.status === 'won' ? 'cheer' : state.status === 'lost' ? 'sad' : current ? 'think' : 'idle';
-    if (nerdyEl.dataset.anim !== 'hop') WN.nerdy(nerdyEl, mood);
-    else nerdyEl.dataset.then = mood;
+    nerdyEls.forEach(el => {
+      if (el.dataset.anim !== 'hop') WN.nerdy(el, mood);
+      else el.dataset.then = mood;
+    });
     return mood;
   }
+  function placeNerdy() {
+    if (!nerdyEl || !state || !board.children.length) return;
+    const idx = Math.max(0, Math.min(board.children.length - 1, state.status === 'playing' ? state.rows.length : state.rows.length - 1));
+    const row = board.children[idx];
+    nerdyEls.forEach(el => {
+      const top = Math.round(row.offsetTop + row.offsetHeight - el.offsetHeight + 4);
+      const old = parseFloat(el.style.top);
+      if (!el.classList.contains('placed') || Number.isNaN(old)) {
+        el.style.top = top + 'px';
+        void el.offsetWidth;
+        el.classList.add('placed');
+        return;
+      }
+      if (top === old) return;
+      el.style.top = top + 'px';
+      if (top > old) {
+        el.addEventListener('transitionend', function land(e) {
+          if (e.propertyName !== 'top') return;
+          el.removeEventListener('transitionend', land);
+          el.classList.remove('land');
+          void el.offsetWidth;
+          el.classList.add('land');
+        });
+      }
+    });
+  }
+  window.addEventListener('resize', () => nerdyEls.forEach(el => { el.classList.remove('placed'); }) || placeNerdy());
 
   async function start(isNew = false) {
     busy = true;
@@ -157,6 +189,7 @@
       if (board.children.length) WN.smoothly(() => render());
       else render();
       nerdyMood();
+      requestAnimationFrame(() => setTimeout(placeNerdy, 30));
     } catch (err) {
       showToast(WN.t('err_network'));
     } finally {
@@ -188,8 +221,9 @@
       render(true);
       setTimeout(() => {
         nerdyMood();
+        placeNerdy();
         const last = state.rows[state.rows.length - 1];
-        if (state.status === 'playing' && last && last.marks.includes('correct')) WN.nerdy(nerdyEl, 'hop', 'idle');
+        if (state.status === 'playing' && last && last.marks.includes('correct')) setTimeout(() => nerdyAll('hop', 'idle'), 450);
       }, state.length * REVEAL_STEP + 200);
       if (state.status !== 'playing') {
         setTimeout(openResult, state.length * REVEAL_STEP + 450);

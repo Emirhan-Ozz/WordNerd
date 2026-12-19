@@ -1586,11 +1586,21 @@ input::-ms-reveal, input::-ms-clear { display: none; }
     animation: nerdy-strip var(--d) linear var(--it) both;
 }
 .nerdy i {
-    background: var(--accent); mix-blend-mode: multiply;
+    /* the body colour flows slowly through the theme's palette, like the animated themes */
+    background:
+        linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--accent) 55%, #fff) 48%, transparent 66%) 0 0 / 300% 100% no-repeat,
+        linear-gradient(160deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--present)), color-mix(in srgb, var(--accent) 65%, var(--correct)), var(--accent)) 0 0 / 100% 300%;
+    mix-blend-mode: multiply;
     -webkit-mask-source-type: luminance; mask-mode: luminance;
     -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
     -webkit-mask-size: calc(var(--n) * 100%) 100%; mask-size: calc(var(--n) * 100%) 100%;
-    animation: nerdy-mask var(--d) linear var(--it) both;
+    animation: nerdy-mask var(--d) linear var(--it) both, nerdy-sheen 5.5s ease-in-out infinite, nerdy-hue 9s ease-in-out infinite alternate;
+}
+@keyframes nerdy-sheen { 0% { background-position: 130% 0, 0 0; } 60%, 100% { background-position: -130% 0, 0 0; } }
+@keyframes nerdy-hue {
+    0% { filter: hue-rotate(-14deg) saturate(1); }
+    50% { filter: hue-rotate(10deg) saturate(1.15); }
+    100% { filter: hue-rotate(22deg) saturate(1.05); }
 }
 .nerdy::after {
     content: ""; position: absolute; z-index: -1; left: 28%; right: 28%; bottom: 1%; height: 7%;
@@ -1598,27 +1608,33 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 @keyframes nerdy-strip { from { background-position: 0 0; } to { background-position: 100% 0; } }
 @keyframes nerdy-mask { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
-.nerdy[data-anim="idle"] b, .nerdy[data-anim="idle"] i { animation-timing-function: steps(48, jump-none); }
+.nerdy[data-anim="idle"] b { animation-timing-function: steps(48, jump-none); }
+.nerdy[data-anim="idle"] i { animation-timing-function: steps(48, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="idle"] { --n: 48; --n1: 47; --d: 2.0s; --it: infinite; }
 .nerdy[data-anim="idle"] b { background-image: url("../img/nerdy/idle.webp"); }
 .nerdy[data-anim="idle"] i { -webkit-mask-image: url("../img/nerdy/idle-mask.webp"); mask-image: url("../img/nerdy/idle-mask.webp"); }
-.nerdy[data-anim="wave"] b, .nerdy[data-anim="wave"] i { animation-timing-function: steps(36, jump-none); }
+.nerdy[data-anim="wave"] b { animation-timing-function: steps(36, jump-none); }
+.nerdy[data-anim="wave"] i { animation-timing-function: steps(36, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="wave"] { --n: 36; --n1: 35; --d: 1.5s; --it: infinite; }
 .nerdy[data-anim="wave"] b { background-image: url("../img/nerdy/wave.webp"); }
 .nerdy[data-anim="wave"] i { -webkit-mask-image: url("../img/nerdy/wave-mask.webp"); mask-image: url("../img/nerdy/wave-mask.webp"); }
-.nerdy[data-anim="think"] b, .nerdy[data-anim="think"] i { animation-timing-function: steps(48, jump-none); }
+.nerdy[data-anim="think"] b { animation-timing-function: steps(48, jump-none); }
+.nerdy[data-anim="think"] i { animation-timing-function: steps(48, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="think"] { --n: 48; --n1: 47; --d: 2.0s; --it: infinite; }
 .nerdy[data-anim="think"] b { background-image: url("../img/nerdy/think.webp"); }
 .nerdy[data-anim="think"] i { -webkit-mask-image: url("../img/nerdy/think-mask.webp"); mask-image: url("../img/nerdy/think-mask.webp"); }
-.nerdy[data-anim="hop"] b, .nerdy[data-anim="hop"] i { animation-timing-function: steps(18, jump-none); }
+.nerdy[data-anim="hop"] b { animation-timing-function: steps(18, jump-none); }
+.nerdy[data-anim="hop"] i { animation-timing-function: steps(18, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="hop"] { --n: 18; --n1: 17; --d: 0.75s; --it: 1; }
 .nerdy[data-anim="hop"] b { background-image: url("../img/nerdy/hop.webp"); }
 .nerdy[data-anim="hop"] i { -webkit-mask-image: url("../img/nerdy/hop-mask.webp"); mask-image: url("../img/nerdy/hop-mask.webp"); }
-.nerdy[data-anim="cheer"] b, .nerdy[data-anim="cheer"] i { animation-timing-function: steps(36, jump-none); }
+.nerdy[data-anim="cheer"] b { animation-timing-function: steps(36, jump-none); }
+.nerdy[data-anim="cheer"] i { animation-timing-function: steps(36, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="cheer"] { --n: 36; --n1: 35; --d: 1.5s; --it: infinite; }
 .nerdy[data-anim="cheer"] b { background-image: url("../img/nerdy/cheer.webp"); }
 .nerdy[data-anim="cheer"] i { -webkit-mask-image: url("../img/nerdy/cheer-mask.webp"); mask-image: url("../img/nerdy/cheer-mask.webp"); }
-.nerdy[data-anim="sad"] b, .nerdy[data-anim="sad"] i { animation-timing-function: steps(48, jump-none); }
+.nerdy[data-anim="sad"] b { animation-timing-function: steps(48, jump-none); }
+.nerdy[data-anim="sad"] i { animation-timing-function: steps(48, jump-none), ease-in-out, ease-in-out; }
 .nerdy[data-anim="sad"] { --n: 48; --n1: 47; --d: 2.0s; --it: infinite; }
 .nerdy[data-anim="sad"] b { background-image: url("../img/nerdy/sad.webp"); }
 .nerdy[data-anim="sad"] i { -webkit-mask-image: url("../img/nerdy/sad-mask.webp"); mask-image: url("../img/nerdy/sad-mask.webp"); }
@@ -1626,23 +1642,35 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .brand { display: inline-flex; align-items: center; gap: 6px; }
 .brand-nerdy { width: 40px; margin: -6px 0 -4px; }
 .brand-nerdy::after { display: none; }
-.brand-nerdy b, .brand-nerdy i { animation-play-state: paused; }
+.brand-nerdy b { animation-play-state: paused; }
+.brand-nerdy i { animation-play-state: paused, running, running; }
 .brand:hover .brand-nerdy b, .brand:hover .brand-nerdy i { animation-play-state: running; }
 
 .about-side { position: relative; }
-.about-nerdy { position: absolute; top: -46px; right: 14px; width: 140px; }
-.about-side > h2:first-of-type, .about-side > .about-head { padding-right: 140px; }
+.about-title { display: flex; align-items: flex-end; gap: 6px; }
+.about-nerdy { width: 86px; margin: -46px 0 -10px; }
 
 .board-wrap { position: relative; }
-.game-nerdy { position: absolute; right: calc(100% + 24px); bottom: 22px; width: 160px; }
-.board:empty + .game-nerdy { visibility: hidden; }
+.game-nerdy {
+    position: absolute; top: 0; width: 88px; --flip: 1; transform: scaleX(var(--flip));
+}
+.game-nerdy.left { right: calc(100% + 8px); }
+.game-nerdy.right { left: calc(100% + 8px); --flip: -1; }
+.game-nerdy.placed { transition: opacity .3s ease, top .42s cubic-bezier(.55, .05, .85, .4); }
+.game-nerdy.land { animation: nerdy-land .38s ease-out; }
+@keyframes nerdy-land {
+    0% { transform: scale(calc(var(--flip) * 1.1), .82); }
+    55% { transform: scale(calc(var(--flip) * .96), 1.06); }
+    100% { transform: scale(var(--flip), 1); }
+}
+.board:empty ~ .game-nerdy { visibility: hidden; }
 .game-area:has(.rivals:not([hidden])) .game-nerdy { display: none; }
-@media (max-width: 1100px) { .game-nerdy { display: none; } }
+@media (max-width: 760px) { .game-nerdy { display: none; } }
 
 .result-head .result-text { flex: 1; min-width: 0; }
-.result-nerdy { width: 110px; }
-@media (max-width: 480px) { .result-nerdy { width: 80px; } .about-nerdy { width: 100px; top: -40px; } }
-@media (prefers-reduced-motion: reduce) { .nerdy b, .nerdy i { animation: none !important; } .nerdy { transition: none; } }
+.result-nerdy { width: 92px; }
+@media (max-width: 480px) { .result-nerdy { width: 72px; } .about-nerdy { width: 70px; margin-top: -36px; } }
+@media (prefers-reduced-motion: reduce) { .nerdy b, .nerdy i, .game-nerdy.land { animation: none !important; } .nerdy, .game-nerdy.placed { transition: none; } }
 
 /* Timed mode: wrong tries for the current word, next to the board */
 .timed-board-wrap { position: relative; width: max-content; margin-inline: auto; }

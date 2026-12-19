@@ -31,8 +31,7 @@ page_header('register_title', 'Kayıt ol');
 ?>
 <div class="auth-layout">
 <section class="card about about-side">
-    <?= nerdy_tag('wave', 'about-nerdy') ?>
-    <?php about_intro(); ?>
+    <?php about_intro(nerdy_tag('wave', 'about-nerdy')); ?>
 </section>
 <section class="card auth">
     <h2 data-i18n="register_title">Kayıt ol</h2>
