@@ -5,6 +5,15 @@ function asset_url(string $path): string
     return $path . ($time ? '?v=' . $time : '');
 }
 
+function nerdy_tag(string $pose = 'idle', string $class = '', string $id = ''): string
+{
+    $base = 'assets/img/nerdy/nerdy-' . $pose;
+    $mask = 'url(' . $base . '-mask.webp)';
+    return '<span class="nerdy ' . e($class) . '"' . ($id !== '' ? ' id="' . e($id) . '"' : '')
+        . ' data-pose="' . e($pose) . '" aria-hidden="true"><img src="' . e($base) . '.webp" alt="" draggable="false" width="332" height="264">'
+        . '<i style="-webkit-mask-image:' . $mask . ';mask-image:' . $mask . '"></i></span>';
+}
+
 function page_header(string $titleKey, string $titleTr, string $active = ''): void
 {
     $user = current_user();
@@ -41,12 +50,13 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%236aaa64'/><text x='16' y='23' font-size='20' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>W</text></svg>">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
 <body>
 <div class="theme-fx" aria-hidden="true"></div>
 <header class="topbar">
-    <a class="brand" href="index.php">Word<span>Nerd</span></a>
+    <a class="brand" href="index.php"><?= nerdy_tag('idle', 'brand-nerdy') ?><span class="brand-text">Word<span>Nerd</span></span></a>
 
     <?php if ($user !== null): ?>
     <nav class="nav">

@@ -25,6 +25,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
 - **Profil arka planları:** profil kartının arkasında temaya uyumlu 12 hareketli arka plan; 9'u açık, 3'ü (Kutup ışığı, Yıldızlar, Alev) başarımla açılır. Avatar düzenleyiciden seçilir.
 - **Giriş ekranı:** giriş ve kayıt sayfalarında solda site tanıtımı (Hakkında), sağda form durur; telefonda form üstte, tanıtım altta.
+- **Maskot Nerdy:** harf karesi gövdeli, gözlüklü maskot. Blender'da modellendi (`design/nerdy/`), sitede 3D görünümlü resimler olarak kullanılır: gövdesi tema rengine CSS ile boyanır (`mask-image` + `mix-blend-mode: multiply`). Logoda, giriş ekranında, oyun tahtasının yanında (yazarken düşünür, doğru harfte zıplar, kazanınca sevinir, kaybedince üzülür) ve sonuç penceresinde görünür. Aksesuarlar (şapka, gözlük, papyon, pelerin, elde tutulanlar) Blender dosyasında ayrı koleksiyonlardadır.
 - **Arayüz:** 10 tema (Ametist, Retro Dalga ve Altın hareketli arka planlı), Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm.
 
 ## Kurulum (XAMPP)

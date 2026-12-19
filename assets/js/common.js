@@ -9,6 +9,26 @@
     },
   };
 
+  const nerdyPoses = ['idle', 'wave', 'cheer', 'sad', 'think'];
+  WN.nerdy = function (el, pose) {
+    if (!el || !nerdyPoses.includes(pose) || el.dataset.pose === pose) return;
+    const base = 'assets/img/nerdy/nerdy-' + pose;
+    el.dataset.pose = pose;
+    el.querySelector('img').src = base + '.webp';
+    const mask = el.querySelector('i');
+    mask.style.webkitMaskImage = mask.style.maskImage = 'url(' + base + '-mask.webp)';
+    WN.nerdyMove(el, 'pop');
+  };
+  WN.nerdyMove = function (el, cls) {
+    if (!el) return;
+    el.classList.remove('pop', 'hop');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  };
+  WN.nerdyPreload = function () {
+    nerdyPoses.forEach(p => { new Image().src = 'assets/img/nerdy/nerdy-' + p + '.webp'; new Image().src = 'assets/img/nerdy/nerdy-' + p + '-mask.webp'; });
+  };
+
   WN.smoothly = function (change) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return change();

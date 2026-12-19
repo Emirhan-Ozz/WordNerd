@@ -70,7 +70,7 @@
     --accent: #ff2bd6;
     --shadow: 0 0 18px rgba(255, 43, 214, .18);
 }
-[data-theme="neon"] .brand span { text-shadow: 0 0 10px var(--accent); }
+[data-theme="neon"] .brand-text > span { text-shadow: 0 0 10px var(--accent); }
 
 [data-theme="granite"] {
     --bg: #26292c;
@@ -292,7 +292,7 @@ a { color: var(--accent); }
     text-decoration: none;
     letter-spacing: -.02em;
 }
-.brand span { color: var(--accent); }
+.brand-text > span { color: var(--accent); }
 .nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .nav a {
     padding: 7px 9px;
@@ -1006,7 +1006,8 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .rivals .live-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
 @media (min-width: 1100px) {
     .game-area:has(.rivals:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; }
-    .game-area:has(.rivals:not([hidden])) .board { grid-column: 2; margin: 8px 0 20px; }
+    .game-area:has(.rivals:not([hidden])) .board-wrap { grid-column: 2; }
+    .game-area:has(.rivals:not([hidden])) .board { margin: 8px 0 20px; }
     .game-area .rivals:not([hidden]) { grid-column: 3; justify-self: start; --rb: clamp(28px, 2.35vw, 38px); }
     .game-area .rivals .live-grid { flex-wrap: nowrap; justify-content: flex-start; }
 }
@@ -1439,3 +1440,43 @@ input::-ms-reveal, input::-ms-clear { display: none; }
     [data-theme="neon"] .theme-fx::before { width: 360px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .theme-fx { display: none !important; } }
+
+/* Nerdy mascot: pre-rendered 3D images tinted with the theme accent */
+.nerdy { position: relative; display: inline-block; width: 120px; aspect-ratio: 332 / 264; isolation: isolate; flex: none; vertical-align: middle; }
+.nerdy img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.nerdy i {
+    position: absolute; inset: 0; pointer-events: none;
+    background: var(--accent); mix-blend-mode: multiply;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.nerdy::after {
+    content: ""; position: absolute; z-index: -1; left: 30%; right: 30%; bottom: 0; height: 7%;
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent);
+}
+.nerdy.pop { animation: nerdy-pop .35s ease-out; }
+.nerdy.hop { animation: nerdy-hop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes nerdy-pop { from { transform: scale(.88); } }
+@keyframes nerdy-hop { 40% { transform: translateY(-14%) scale(1.03, .97); } }
+@keyframes nerdy-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+@keyframes nerdy-wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+
+.brand { display: inline-flex; align-items: center; gap: 6px; }
+.brand-nerdy { width: 42px; margin: -6px 0 -4px; }
+.brand-nerdy::after { display: none; }
+.brand:hover .brand-nerdy { animation: nerdy-hop .55s cubic-bezier(.3, 1.6, .5, 1); }
+
+.about-side { position: relative; }
+.about-nerdy { position: absolute; top: -40px; right: 18px; width: 132px; transform-origin: 50% 100%; animation: nerdy-wave 2.6s ease-in-out infinite; }
+.about-side > h2:first-of-type, .about-side > .about-head { padding-right: 130px; }
+
+.board-wrap { position: relative; }
+.game-nerdy { position: absolute; right: calc(100% + 28px); bottom: 26px; width: 150px; animation: nerdy-bob 3.2s ease-in-out infinite; }
+.game-nerdy.hop { animation: nerdy-hop .55s cubic-bezier(.3, 1.6, .5, 1), nerdy-bob 3.2s ease-in-out .55s infinite; }
+.game-area:has(.rivals:not([hidden])) .game-nerdy { display: none; }
+@media (max-width: 1100px) { .game-nerdy { display: none; } }
+
+.result-head .result-text { flex: 1; min-width: 0; }
+.result-nerdy { width: 104px; }
+.result-nerdy[data-pose="cheer"] { animation: nerdy-hop .6s cubic-bezier(.3, 1.6, .5, 1) 2 .2s; }
+@media (max-width: 480px) { .result-nerdy { width: 76px; } .about-nerdy { width: 96px; top: -48px; } }
+@media (prefers-reduced-motion: reduce) { .nerdy, .nerdy.pop, .nerdy.hop, .about-nerdy, .game-nerdy, .brand:hover .brand-nerdy { animation: none !important; } }

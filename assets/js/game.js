@@ -125,6 +125,15 @@
     start();
   });
 
+  const nerdyEl = $('gameNerdy');
+  if (nerdyEl) WN.nerdyPreload();
+  function nerdyMood() {
+    if (!nerdyEl || !state) return;
+    if (state.status === 'won') WN.nerdy(nerdyEl, 'cheer');
+    else if (state.status === 'lost') WN.nerdy(nerdyEl, 'sad');
+    else WN.nerdy(nerdyEl, current ? 'think' : 'idle');
+  }
+
   async function start(isNew = false) {
     busy = true;
     current = '';
@@ -146,6 +155,7 @@
       syncControls();
       if (board.children.length) WN.smoothly(() => render());
       else render();
+      nerdyMood();
     } catch (err) {
       showToast(WN.t('err_network'));
     } finally {
@@ -175,6 +185,11 @@
         WN.store.set(dailyKey(), { date: state.date, words: state.rows.map(r => r.word) });
       }
       render(true);
+      setTimeout(() => {
+        nerdyMood();
+        const last = state.rows[state.rows.length - 1];
+        if (state.status === 'playing' && last && last.marks.includes('correct')) WN.nerdyMove(nerdyEl, 'hop');
+      }, state.length * REVEAL_STEP + 200);
       if (state.status !== 'playing') {
         setTimeout(openResult, state.length * REVEAL_STEP + 450);
       }
@@ -194,6 +209,7 @@
       current += key;
     }
     renderCurrentRow();
+    nerdyMood();
   }
 
   document.addEventListener('keydown', e => {
@@ -576,6 +592,7 @@
     av.dataset.avatar = dialog.dataset.avatar;
     av.dataset.mood = state.status === 'won' ? 'happy' : 'sad';
     av.classList.toggle('bounce', state.status === 'won');
+    WN.nerdy($('resultNerdy'), state.status === 'won' ? 'cheer' : 'sad');
     WN.renderAvatars(dialog);
     $('shareText').textContent = shareText() + (state.mode === 'daily' ? '\n\n' + WN.t('daily_done') : '');
     $('newGameBtn').hidden = state.mode !== 'unlimited';

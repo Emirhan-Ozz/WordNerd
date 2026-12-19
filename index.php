@@ -38,7 +38,10 @@ page_header('nav_play', 'Oyna', 'index.php');
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <div class="game-area">
-    <section id="board" class="board" aria-label="Oyun tahtası"></section>
+    <div class="board-wrap">
+        <section id="board" class="board" aria-label="Oyun tahtası"></section>
+        <?= nerdy_tag('idle', 'game-nerdy', 'gameNerdy') ?>
+    </div>
     <section id="rivals" class="live-boards rivals" hidden aria-live="polite"></section>
 </div>
 
@@ -56,10 +59,11 @@ page_header('nav_play', 'Oyna', 'index.php');
 <dialog id="resultDialog" class="dialog" data-user="<?= e($user['username']) ?>" data-avatar="<?= e(json_encode(avatar_of($user))) ?>">
     <div class="result-head">
         <span class="avatar" id="resultAvatar" style="width:72px;height:72px"></span>
-        <div>
+        <div class="result-text">
             <h2 id="resultTitle"></h2>
             <p><span data-i18n="the_word_was">Kelime:</span> <strong id="resultAnswer" class="answer"></strong></p>
         </div>
+        <?= nerdy_tag('cheer', 'result-nerdy', 'resultNerdy') ?>
     </div>
     <div class="definition" id="definitionBox" aria-live="polite"></div>
     <pre id="shareText" class="share-text"></pre>

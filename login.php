@@ -28,6 +28,7 @@ page_header('login_title', 'Giriş yap');
 ?>
 <div class="auth-layout">
 <section class="card about about-side">
+    <?= nerdy_tag('wave', 'about-nerdy') ?>
     <?php about_intro(); ?>
 </section>
 <section class="card auth">
