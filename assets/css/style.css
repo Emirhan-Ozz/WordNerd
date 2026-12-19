@@ -252,7 +252,7 @@ html[data-colorblind="on"][data-theme="classic"] {
 
 * { box-sizing: border-box; }
 html { color-scheme: light; background-color: var(--bg-bottom); }
-[data-theme="aqua"], [data-theme="neon"], [data-theme="granite"], [data-theme="chill"], [data-theme="ruby"], [data-theme="forest"], [data-theme="amethyst"], [data-theme="retro"], [data-theme="gold"] { color-scheme: dark; }
+[data-theme="aqua"], [data-theme="neon"], [data-theme="granite"], [data-theme="chill"], [data-theme="ruby"], [data-theme="forest"], [data-theme="amethyst"], [data-theme="retro"], [data-theme="gold"] { color-scheme: dark; --danger: #f2716b; }
 
 body {
     margin: 0;
@@ -366,9 +366,26 @@ html.fade-colors, html.fade-colors * {
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .card-head h2 { margin: 0; }
 
-.alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; }
-.alert.error { background: rgba(198, 40, 40, .12); color: var(--danger); border: 1px solid rgba(198, 40, 40, .35); }
-.alert.success { background: color-mix(in srgb, var(--correct) 15%, transparent); color: var(--text); border: 1px solid var(--correct); }
+.alert {
+    --tone: var(--accent);
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-weight: 600; line-height: 1.45;
+    background: color-mix(in srgb, var(--tone) 13%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--border));
+    border-left: 4px solid var(--tone);
+    color: color-mix(in srgb, var(--tone) 30%, var(--text));
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 10%, transparent);
+    animation: alert-in .25s ease-out;
+}
+.alert::before {
+    content: "!"; flex: none; display: grid; place-items: center;
+    width: 22px; height: 22px; margin-top: -1px; border-radius: 50%;
+    background: var(--tone); color: var(--surface); font-weight: 900; font-size: .85rem;
+}
+.alert.error { --tone: var(--danger); }
+.alert.success { --tone: var(--correct); }
+.alert.success::before { content: "✓"; }
+@keyframes alert-in { from { opacity: 0; transform: translateY(-4px); } }
 
 .auth { max-width: 420px; margin: 40px auto; }
 .form { display: flex; flex-direction: column; gap: 14px; }
@@ -958,6 +975,7 @@ body.challenge-mode #langSeg, body.challenge-mode #modeSeg, body.challenge-mode 
 .suggest-empty { padding: 7px 10px; color: var(--muted); font-size: .9em; }
 
 .recovery-box { display: flex; flex-direction: column; gap: 6px; }
+.alert.recovery-box::before { display: none; }
 .recovery-code { font-size: 1.35em; letter-spacing: .08em; user-select: all; }
 
 .game-area { display: flex; justify-content: center; align-items: flex-start; gap: 28px; flex-wrap: wrap; }
@@ -1261,3 +1279,134 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .opt.locked .banner-swatch { filter: grayscale(1); opacity: .45; }
 .banner-group { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { .profile-banner::before, .profile-banner::after { animation: none !important; } }
+
+/* Ambient backgrounds for the other dark themes */
+[data-theme="aqua"] body, [data-theme="neon"] body, [data-theme="granite"] body,
+[data-theme="chill"] body, [data-theme="ruby"] body, [data-theme="forest"] body { position: relative; isolation: isolate; }
+[data-theme="aqua"] body::before, [data-theme="aqua"] body::after,
+[data-theme="neon"] body::before, [data-theme="neon"] body::after,
+[data-theme="granite"] body::before, [data-theme="granite"] body::after,
+[data-theme="chill"] body::before, [data-theme="chill"] body::after,
+[data-theme="ruby"] body::before, [data-theme="ruby"] body::after,
+[data-theme="forest"] body::before, [data-theme="forest"] body::after {
+    content: ""; position: fixed; z-index: -1; pointer-events: none; will-change: transform;
+}
+
+/* Okyanus: two waves rolling in at the bottom */
+[data-theme="aqua"] body::before, [data-theme="aqua"] body::after {
+    left: 0; right: -400px; bottom: -6px;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C50 15 75 15 100 30 S150 55 200 40 S260 10 300 30 S360 60 400 40 V80 H0Z'/%3E%3C/svg%3E") repeat-x 0 100% / 400px 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C50 15 75 15 100 30 S150 55 200 40 S260 10 300 30 S360 60 400 40 V80 H0Z'/%3E%3C/svg%3E") repeat-x 0 100% / 400px 100%;
+}
+[data-theme="aqua"] body::before {
+    height: 96px;
+    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 9%, transparent));
+    animation: aqua-wave 9s ease-in-out infinite;
+}
+[data-theme="aqua"] body::after {
+    height: 70px; right: -400px;
+    background: linear-gradient(to top, color-mix(in srgb, var(--correct) 30%, transparent), color-mix(in srgb, var(--correct) 10%, transparent));
+    animation: aqua-wave2 6.5s ease-in-out infinite;
+}
+@keyframes aqua-wave { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-200px, 10px, 0); } 100% { transform: translate3d(-400px, 0, 0); } }
+@keyframes aqua-wave2 { 0% { transform: translate3d(-400px, 4px, 0); } 50% { transform: translate3d(-200px, -6px, 0) scaleY(1.12); } 100% { transform: translate3d(0, 4px, 0); } }
+
+/* Orman: two rows of pines swaying in the wind */
+[data-theme="forest"] body::before, [data-theme="forest"] body::after {
+    left: -4%; right: -4%; bottom: 0; transform-origin: 50% 100%;
+}
+[data-theme="forest"] body::before {
+    height: min(30vh, 240px);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160' preserveAspectRatio='none'%3E%3Cpath d='M20 160 L45 60 L70 160Z M55 160 L90 20 L125 160Z M110 160 L130 85 L150 160Z M140 160 L170 40 L200 160Z M190 160 L215 75 L240 160Z M230 160 L262 30 L294 160Z M0 150 H300 V160 H0Z'/%3E%3C/svg%3E") repeat-x 0 100% / 300px 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160' preserveAspectRatio='none'%3E%3Cpath d='M20 160 L45 60 L70 160Z M55 160 L90 20 L125 160Z M110 160 L130 85 L150 160Z M140 160 L170 40 L200 160Z M190 160 L215 75 L240 160Z M230 160 L262 30 L294 160Z M0 150 H300 V160 H0Z'/%3E%3C/svg%3E") repeat-x 0 100% / 300px 100%;
+    animation: forest-sway 7s ease-in-out infinite alternate;
+}
+[data-theme="forest"] body::after {
+    height: min(19vh, 150px);
+    background: color-mix(in srgb, var(--correct) 22%, var(--bg-bottom));
+    opacity: .55;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160' preserveAspectRatio='none'%3E%3Cpath d='M20 160 L45 60 L70 160Z M55 160 L90 20 L125 160Z M110 160 L130 85 L150 160Z M140 160 L170 40 L200 160Z M190 160 L215 75 L240 160Z M230 160 L262 30 L294 160Z M0 150 H300 V160 H0Z'/%3E%3C/svg%3E") repeat-x 120px 100% / 380px 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160' preserveAspectRatio='none'%3E%3Cpath d='M20 160 L45 60 L70 160Z M55 160 L90 20 L125 160Z M110 160 L130 85 L150 160Z M140 160 L170 40 L200 160Z M190 160 L215 75 L240 160Z M230 160 L262 30 L294 160Z M0 150 H300 V160 H0Z'/%3E%3C/svg%3E") repeat-x 120px 100% / 380px 100%;
+    animation: forest-sway 5s ease-in-out -2.5s infinite alternate;
+}
+@keyframes forest-sway { from { transform: skewX(-2deg); } to { transform: skewX(2deg); } }
+
+/* Neon: drifting light tubes and a slow scanline */
+[data-theme="neon"] body::before {
+    inset: -25%;
+    background:
+        radial-gradient(ellipse 30% 12% at 25% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+        radial-gradient(ellipse 28% 10% at 75% 70%, rgba(0, 229, 255, .16), transparent 70%);
+    animation: theme-drift 24s ease-in-out infinite alternate, neon-flicker 7s steps(1) infinite;
+}
+[data-theme="neon"] body::after {
+    left: 0; right: 0; top: 0; height: 160px;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 7%, transparent) 50%, transparent);
+    animation: neon-scan 8s linear infinite;
+}
+@keyframes neon-flicker { 0%, 100% { opacity: 1; } 61% { opacity: .55; } 62% { opacity: 1; } 64% { opacity: .7; } 65% { opacity: 1; } }
+@keyframes neon-scan { from { transform: translateY(-170px); } to { transform: translateY(105vh); } }
+
+/* Granit: slow fog layers */
+[data-theme="granite"] body::before, [data-theme="granite"] body::after { top: 0; bottom: 0; left: 0; width: 200%; }
+[data-theme="granite"] body::before {
+    background:
+        radial-gradient(ellipse 22% 30% at 15% 70%, rgba(200, 215, 230, .07), transparent 70%),
+        radial-gradient(ellipse 18% 25% at 40% 35%, rgba(200, 215, 230, .05), transparent 70%),
+        radial-gradient(ellipse 22% 30% at 65% 70%, rgba(200, 215, 230, .07), transparent 70%),
+        radial-gradient(ellipse 18% 25% at 90% 35%, rgba(200, 215, 230, .05), transparent 70%);
+    animation: fog-x 60s linear infinite;
+}
+[data-theme="granite"] body::after {
+    background:
+        radial-gradient(ellipse 15% 20% at 30% 85%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+        radial-gradient(ellipse 15% 20% at 80% 85%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+    animation: fog-x 38s linear infinite reverse;
+}
+@keyframes fog-x { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+/* Toprak: warm sun glow and drifting dust */
+[data-theme="chill"] body::before {
+    inset: -20%;
+    background: radial-gradient(circle at 80% 18%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 30%);
+    animation: sun-pulse 9s ease-in-out infinite alternate;
+}
+[data-theme="chill"] body::after {
+    inset: -240px;
+    background:
+        radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--present) 40%, transparent) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--present) 30%, transparent) 0 1px, transparent 2px),
+        radial-gradient(circle at 45% 85%, color-mix(in srgb, var(--accent) 35%, transparent) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--present) 30%, transparent) 0 1px, transparent 2px);
+    background-size: 240px 240px;
+    animation: dust-drift 30s linear infinite;
+}
+@keyframes sun-pulse { from { transform: scale(1); opacity: .75; } to { transform: scale(1.12); opacity: 1; } }
+@keyframes dust-drift { to { transform: translate3d(240px, -240px, 0); } }
+
+/* Yakut: slowly turning gem light and sparkles */
+[data-theme="ruby"] body::before {
+    left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 9%, transparent) 0 8deg, transparent 8deg 30deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%);
+    animation: ruby-turn 120s linear infinite;
+}
+[data-theme="ruby"] body::after {
+    inset: 0;
+    background:
+        radial-gradient(circle at 12% 22%, rgba(255, 220, 228, .55) 0 1px, transparent 2px),
+        radial-gradient(circle at 37% 78%, rgba(255, 220, 228, .45) 0 1px, transparent 2px),
+        radial-gradient(circle at 63% 18%, rgba(255, 220, 228, .5) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 88% 64%, rgba(255, 220, 228, .45) 0 1px, transparent 2px);
+    background-size: 320px 260px;
+    animation: ruby-twinkle 3.5s ease-in-out infinite alternate;
+}
+@keyframes ruby-turn { to { transform: rotate(360deg); } }
+@keyframes ruby-twinkle { from { opacity: .25; } to { opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="aqua"] body::before, [data-theme="aqua"] body::after,
+    [data-theme="neon"] body::before, [data-theme="neon"] body::after,
+    [data-theme="granite"] body::before, [data-theme="granite"] body::after,
+    [data-theme="chill"] body::before, [data-theme="chill"] body::after,
+    [data-theme="ruby"] body::before, [data-theme="ruby"] body::after,
+    [data-theme="forest"] body::before, [data-theme="forest"] body::after { animation: none; }
+}

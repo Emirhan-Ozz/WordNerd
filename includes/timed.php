@@ -1,6 +1,6 @@
 <?php
 const TIMED_GRACE     = 2;
-const TIMED_TRIES     = 2;
+const TIMED_TRIES     = 3;
 const TIMED_BONUS     = 10;
 const TIMED_MAX_POINT = 5;
 const TIMED_MAX_CANDS = 3;
@@ -57,28 +57,40 @@ function timed_clues(string $lang, string $answer): array
         $pool = array_values(array_filter($words, fn($w) => $w !== $ans));
     }
 
+    // İpucunun yardımı: yeşil 2, sarı 1 sayılır. 4+ yeşil cevabı neredeyse verir, alınmaz.
+    $scored = [];
+    foreach ($pool as $w) {
+        $m = mark_code($w, $ans);
+        $g = substr_count($m, 'c');
+        if ($g >= count($ans) - 1) {
+            continue;
+        }
+        $scored[] = [$w, 2 * $g + substr_count($m, 'p')];
+    }
+    shuffle($scored);
+    usort($scored, fn($a, $b) => $b[1] <=> $a[1]);
+
     $best = null;
     $bestCount = PHP_INT_MAX;
-    foreach ([1] as $k) {
-        for ($try = 0; $try < 400; $try++) {
-            $clues = [];
-            while (count($clues) < $k) {
-                $c = $pool[array_rand($pool)];
-                if (!in_array($c, $clues, true)) {
-                    $clues[] = $c;
-                }
-            }
-            $n = timed_candidates($clues, $ans, $words, TIMED_MAX_CANDS + 1);
+    $tested = 0;
+    foreach (array_chunk($scored, 25) as $chunk) {
+        shuffle($chunk);
+        foreach ($chunk as [$w, $help]) {
+            $n = timed_candidates([$w], $ans, $words, TIMED_MAX_CANDS + 1);
             if ($n <= TIMED_MAX_CANDS) {
-                $best = $clues;
+                $best = [$w];
                 break 2;
             }
             if ($n < $bestCount) {
                 $bestCount = $n;
-                $best = $clues;
+                $best = [$w];
+            }
+            if (++$tested >= 300) {
+                break 2;
             }
         }
     }
+    $best ??= [$pool[array_rand($pool)]];
     return array_map(function ($c) use ($answer) {
         $word = implode('', $c);
         return ['word' => $word, 'marks' => evaluate_guess($word, $answer)];
@@ -150,7 +162,7 @@ function timed_guess(array &$run, string $word): ?array
         $points = 0;
         $bonus = 0;
         if ($won) {
-            $points = timed_next_points($run);
+            $points = timed_next_points($run) + (TIMED_TRIES - count($run['rows']));
             $run['streak']++;
             $run['score'] += $points;
             if (count($run['rows']) === 1) {

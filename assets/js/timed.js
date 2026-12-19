@@ -161,7 +161,11 @@
   function render() {
     renderBoard(state.clues, null);
     const tries = $('timedTries');
-    if (tries) tries.hidden = state.rows.length === 0;
+    if (tries) {
+      const left = (state.tries || 3) - state.rows.length;
+      tries.hidden = state.rows.length === 0;
+      tries.textContent = left <= 1 ? WN.t('timed_last_try') : WN.t('timed_tries_left', { n: left });
+    }
     renderCurrentRow();
     renderKeyboard();
     renderLast();
