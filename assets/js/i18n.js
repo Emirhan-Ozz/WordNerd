@@ -259,6 +259,7 @@ const I18N = {
     leaderboard_hint_timed: "Zamanlı modda bir oyunda topladığın en yüksek puan sayılır. Eşitlikte daha az tahmin yapan öne geçer.",
     period_season: "Bu sezon",
     season_upcoming: "{s} sezonu {d} pazartesi başlıyor",
+    season_test: "Test",
     season_now: "Sezon {s} · {a} – {b} · {n} gün kaldı",
     season_hint: "Her sezon 2 hafta sürer ve pazartesi başlar. Sezon sonunda her tabloda ilk 3'e özel, bir daha kazanılamayan bir unvan ve başarım verilir.",
     season_show: "Bu sezonu göster",
@@ -822,6 +823,7 @@ const I18N = {
     leaderboard_hint_timed: "Counts your highest score in a single timed run. Ties go to fewer guesses.",
     period_season: "This season",
     season_upcoming: "Season {s} starts on Monday {d}",
+    season_test: "Test",
     season_now: "Season {s} · {a} – {b} · {n} days left",
     season_hint: "Each season lasts 2 weeks and starts on a Monday. At the end, the top 3 of every board get a unique title that can't be earned again, plus an achievement.",
     season_show: "Show this season",
@@ -1136,7 +1138,7 @@ WN.t = function (key, params) {
   const dict = I18N[WN.uiLang()];
   let text = key in dict ? dict[key] : key;
   const season = !(key in dict) && /^title_s(\d+)_(daily|unlimited|challenge|timed1|timed2)_([123])$/.exec(key);
-  if (season) text = 'S' + season[1] + ' ' + WN.t('board_' + season[2]) + ' ' + dict.season_ranks[season[3] - 1];
+  if (season) text = 'S' + season[1] + (season[1] === '0' ? ' ' + dict.season_test : '') + ' ' + WN.t('board_' + season[2]) + ' ' + dict.season_ranks[season[3] - 1];
   if (typeof text === 'string' && params) {
     for (const p in params) {
       const value = typeof params[p] === 'string' && params[p].startsWith('@t:') ? WN.t(params[p].slice(3)) : params[p];

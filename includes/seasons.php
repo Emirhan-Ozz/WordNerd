@@ -1,6 +1,12 @@
 <?php
 const SEASON_BOARDS = ['daily', 'unlimited', 'challenge', 'timed1', 'timed2'];
 
+/** Short name of a season: S0 is the test season, the rest are S1, S2, ... */
+function season_label(int $i): string
+{
+    return 'S' . $i . ($i === 0 ? ' (Test)' : '');
+}
+
 function season_index(?string $date = null): int
 {
     $day  = new DateTimeImmutable($date ?? date('Y-m-d'));

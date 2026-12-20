@@ -52,9 +52,9 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
         <span class="season-badge">S<?= max(0, $season) ?></span>
         <div>
             <?php if ($season < 0): ?>
-                <b data-i18n="season_upcoming" data-i18n-params="<?= e(json_encode(['s' => 'S0', 'd' => date('d.m.Y', strtotime($seasonFrom))])) ?>">Sezon S0 yakında başlıyor</b>
+                <b data-i18n="season_upcoming" data-i18n-params="<?= e(json_encode(['s' => season_label(0), 'd' => date('d.m.Y', strtotime($seasonFrom))])) ?>">Sezon S0 yakında başlıyor</b>
             <?php else: ?>
-                <b data-i18n="season_now" data-i18n-params="<?= e(json_encode(['s' => 'S' . $season, 'a' => date('d.m', strtotime($seasonFrom)), 'b' => date('d.m.Y', strtotime($seasonTo)), 'n' => (int)((strtotime($seasonTo) - strtotime(date('Y-m-d'))) / 86400) + 1])) ?>">Sezon</b>
+                <b data-i18n="season_now" data-i18n-params="<?= e(json_encode(['s' => season_label($season), 'a' => date('d.m', strtotime($seasonFrom)), 'b' => date('d.m.Y', strtotime($seasonTo)), 'n' => (int)((strtotime($seasonTo) - strtotime(date('Y-m-d'))) / 86400) + 1])) ?>">Sezon</b>
             <?php endif; ?>
             <p class="muted small" data-i18n="season_hint">Her sezon 2 hafta sürer ve pazartesi başlar. Sezon sonunda her tabloda ilk 3'e özel unvan ve başarım verilir.</p>
         </div>
@@ -64,7 +64,7 @@ page_header('nav_leaderboard', 'Liderlik', 'leaderboard.php');
     </div>
     <?php if ($lastResults): ?>
         <div class="season-winners">
-            <b data-i18n="season_last_winners" data-i18n-params="<?= e(json_encode(['s' => 'S' . ($season - 1)])) ?>">Geçen sezonun kazananları</b>
+            <b data-i18n="season_last_winners" data-i18n-params="<?= e(json_encode(['s' => season_label($season - 1)])) ?>">Geçen sezonun kazananları</b>
             <ul>
                 <?php foreach ($lastResults as $board => $names): if (!$names) continue; ?>
                     <li><span data-i18n="board_<?= e($board) ?>"><?= e($board) ?></span>:

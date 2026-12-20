@@ -27,7 +27,7 @@ define('MAX_GUESSES', 6);
 define('CHALLENGE_FORMATS', ['bo1' => 1, 'bo3' => 3, 'bo5' => 5, 'endless' => 0]);
 define('CHALLENGE_SIZES',   [2, 3]);
 
-define('SEASON_START', '2026-12-21');
+define('SEASON_START', '2026-12-28'); // S0 is the test season
 define('SEASON_DAYS',  14);
 define('TIMED_MINUTES', [1, 2]);
 define('HARD_DAILY_BONUS', 3);

@@ -2240,9 +2240,7 @@ body.challenge-mode .timed-chip { display: none; }
 .tools .pop-logout .logout-btn:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .tools .pop-logout .logout-btn [data-i18n="logout"] { display: inline !important; }
 
-/* the settings links sit centred between the two dividers of the gear menu */
-.settings-pop .pop-title-sep, .settings-pop > a.pop-link { text-align: center; }
-.settings-pop > a.pop-link { display: block; }
+
 
 /* "Show result": small, centred between the controls and the board */
 .game-sub:empty { min-height: 0; margin: 6px 0 0; }
@@ -2266,3 +2264,7 @@ body.challenge-mode .timed-chip { display: none; }
 .pp-link[href="profile.php#avatar"]:hover .pp-ico, .pp-link[href="challenges.php"]:hover .pp-ico { animation-name: bi-wiggle; }
 .pp-link[href="profile.php#rewards"]:hover .pp-ico { animation-name: bi-flip; }
 @media (prefers-reduced-motion: reduce) { .pp-ico, #showResultBtn .bi { animation: none !important; } }
+
+/* the "Ayarlar" block sits with equal space under the upper divider and above the lower one */
+.settings-pop .pop-title-sep { padding-top: 11px; }
+.settings-pop .pop-more { margin-top: 2px; }
