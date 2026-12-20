@@ -52,7 +52,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
 <body>
-<div class="theme-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="theme-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <header class="topbar">
     <a class="brand" href="index.php"><?= nerdy_tag('flick', 'brand-nerdy') ?><span class="brand-text">Word<span>Nerd</span></span></a>
 
@@ -162,7 +162,7 @@ function page_footer(array $scripts = []): void
 {
     ?>
 </main>
-<footer class="footer">WordNerd · Made by Emirhan Öz</footer>
+<footer class="footer"><a class="footer-link" href="about.php" title="Hakkında" data-i18n-title="nav_about">WordNerd · Made by Emirhan Öz</a></footer>
 <?php $u = current_user(); if ($u !== null && $u['role'] === 'admin'): ?>
 <nav class="admin-fab" aria-label="Yönetim">
     <div class="admin-fab-menu">

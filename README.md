@@ -28,9 +28,10 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
 - **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
 - **Profil arka planları:** profil kartının arkasında temaya uyumlu 12 hareketli arka plan; 9'u açık, 3'ü (Kutup ışığı, Yıldızlar, Alev) başarımla açılır. Avatar düzenleyiciden seçilir.
+- **Hakkında sayfası:** [about.php](about.php) giriş yapmadan da açılır; her sayfanın altındaki "WordNerd · Made by Emirhan Öz" yazısı buraya götürür. Tanıtım, canlı rakamlar (kelime, oyuncu ve oyun sayısı), nasıl oynanır, modlar, tıklayınca siteyi anında değiştiren tema listesi ([assets/js/about.js](assets/js/about.js)), Nerdy, kullanılan teknolojiler ve geliştirici bölümlerinden oluşur.
 - **Giriş ekranı:** giriş ve kayıt sayfalarında solda site tanıtımı (Hakkında), sağda form durur; telefonda form üstte, tanıtım altta.
 - **Maskot Nerdy:** harf karesi gövdeli, gözlüklü maskot. Blender'da modellendi ve canlandırıldı (`design/nerdy/`: `nerdy.py` model, `anim.py` animasyonlar, `arender.py` kare kare çizim). Sitede 7 animasyon (bekleme, el sallama, düşünme, zıplama, sevinç, üzüntü ve logoda/giriş ekranında yaslanıp göz kırparak rastgele bir harfi havaya atıp yakalama) saniyede 24 karelik şeritler olarak CSS ile oynatılır; gövdesi tema rengine `mask-image` + `mix-blend-mode: multiply` ile boyanır. Logoda, giriş ekranında, oyun tahtasının yanında (yazarken düşünür, doğru harfte zıplar, kazanınca sevinir, kaybedince üzülür) ve sonuç penceresinde görünür. Aksesuarlar Blender dosyasında ayrı koleksiyonlardadır.
-- **Arayüz:** 11 tema (Klasik Koyu ve #590283 morunu temel alan Yıldız Tozu dahil); Klasik ve Klasik Koyu dışındakilerin hareketli sahneleri var (Okyanus'ta üç katmanlı dalgalar, martılar ve tahtanın iki yanında zıplayan balıklar — %2 ihtimalle bir martı balığı kapar; Toprak'ta katmanlı kanyon tepeleri ve düz çöl zemininde yuvarlanan çalılar, Orman'da sallanan çamlar ve uçuşan yapraklar, Granit'te bulut, şimşek ve çisenti, Retro Dalga'da ışık izli araba, Neon'da ışık motoru, Altın paralar ve parıltılar, Yıldız Tozu'nda mor zeminde yavaşça kayan pembe yıldızlar ve hafifçe parıldayan toz), Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm (telefonda üst menü kaydırılabilir tek satır, simgeler logonun yanında).
+- **Arayüz:** 11 tema (Klasik Koyu ve #590283 morunu temel alan Yıldız Tozu dahil); Klasik ve Klasik Koyu dışındakilerin hareketli sahneleri var (Okyanus'ta üç katmanlı dalgalar, martılar ve tahtanın iki yanında zıplayan balıklar — %2 ihtimalle bir martı balığı kapar; Toprak'ta katmanlı kanyon tepeleri ve düz çöl zemininde yuvarlanan çalılar, Orman'da sallanan çamlar ve uçuşan yapraklar, Granit'te bulut, şimşek ve çisenti, Retro Dalga'da ışık izli araba, Neon'da ışık motoru, Altın paralar ve parıltılar, Yıldız Tozu'nda #590283 moru ile pembe arasında yavaşça gidip gelen gökyüzü, 16 kayan pembe yıldız ve hafifçe parıldayan toz), Türkçe/İngilizce dil seçimi, renk körü modu, mobil görünüm (telefonda üst menü kaydırılabilir tek satır, simgeler logonun yanında).
 
 ## Kurulum (XAMPP)
 
@@ -316,7 +317,7 @@ WordNerd/
 ├── guest.php            Misafir girişi (GuestXXXX)
 ├── profile.php          Profil, avatar, ödüller, istatistikler
 ├── leaderboard.php      Liderlik tabloları (günlük, sınırsız, meydan okuma)
-├── about.php            Hakkında sayfası (içerik includes/about.php; giriş ve kayıt ekranında da gösterilir)
+├── about.php            Hakkında sayfası (tanıtım, rakamlar, modlar, temalar, geliştirici); giriş ekranındaki kısa tanıtım includes/about.php
 ├── timed.php            Zamanlı mod (1 ve 2 dakika)
 ├── search.php           @kullanıcı arama
 ├── follow.php           Takip et / takipten çık

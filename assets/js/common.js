@@ -116,6 +116,7 @@
       try { localStorage.setItem('wn_theme', value); } catch (e) {}
     };
     themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
+    WN.themeColors = THEME_COLORS;
 
     const picker = document.createElement('div');
     picker.className = 'theme-picker';
@@ -146,10 +147,11 @@
         item.setAttribute('role', 'option');
         item.setAttribute('aria-selected', opt.value === themeSelect.value ? 'true' : 'false');
         item.innerHTML = swatch(opt.value) + `<span>${label(opt)}</span>`;
-        item.addEventListener('click', () => { close(); setTheme(opt.value); draw(); btn.focus(); });
+        item.addEventListener('click', () => { close(); setTheme(opt.value); draw(); btn.focus(); document.dispatchEvent(new Event('wn:themechange')); });
         menu.appendChild(item);
       });
     };
+    WN.setTheme = value => { setTheme(value); draw(); document.dispatchEvent(new Event('wn:themechange')); };
     const open = () => { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); (menu.querySelector('.active') || menu.firstChild).focus(); };
     const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
     btn.addEventListener('click', () => (menu.hidden ? open() : close()));
