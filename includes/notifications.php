@@ -25,6 +25,28 @@ function notifications_for(string $username): array
     return read_json('notifications.json')[$username] ?? [];
 }
 
+/** Where a notification links to and the parameters of its text. */
+function notification_view(array $n): array
+{
+    $actor = $n['actor'];
+    $href = 'profile.php?u=' . rawurlencode($actor);
+    $params = ['u' => '@' . $actor];
+    if (strpos($n['type'], 'challenge_') === 0) {
+        $href = 'challenge.php?id=' . rawurlencode($n['data']['id']);
+    }
+    if ($n['type'] === 'challenge_invite') {
+        $params['f'] = format_label($n['data']['format']);
+        $params['n'] = $n['data']['size'];
+    } elseif ($n['type'] === 'season_award') {
+        $href = 'profile.php';
+        $params['t'] = '@t:title_' . $n['data']['title'];
+    } elseif ($n['type'] === 'passed') {
+        $href = 'leaderboard.php';
+        $params['p'] = $n['data']['points'];
+    }
+    return [$href, $params];
+}
+
 function unread_count(string $username): int
 {
     return count(array_filter(notifications_for($username), fn($n) => !$n['read']));

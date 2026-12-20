@@ -1,6 +1,7 @@
 const I18N = {
   tr: {
     nav_play: 'Oyna', nav_leaderboard: 'Liderlik', nav_admin: 'Yönetim',
+    notif_more: 'Tümünü gör', settings_intro: 'Hesabınla ilgili her şey burada. Bir bölüme gitmek için listeden seç.', settings_account: 'Hesap', settings_security: 'Güvenlik', settings_danger: 'Tehlikeli bölge',
     nav_chat: 'Sohbet', chat_go_comments: 'Yorumlar 💬', chat_daily: 'Günün kelimesi', chat_general: 'Genel sohbet',
     chat_daily_hint: 'Bugünün kelimesi hakkında konuş. Cevabı yazan mesajlar otomatik olarak spoiler olarak gizlenir.',
     chat_spoiler_title: 'Spoiler uyarısı', chat_spoiler_text: 'Bugünkü kelimeyi henüz bitirmedin. Yorumlarda cevap ya da ipuçları olabilir.',
@@ -552,7 +553,8 @@ const I18N = {
   },
 
   en: {
-    nav_play: 'Play', nav_leaderboard: 'Leaderboard', nav_admin: 'Admin',
+    nav_play: 'Play', nav_leaderboard: 'Leaderboards', nav_admin: 'Admin',
+    notif_more: 'See all', settings_intro: 'Everything about your account. Pick a section from the list to jump to it.', settings_account: 'Account', settings_security: 'Security', settings_danger: 'Danger zone',
     nav_chat: 'Chat', chat_go_comments: 'Comments 💬', chat_daily: "Today's word", chat_general: 'General chat',
     chat_daily_hint: "Talk about today's word. Messages that name the answer are hidden as spoilers automatically.",
     chat_spoiler_title: 'Spoiler warning', chat_spoiler_text: "You haven't finished today's word yet. Comments may contain the answer or hints.",
@@ -589,7 +591,7 @@ const I18N = {
     enter: 'ENTER', share_daily: 'Daily', share_unlimited: 'Unlimited', played: 'Played', win_rate: 'Win %', streak: 'Streak',
     best_streak: 'Best streak', distribution: 'Guess distribution', recent_games: 'Recent games',
     no_games: 'No games yet.', date: 'Date', mode: 'Mode', word: 'Word', result: 'Result',
-    leaderboard_title: 'Leaderboard', player: 'Player', wins: 'Wins', avg_guesses: 'Avg. guesses',
+    leaderboard_title: 'Leaderboards', player: 'Player', wins: 'Wins', avg_guesses: 'Avg. guesses',
     all_langs: 'All languages', lang_tr: 'Turkish', lang_en: 'English', period_all: 'All time', period_week: 'Last 7 days', period_today: 'Today',
 
     admin_title: 'Admin panel', tab_words: 'Words', tab_users: 'Users', tab_scores: 'Scores', answer_count: 'Answer list', valid_count: 'Valid guesses', new_word: 'New word',

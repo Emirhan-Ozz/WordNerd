@@ -187,8 +187,10 @@
   };
   function refreshLangButton() {
     if (!langBtn) return;
-    const next = WN.uiLang() === 'tr' ? 'EN' : 'TR';
-    langBtn.innerHTML = FLAGS[next] + '<span>' + next + '</span>';
+    // the button shows the language the page is in now; clicking switches to the other one
+    const cur = WN.uiLang() === 'tr' ? 'TR' : 'EN';
+    langBtn.innerHTML = FLAGS[cur] + '<span>' + cur + '</span>';
+    langBtn.title = cur === 'TR' ? 'Dil: Türkçe (İngilizceye geç)' : 'Language: English (switch to Turkish)';
   }
   if (langBtn) {
     langBtn.addEventListener('click', () => {

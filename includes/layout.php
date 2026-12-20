@@ -84,7 +84,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="gold" data-i18n="theme_gold">Altın</option>
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tool-label" data-i18n="cb_short">Renk körü</span></button>
-        <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">EN</button>
+        <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">TR</button>
         <?php if ($guest): ?>
             <span class="who guest-who" title="Misafir" data-i18n-title="guest">
                 <?= avatar_tag(avatar_of($user), 30) ?>
@@ -96,17 +96,46 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                 <button class="btn small ghost logout-btn" title="Çıkış" data-i18n-title="logout"><svg class="ico-logout" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="door" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="arrow"><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg> <span data-i18n="logout">Çıkış</span></button>
             </form>
         <?php elseif ($user !== null): ?>
-            <?php $unread = unread_count($user['username']); ?>
-            <a class="icon-btn labeled" href="notifications.php" title="Bildirimler" data-i18n-title="notifications" aria-label="Bildirimler">
-                <span class="bell<?= $unread > 0 ? ' ringing' : '' ?>"><svg class="ico-bell" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.6c0 .9-.4 1.8-1 2.4l-.9 1h15l-.9-1c-.6-.6-1-1.5-1-2.4V8.8A5.6 5.6 0 0 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="clapper" d="M9.8 18.8a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?></span>
-                <span class="tool-label" data-i18n="notifications">Bildirimler</span>
-            </a>
+            <?php $unread = unread_count($user['username']); $recent = array_slice(notifications_for($user['username']), 0, 5); ?>
+            <div class="tool-menu">
+                <a class="icon-btn labeled" href="notifications.php" title="Bildirimler" data-i18n-title="notifications" aria-label="Bildirimler">
+                    <span class="bell<?= $unread > 0 ? ' ringing' : '' ?>"><svg class="ico-bell" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.6c0 .9-.4 1.8-1 2.4l-.9 1h15l-.9-1c-.6-.6-1-1.5-1-2.4V8.8A5.6 5.6 0 0 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="clapper" d="M9.8 18.8a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <?php if ($unread > 0): ?><span class="badge-dot"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?></span>
+                    <span class="tool-label" data-i18n="notifications">Bildirimler</span>
+                </a>
+                <div class="tool-pop notif-pop" role="menu">
+                    <b class="pop-title" data-i18n="notifications">Bildirimler</b>
+                    <?php if (!$recent): ?>
+                        <p class="muted small pop-empty" data-i18n="no_notifications">Henüz bildirim yok.</p>
+                    <?php else: ?>
+                        <?php $actorsPop = []; foreach (users_by_names(array_unique(array_column($recent, 'actor'))) as $au) { $actorsPop[$au['username']] = $au; } ?>
+                        <?php foreach ($recent as $n): [$href, $params] = notification_view($n); ?>
+                            <a class="pop-item<?= $n['read'] ? '' : ' unread' ?>" href="<?= e($href) ?>" role="menuitem">
+                                <?= avatar_tag(avatar_of($actorsPop[$n['actor']] ?? []), 28) ?>
+                                <span class="pop-text"><span data-i18n="notif_<?= e($n['type']) ?>" data-i18n-params="<?= e(json_encode($params, JSON_UNESCAPED_UNICODE)) ?>"><?= e($n['actor']) ?></span>
+                                <small class="muted"><?= e(date('d.m H:i', strtotime($n['at']))) ?></small></span>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                    <a class="pop-more" href="notifications.php" data-i18n="notif_more">Tümünü gör</a>
+                </div>
+            </div>
             <a class="who" href="profile.php" title="Profil" data-i18n-title="nav_profile">
                 <?= avatar_tag(avatar_of($user), 30) ?>
                 <span>@<?= e($user['username']) ?></span>
             </a>
-            <a class="icon-btn labeled settings-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><svg class="ico-gear" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.6A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
+            <div class="tool-menu">
+                <a class="icon-btn labeled settings-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><svg class="ico-gear" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.6A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
+                <div class="tool-pop settings-pop" role="menu">
+                    <b class="pop-title" data-i18n="settings">Ayarlar</b>
+                    <?php if ($user['role'] !== 'admin'): ?><a class="pop-link" href="settings.php#username" role="menuitem" data-i18n="change_username">Kullanıcı adını değiştir</a><?php endif; ?>
+                    <a class="pop-link" href="settings.php#password" role="menuitem" data-i18n="change_password">Şifre değiştir</a>
+                    <a class="pop-link" href="settings.php#recovery" role="menuitem" data-i18n="recovery_title">Kurtarma kodu</a>
+                    <a class="pop-link" href="settings.php#sessions" role="menuitem" data-i18n="sessions_title">Diğer cihazlar</a>
+                    <a class="pop-link" href="profile.php" role="menuitem" data-i18n="edit_avatar">Avatarı düzenle</a>
+                    <?php if ($user['role'] !== 'admin'): ?><a class="pop-link danger" href="settings.php#delete" role="menuitem" data-i18n="delete_account">Hesabı sil</a><?php endif; ?>
+                </div>
+            </div>
             <form method="post" action="logout.php" class="logout-form">
                 <?= csrf_field() ?>
                 <button class="btn small ghost logout-btn" title="Çıkış" data-i18n-title="logout"><svg class="ico-logout" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="door" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="arrow"><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg> <span data-i18n="logout">Çıkış</span></button>

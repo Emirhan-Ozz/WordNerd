@@ -59,10 +59,28 @@ page_header('settings', 'Ayarlar', '');
     <p class="muted" data-i18n="err_demo_fixed">Demo hesabı sabittir; şifresi değiştirilemez ve hesap silinemez.</p>
 </section>
 <?php else: ?>
-
+<div class="settings-layout">
+<aside class="card settings-nav">
+    <h2 data-i18n="settings">Ayarlar</h2>
+    <p class="muted" data-i18n="settings_intro">Hesabınla ilgili her şey burada. Bir bölüme gitmek için listeden seç.</p>
+    <nav>
+        <small data-i18n="settings_account">Hesap</small>
+        <?php if (!$isAdmin): ?><a href="#username">👤 <span data-i18n="change_username">Kullanıcı adını değiştir</span></a><?php endif; ?>
+        <a href="profile.php">🎨 <span data-i18n="edit_avatar">Avatarı düzenle</span></a>
+        <small data-i18n="settings_security">Güvenlik</small>
+        <a href="#password">🔑 <span data-i18n="change_password">Şifre değiştir</span></a>
+        <a href="#recovery">🛟 <span data-i18n="recovery_title">Kurtarma kodu</span></a>
+        <a href="#sessions">💻 <span data-i18n="sessions_title">Diğer cihazlar</span></a>
+        <?php if (!$isAdmin): ?>
+            <small data-i18n="settings_danger">Tehlikeli bölge</small>
+            <a class="danger" href="#delete">🗑️ <span data-i18n="delete_account">Hesabı sil</span></a>
+        <?php endif; ?>
+    </nav>
+</aside>
+<div class="settings-grid">
 <?php if (!$isAdmin): ?>
-<section class="card auth">
-    <h2 data-i18n="change_username">Kullanıcı adını değiştir</h2>
+<section id="username" class="card">
+    <h2><span class="s-ico" aria-hidden="true">👤</span><span data-i18n="change_username">Kullanıcı adını değiştir</span></h2>
     <p class="muted small"><span data-i18n="current_username">Şu anki kullanıcı adın</span>: <b>@<?= e($me['username']) ?></b></p>
     <form method="post" class="form">
         <?= csrf_field() ?>
@@ -77,8 +95,8 @@ page_header('settings', 'Ayarlar', '');
 </section>
 <?php endif; ?>
 
-<section class="card auth">
-    <h2 data-i18n="change_password">Şifre değiştir</h2>
+<section id="password" class="card">
+    <h2><span class="s-ico" aria-hidden="true">🔑</span><span data-i18n="change_password">Şifre değiştir</span></h2>
     <form method="post" class="form">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="password">
@@ -92,8 +110,8 @@ page_header('settings', 'Ayarlar', '');
     </form>
 </section>
 
-<section class="card auth">
-    <h2 data-i18n="recovery_title">Kurtarma kodu</h2>
+<section id="recovery" class="card">
+    <h2><span class="s-ico" aria-hidden="true">🛟</span><span data-i18n="recovery_title">Kurtarma kodu</span></h2>
     <p class="muted" data-i18n="recovery_hint">Şifreni unutursan "Şifremi unuttum" sayfasında bu kodla yeni şifre belirlersin. Yeni kod oluşturunca eski kod geçersiz olur.</p>
     <form method="post" class="form">
         <?= csrf_field() ?>
@@ -104,8 +122,8 @@ page_header('settings', 'Ayarlar', '');
     </form>
 </section>
 
-<section class="card auth">
-    <h2 data-i18n="sessions_title">Diğer cihazlar</h2>
+<section id="sessions" class="card">
+    <h2><span class="s-ico" aria-hidden="true">💻</span><span data-i18n="sessions_title">Diğer cihazlar</span></h2>
     <p class="muted" data-i18n="sessions_hint">Hesabın başka bir telefonda veya bilgisayarda açık kaldıysa oradan çıkış yaptırır. Bu cihazda girişin açık kalır. Şifreni değiştirdiğinde de diğer cihazlardan otomatik çıkış yapılır.</p>
     <form method="post" class="form">
         <?= csrf_field() ?>
@@ -115,12 +133,12 @@ page_header('settings', 'Ayarlar', '');
 </section>
 
 <?php if ($isAdmin): ?>
-<section class="card auth">
+<section class="card wide">
     <p class="muted" data-i18n="admin_settings_hint">Yönetici hesabının adı değiştirilemez ve hesap silinemez. Şifresini buradan değiştirebilirsin.</p>
 </section>
 <?php else: ?>
-<section class="card auth danger-zone">
-    <h2 data-i18n="delete_account">Hesabı sil</h2>
+<section id="delete" class="card wide danger-zone">
+    <h2><span class="s-ico" aria-hidden="true">🗑️</span><span data-i18n="delete_account">Hesabı sil</span></h2>
     <p class="muted" data-i18n="delete_account_hint">Hesabın, skorların, takiplerin, bildirimlerin ve meydan okumaların kalıcı olarak silinir.</p>
     <form method="post" class="form" onsubmit="return confirm(WN.t('confirm_delete_account'))">
         <?= csrf_field() ?>
@@ -131,5 +149,7 @@ page_header('settings', 'Ayarlar', '');
     </form>
 </section>
 <?php endif; ?>
+</div>
+</div>
 <?php endif; ?>
 <?php page_footer(); ?>

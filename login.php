@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $error = login_user($username, post_text('password'), $adminMode);
         if ($error === null) {
-            header('Location: ' . ($adminMode && $next === 'index.php' ? 'admin.php' : landing_page($next)));
+            header('Location: ' . landing_page($next));
             exit;
         }
     }
