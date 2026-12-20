@@ -210,7 +210,7 @@
 
   // touch screens have no hover: the first tap on the gear opens its menu instead of leaving the page
   const noHover = window.matchMedia('(hover: none)');
-  document.querySelectorAll('.tool-menu > .settings-btn').forEach(gear => {
+  document.querySelectorAll('.tool-menu > .settings-btn, .tool-menu > .who').forEach(gear => {
     const menu = gear.parentElement;
     gear.addEventListener('click', e => {
       if (!noHover.matches) return;

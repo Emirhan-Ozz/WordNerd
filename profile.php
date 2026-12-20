@@ -175,7 +175,7 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
 </section>
 <?php endif; ?>
 
-<section class="card">
+<section class="card" id="challenges">
     <div class="card-head">
         <h2 data-i18n="challenges">Meydan okumalar</h2>
         <?php if ($isMe): ?><a class="btn small" href="challenges.php" data-i18n="see_all">tümünü gör</a><?php endif; ?>
@@ -193,7 +193,7 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     </p>
 </section>
 
-<section class="card">
+<section class="card" id="rewards">
     <h2 data-i18n="rewards">Ödüller</h2>
     <?php if (season_titles_of($user)): ?>
         <p class="muted small" data-i18n="season_titles_label">Sezon unvanları</p>
@@ -236,7 +236,7 @@ page_header('nav_profile', 'Profil', $isMe ? 'profile.php' : '');
     </div>
 </section>
 
-<section class="card">
+<section class="card" id="stats">
     <div class="card-head">
         <nav class="tabs">
             <a href="?<?= $qs ?>tab=daily" class="<?= $tab === 'daily' ? 'active' : '' ?>" data-i18n="mode_daily">Günlük</a>

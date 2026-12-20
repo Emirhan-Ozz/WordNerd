@@ -2239,3 +2239,30 @@ body.challenge-mode .timed-chip { display: none; }
 }
 .tools .pop-logout .logout-btn:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .tools .pop-logout .logout-btn [data-i18n="logout"] { display: inline !important; }
+
+/* the settings links sit centred between the two dividers of the gear menu */
+.settings-pop .pop-title-sep, .settings-pop > a.pop-link { text-align: center; }
+.settings-pop > a.pop-link { display: block; }
+
+/* "Show result": small, centred between the controls and the board */
+.game-sub:empty { min-height: 0; margin: 6px 0 0; }
+.result-link { display: flex; justify-content: center; margin: 10px 0 14px; }
+.result-link:has(> [hidden]) { display: none; }
+#showResultBtn { min-height: 32px; padding: 4px 14px; font-size: .85rem; border-radius: 999px; gap: 6px; display: inline-flex; align-items: center; }
+#showResultBtn .bi { display: inline-block; animation: bi-float 3.2s ease-in-out infinite; }
+#showResultBtn:hover .bi { animation: bi-hop .6s ease both; }
+
+/* ---------- Profile menu on the avatar ---------- */
+.profile-pop { width: 250px; }
+.pp-head { display: flex; align-items: center; gap: 10px; padding: 6px 8px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.pp-head > div { display: flex; flex-direction: column; min-width: 0; }
+.pp-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-link { display: flex; align-items: center; gap: 10px; }
+.pp-ico { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-size: 1rem; background: color-mix(in srgb, var(--accent) 12%, transparent); animation: bi-float 3.4s ease-in-out infinite; }
+.pp-link:nth-of-type(2) .pp-ico { animation-delay: -.5s; } .pp-link:nth-of-type(3) .pp-ico { animation-delay: -1s; }
+.pp-link:nth-of-type(4) .pp-ico { animation-delay: -1.5s; } .pp-link:nth-of-type(5) .pp-ico { animation-delay: -2s; }
+.pp-link:nth-of-type(6) .pp-ico { animation-delay: -2.5s; } .pp-link:nth-of-type(7) .pp-ico { animation-delay: -3s; }
+.pp-link:hover .pp-ico, .pp-link:focus-visible .pp-ico { animation: bi-hop .6s ease both; background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.pp-link[href="profile.php#avatar"]:hover .pp-ico, .pp-link[href="challenges.php"]:hover .pp-ico { animation-name: bi-wiggle; }
+.pp-link[href="profile.php#rewards"]:hover .pp-ico { animation-name: bi-flip; }
+@media (prefers-reduced-motion: reduce) { .pp-ico, #showResultBtn .bi { animation: none !important; } }

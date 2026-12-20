@@ -8,6 +8,11 @@
     editor.hidden = false;
     editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  // profile.php#avatar (from the profile menu) opens the editor straight away
+  if (location.hash === '#avatar') {
+    editor.hidden = false;
+    setTimeout(() => editor.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
   document.getElementById('cancelAvatarBtn').addEventListener('click', () => {
     form.reset();
     update();

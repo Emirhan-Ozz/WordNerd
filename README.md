@@ -28,6 +28,7 @@ Türkçe ve İngilizce kelime tahmin oyunu. Amaç, 5 harfli gizli kelimeyi 6 den
 - **Canlı arama:** kullanıcı aramasında ve yönetim panelindeki kelime aramasında harf yazdıkça öneriler daralır (örneğin `bre` → BREAD, BREAK).
 - **Uygunsuz kelime engeli:** küfür ve hakaret içeren kelimeler tahmin olarak, kullanıcı adında, kelime defterinde ve kelime listesinde kabul edilmez (`includes/banned.php`).
 - **Profil arka planları:** profil kartının arkasında temaya uyumlu 12 hareketli arka plan; 9'u açık, 3'ü (Kutup ışığı, Yıldızlar, Alev) başarımla açılır. Avatar düzenleyiciden seçilir.
+- **Profil menüsü:** avatarın üzerine gelince (telefonda dokununca) puanınla birlikte Profilim, Avatarı düzenle, Ödüller, İstatistiklerim, Meydan okumalar, Kelime defteri ve Takipçilerim bağlantıları hareketli emojileriyle açılır; `profile.php#avatar` avatar düzenleyiciyi doğrudan açar.
 - **Sohbet penceresi:** her sayfanın sol altında "💬 Sohbet" düğmesi durur; tıklayınca küçük bir sohbet penceresi açılır (Genel sohbet / Günün kelimesi TR / EN seçilebilir), mesajlar yalnızca pencere açıkken sorgulanır. Pencerenin köşesindeki düğme tam sohbet sayfasını açar; üst menüde ayrıca Sohbet bağlantısı yoktur. Sayfa ve pencere aynı kodu kullanır (`WN.chat(root)`, `chat_ui()`).
 - **Zamanlı mod düğmesi:** oyun ekranında Zor mod'un yanında "⏱️ Zamanlı" olarak durur, üst menüde yer almaz.
 - **Sonuç penceresi:** düğmeler iki sütunlu düzenli bir ızgarada, her birinin hareketli bir emojisi var (kopyalayınca ✅ olur).

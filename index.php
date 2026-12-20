@@ -34,7 +34,7 @@ page_header('nav_play', 'Oyna', 'index.php');
 
 <p class="game-sub" id="gameSub"></p>
 <p class="prev-word" id="prevWord" hidden></p>
-<p class="result-link"><button type="button" class="btn small" id="showResultBtn" data-i18n="show_result" hidden>Sonucu gör</button></p>
+<p class="result-link"><button type="button" class="btn small" id="showResultBtn" hidden><span class="bi" aria-hidden="true">📊</span><span data-i18n="show_result">Sonucu gör</span></button></p>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

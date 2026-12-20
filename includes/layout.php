@@ -122,10 +122,25 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                     <a class="pop-more" href="notifications.php" data-i18n="notif_more">Tümünü gör</a>
                 </div>
             </div>
-            <a class="who" href="profile.php" title="Profil" data-i18n-title="nav_profile">
-                <?= avatar_tag(avatar_of($user), 30) ?>
-                <span>@<?= e($user['username']) ?></span>
-            </a>
+            <div class="tool-menu">
+                <a class="who" href="profile.php" title="Profil" data-i18n-title="nav_profile">
+                    <?= avatar_tag(avatar_of($user), 30) ?>
+                    <span>@<?= e($user['username']) ?></span>
+                </a>
+                <div class="tool-pop profile-pop" role="menu">
+                    <div class="pp-head">
+                        <?= avatar_tag(avatar_of($user), 40) ?>
+                        <div><b>@<?= e($user['username']) ?></b><small class="muted"><?= daily_points($user['username']) ?> <span data-i18n="points">puan</span></small></div>
+                    </div>
+                    <a class="pop-link pp-link" href="profile.php" role="menuitem"><span class="pp-ico" aria-hidden="true">👤</span><span data-i18n="pm_profile">Profilim</span></a>
+                    <a class="pop-link pp-link" href="profile.php#avatar" role="menuitem"><span class="pp-ico" aria-hidden="true">🎨</span><span data-i18n="edit_avatar">Avatarı düzenle</span></a>
+                    <a class="pop-link pp-link" href="profile.php#rewards" role="menuitem"><span class="pp-ico" aria-hidden="true">🏆</span><span data-i18n="rewards">Ödüller</span></a>
+                    <a class="pop-link pp-link" href="profile.php#stats" role="menuitem"><span class="pp-ico" aria-hidden="true">📊</span><span data-i18n="pm_stats">İstatistiklerim</span></a>
+                    <a class="pop-link pp-link" href="challenges.php" role="menuitem"><span class="pp-ico" aria-hidden="true">⚔️</span><span data-i18n="challenges">Meydan okumalar</span></a>
+                    <a class="pop-link pp-link" href="notebook.php" role="menuitem"><span class="pp-ico" aria-hidden="true">📒</span><span data-i18n="nav_notebook">Kelime defteri</span></a>
+                    <a class="pop-link pp-link" href="follows.php" role="menuitem"><span class="pp-ico" aria-hidden="true">👥</span><span data-i18n="pm_follows">Takipçilerim</span></a>
+                </div>
+            </div>
             <div class="tool-menu">
                 <a class="icon-btn labeled settings-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><svg class="ico-gear" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.6A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
                 <div class="tool-pop settings-pop" role="menu">
