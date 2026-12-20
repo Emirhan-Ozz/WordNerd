@@ -1,7 +1,7 @@
 const I18N = {
   tr: {
     nav_play: 'Oyna', nav_leaderboard: 'Liderlik', nav_admin: 'Yönetim',
-    notif_more: 'Tümünü gör', settings_intro: 'Hesabınla ilgili her şey burada. Bir bölüme gitmek için listeden seç.', settings_account: 'Hesap', settings_security: 'Güvenlik', settings_danger: 'Tehlikeli bölge',
+    notif_more: 'Tümünü gör', prefs_title: 'Tercihler', settings_all: 'Tüm ayarlar', settings_intro: 'Hesabınla ilgili her şey burada. Bir bölüme gitmek için listeden seç.', settings_account: 'Hesap', settings_security: 'Güvenlik', settings_danger: 'Tehlikeli bölge',
     ab_kicker: 'Türkçe + İngilizce kelime oyunu', ab_lead: 'Her gün yeni bir kelime, arkadaşlarınla canlı düellolar, zamana karşı yarış ve oynadıkça büyüyen bir kelime defteri. Hepsi tek bir sitede, iki dilde.',
     ab_play: 'Hemen oyna', ab_n_tr: 'Türkçe cevap kelimesi', ab_n_en: 'İngilizce cevap kelimesi', ab_n_players: 'kayıtlı oyuncu', ab_n_games: 'oynanmış oyun',
     ab_how_title: 'Nasıl oynanır?', ab_step1_t: 'Bir kelime yaz', ab_step1: "5 harfli, gerçek bir kelime gir ve Enter'a bas. 6 hakkın var.",
@@ -564,7 +564,7 @@ const I18N = {
 
   en: {
     nav_play: 'Play', nav_leaderboard: 'Leaderboards', nav_admin: 'Admin',
-    notif_more: 'See all', settings_intro: 'Everything about your account. Pick a section from the list to jump to it.', settings_account: 'Account', settings_security: 'Security', settings_danger: 'Danger zone',
+    notif_more: 'See all', prefs_title: 'Preferences', settings_all: 'All settings', settings_intro: 'Everything about your account. Pick a section from the list to jump to it.', settings_account: 'Account', settings_security: 'Security', settings_danger: 'Danger zone',
     ab_kicker: 'A Turkish + English word game', ab_lead: 'A new word every day, live duels with friends, races against the clock and a word notebook that grows as you play. All on one site, in two languages.',
     ab_play: 'Play now', ab_n_tr: 'Turkish answer words', ab_n_en: 'English answer words', ab_n_players: 'registered players', ab_n_games: 'games played',
     ab_how_title: 'How to play', ab_step1_t: 'Type a word', ab_step1: 'Enter a real 5-letter word and press Enter. You have 6 tries.',

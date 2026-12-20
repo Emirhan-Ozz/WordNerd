@@ -208,6 +208,18 @@
   WN.applyI18n();
   refreshLangButton();
 
+  // touch screens have no hover: the first tap on the gear opens its menu instead of leaving the page
+  const noHover = window.matchMedia('(hover: none)');
+  document.querySelectorAll('.tool-menu > .settings-btn').forEach(gear => {
+    const menu = gear.parentElement;
+    gear.addEventListener('click', e => {
+      if (!noHover.matches) return;
+      e.preventDefault();
+      menu.classList.toggle('open');
+    });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('open'); });
+  });
+
   const idle = parseInt(document.documentElement.dataset.idle || '0', 10);
   if (idle > 0) {
     let last = Date.now();

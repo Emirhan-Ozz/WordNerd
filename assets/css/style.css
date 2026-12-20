@@ -1929,8 +1929,8 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
     .topbar .brand-nerdy { width: 32px; }
     .tools .btn.small, .tools .icon-btn, .tools .who { height: 34px; min-height: 34px; }
     .tools .icon-btn, .tools .logout-btn { width: 34px; }
-    #uiLangBtn { padding: 0 7px; }
-    #uiLangBtn span { display: none; }
+    .tools > #uiLangBtn { padding: 0 7px; }
+    .tools > #uiLangBtn span { display: none; }
 }
 @media (max-width: 480px) {
     #resultDialog .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1949,7 +1949,19 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
 }
 /* an invisible bridge so the pointer can travel from the button into the menu */
 .tool-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
-.settings-pop { width: 230px; }
+.settings-pop { width: 250px; }
+.tool-menu.open > .tool-pop { opacity: 1; visibility: visible; transform: none; transition: opacity .16s ease, transform .16s ease; }
+.pop-title-sep { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.pop-pref { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 10px; border-radius: 8px; font-size: .9rem; }
+.pop-pref > span { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+.pop-pref > span svg { color: var(--muted); }
+.pop-pref .lang-btn { height: 30px; min-height: 30px; padding: 0 10px; }
+/* on/off switch for colour-blind mode */
+.pref-switch { position: relative; flex: none; width: 42px; height: 24px; padding: 0; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); transition: background .2s, border-color .2s; }
+.pref-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.pref-switch[aria-pressed="true"]::after { transform: translateX(18px); background: #fff; }
+.pref-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) {
     .tool-menu:hover > .tool-pop, .tool-menu:focus-within > .tool-pop {
         opacity: 1; visibility: visible; transform: none; transition: opacity .16s ease, transform .16s ease;

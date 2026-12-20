@@ -84,8 +84,11 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="gold" data-i18n="theme_gold">Altın</option>
             <option value="stardust" data-i18n="theme_stardust">Yıldız Tozu</option>
         </select>
+        <?php $prefsInMenu = $user !== null && !$guest; ?>
+        <?php if (!$prefsInMenu): ?>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tool-label" data-i18n="cb_short">Renk körü</span></button>
         <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">TR</button>
+        <?php endif; ?>
         <?php if ($guest): ?>
             <span class="who guest-who" title="Misafir" data-i18n-title="guest">
                 <?= avatar_tag(avatar_of($user), 30) ?>
@@ -128,13 +131,23 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <div class="tool-menu">
                 <a class="icon-btn labeled settings-btn" href="settings.php" title="Ayarlar" data-i18n-title="settings" aria-label="Ayarlar"><svg class="ico-gear" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.6A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="tool-label" data-i18n="settings">Ayarlar</span></a>
                 <div class="tool-pop settings-pop" role="menu">
-                    <b class="pop-title" data-i18n="settings">Ayarlar</b>
+                    <b class="pop-title" data-i18n="prefs_title">Tercihler</b>
+                    <div class="pop-pref">
+                        <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> <span data-i18n="cb_short">Renk körü</span></span>
+                        <button id="colorblindBtn" class="pref-switch" type="button" role="switch" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"></button>
+                    </div>
+                    <div class="pop-pref">
+                        <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> <span data-i18n="ui_language">Arayüz dili</span></span>
+                        <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">TR</button>
+                    </div>
+                    <b class="pop-title pop-title-sep" data-i18n="settings">Ayarlar</b>
                     <?php if ($user['role'] !== 'admin'): ?><a class="pop-link" href="settings.php#username" role="menuitem" data-i18n="change_username">Kullanıcı adını değiştir</a><?php endif; ?>
                     <a class="pop-link" href="settings.php#password" role="menuitem" data-i18n="change_password">Şifre değiştir</a>
                     <a class="pop-link" href="settings.php#recovery" role="menuitem" data-i18n="recovery_title">Kurtarma kodu</a>
                     <a class="pop-link" href="settings.php#sessions" role="menuitem" data-i18n="sessions_title">Diğer cihazlar</a>
                     <a class="pop-link" href="profile.php" role="menuitem" data-i18n="edit_avatar">Avatarı düzenle</a>
                     <?php if ($user['role'] !== 'admin'): ?><a class="pop-link danger" href="settings.php#delete" role="menuitem" data-i18n="delete_account">Hesabı sil</a><?php endif; ?>
+                    <a class="pop-more" href="settings.php" data-i18n="settings_all">Tüm ayarlar</a>
                 </div>
             </div>
             <form method="post" action="logout.php" class="logout-form">
