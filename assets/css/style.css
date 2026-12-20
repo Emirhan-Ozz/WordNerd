@@ -1985,18 +1985,21 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
 /* the sky slowly breathes between #590283 purple and pink */
 [data-theme="stardust"] body::before {
     content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+    /* mirrored left and right: the same purple glow and pink light on both sides */
     background:
-        radial-gradient(ellipse 55% 45% at 80% 15%, rgba(255, 111, 181, .32), transparent 70%),
-        radial-gradient(ellipse 60% 50% at 15% 85%, rgba(89, 2, 131, .85), transparent 72%),
-        radial-gradient(ellipse 50% 40% at 30% 20%, rgba(89, 2, 131, .7), transparent 70%),
-        radial-gradient(ellipse 45% 40% at 85% 80%, rgba(214, 51, 140, .28), transparent 70%),
-        linear-gradient(160deg, #2a0640, #14051f 55%, #0b0312);
-    animation: sd-drift 26s ease-in-out infinite alternate, sd-hue 18s ease-in-out infinite alternate;
+        radial-gradient(ellipse 42% 48% at 22% 22%, rgba(89, 2, 131, .9), transparent 70%),
+        radial-gradient(ellipse 42% 48% at 78% 22%, rgba(89, 2, 131, .9), transparent 70%),
+        radial-gradient(ellipse 38% 40% at 18% 82%, rgba(214, 51, 140, .26), transparent 70%),
+        radial-gradient(ellipse 38% 40% at 82% 82%, rgba(214, 51, 140, .26), transparent 70%),
+        radial-gradient(ellipse 30% 30% at 50% 8%, rgba(255, 111, 181, .14), transparent 70%),
+        linear-gradient(180deg, #2a0640, #14051f 55%, #0b0312);
+    animation: sd-breathe 22s ease-in-out infinite alternate, sd-hue 18s ease-in-out infinite alternate;
 }
-@keyframes sd-drift {
-    0%   { transform: translate(0, 0) scale(1); }
-    50%  { transform: translate(-6%, 4%) scale(1.08); }
-    100% { transform: translate(5%, -3%) scale(1.04); }
+/* symmetric breathing (no sideways drift, so both sides stay alike) */
+@keyframes sd-breathe {
+    0%   { transform: scale(1); opacity: .9; }
+    50%  { transform: scale(1.1) translateY(2%); opacity: 1; }
+    100% { transform: scale(1.04) translateY(-2%); opacity: .95; }
 }
 /* hue shift: purple (#590283) warms toward magenta-pink and back */
 @keyframes sd-hue {
@@ -2024,22 +2027,31 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
     opacity: .55; filter: drop-shadow(0 0 6px rgba(255, 111, 181, .45));
     animation: star-shoot 11s linear infinite;
 }
-[data-theme="stardust"] .theme-fx i:nth-child(1)  { top: 78%;  animation-duration: 12s; animation-delay: -1s; }
-[data-theme="stardust"] .theme-fx i:nth-child(2)  { top: 104%; animation-duration: 15s; animation-delay: -6s; width: 300px; opacity: .45; }
-[data-theme="stardust"] .theme-fx i:nth-child(3)  { top: 60%;  animation-duration: 10s; animation-delay: -3s; width: 180px; scale: .8; }
-[data-theme="stardust"] .theme-fx i:nth-child(4)  { top: 122%; animation-duration: 14s; animation-delay: -10s; }
-[data-theme="stardust"] .theme-fx i:nth-child(5)  { top: 42%;  animation-duration: 13s; animation-delay: -8s; width: 160px; scale: .65; opacity: .42; }
-[data-theme="stardust"] .theme-fx i:nth-child(6)  { top: 92%;  animation-duration: 17s; animation-delay: -13s; width: 280px; scale: 1.15; opacity: .4; }
-[data-theme="stardust"] .theme-fx i:nth-child(7)  { top: 140%; animation-duration: 12.5s; animation-delay: -4.5s; scale: .9; }
-[data-theme="stardust"] .theme-fx i:nth-child(8)  { top: 70%;  animation-duration: 16s; animation-delay: -11.5s; width: 200px; scale: .7; opacity: .45; }
-[data-theme="stardust"] .theme-fx i:nth-child(9)  { top: 115%; animation-duration: 19s; animation-delay: -2s; width: 140px; scale: .55; opacity: .38; }
-[data-theme="stardust"] .theme-fx i:nth-child(10) { top: 52%;  animation-duration: 18s; animation-delay: -15s; width: 150px; scale: .6; opacity: .36; }
-[data-theme="stardust"] .theme-fx i:nth-child(11) { top: 86%;  animation-duration: 13.5s; animation-delay: -7s; width: 220px; scale: .85; opacity: .45; }
-[data-theme="stardust"] .theme-fx i:nth-child(12) { top: 130%; animation-duration: 15.5s; animation-delay: -12s; width: 260px; opacity: .4; }
-[data-theme="stardust"] .theme-fx i:nth-child(13) { top: 64%;  animation-duration: 11.5s; animation-delay: -9.5s; width: 170px; scale: .7; opacity: .42; }
-[data-theme="stardust"] .theme-fx i:nth-child(14) { top: 110%; animation-duration: 14.5s; animation-delay: -0.5s; width: 190px; scale: .75; opacity: .38; }
-[data-theme="stardust"] .theme-fx i:nth-child(15) { top: 48%;  animation-duration: 20s; animation-delay: -5.5s; width: 130px; scale: .5; opacity: .34; }
-[data-theme="stardust"] .theme-fx i:nth-child(16) { top: 150%; animation-duration: 16.5s; animation-delay: -14s; width: 240px; scale: 1.05; opacity: .36; }
+[data-theme="stardust"] .theme-fx i:nth-child(1)  { top: 78%;  animation-duration: 9.0s; animation-delay: -1s; }
+[data-theme="stardust"] .theme-fx i:nth-child(2)  { top: 104%; animation-duration: 11.2s; animation-delay: -6s; width: 300px; opacity: .45; }
+[data-theme="stardust"] .theme-fx i:nth-child(3)  { top: 60%;  animation-duration: 7.5s; animation-delay: -3s; width: 180px; scale: .8; }
+[data-theme="stardust"] .theme-fx i:nth-child(4)  { top: 122%; animation-duration: 10.5s; animation-delay: -10s; }
+[data-theme="stardust"] .theme-fx i:nth-child(5)  { top: 42%;  animation-duration: 9.8s; animation-delay: -8s; width: 160px; scale: .65; opacity: .42; }
+[data-theme="stardust"] .theme-fx i:nth-child(6)  { top: 92%;  animation-duration: 12.8s; animation-delay: -13s; width: 280px; scale: 1.15; opacity: .4; }
+[data-theme="stardust"] .theme-fx i:nth-child(7)  { top: 140%; animation-duration: 9.4s; animation-delay: -4.5s; scale: .9; }
+[data-theme="stardust"] .theme-fx i:nth-child(8)  { top: 70%;  animation-duration: 12.0s; animation-delay: -11.5s; width: 200px; scale: .7; opacity: .45; }
+[data-theme="stardust"] .theme-fx i:nth-child(9)  { top: 115%; animation-duration: 14.2s; animation-delay: -2s; width: 140px; scale: .55; opacity: .38; }
+[data-theme="stardust"] .theme-fx i:nth-child(10) { top: 52%;  animation-duration: 13.5s; animation-delay: -15s; width: 150px; scale: .6; opacity: .36; }
+[data-theme="stardust"] .theme-fx i:nth-child(11) { top: 86%;  animation-duration: 10.1s; animation-delay: -7s; width: 220px; scale: .85; opacity: .45; }
+[data-theme="stardust"] .theme-fx i:nth-child(12) { top: 130%; animation-duration: 11.6s; animation-delay: -12s; width: 260px; opacity: .4; }
+[data-theme="stardust"] .theme-fx i:nth-child(13) { top: 64%;  animation-duration: 8.6s; animation-delay: -9.5s; width: 170px; scale: .7; opacity: .42; }
+[data-theme="stardust"] .theme-fx i:nth-child(14) { top: 110%; animation-duration: 10.9s; animation-delay: -0.5s; width: 190px; scale: .75; opacity: .38; }
+[data-theme="stardust"] .theme-fx i:nth-child(15) { top: 48%;  animation-duration: 15.0s; animation-delay: -5.5s; width: 130px; scale: .5; opacity: .34; }
+[data-theme="stardust"] .theme-fx i:nth-child(16) { top: 150%; animation-duration: 12.4s; animation-delay: -14s; width: 240px; scale: 1.05; opacity: .36; }
+/* quicker streaks: short flashes that cross the screen in a few seconds */
+[data-theme="stardust"] .theme-fx i:nth-child(17) { top: 72%;  animation-duration: 5.5s; animation-delay: -2s;   width: 320px; scale: .8; opacity: .5; }
+[data-theme="stardust"] .theme-fx i:nth-child(18) { top: 118%; animation-duration: 6.5s; animation-delay: -4.5s; width: 360px; opacity: .45; }
+[data-theme="stardust"] .theme-fx i:nth-child(19) { top: 56%;  animation-duration: 7s;   animation-delay: -1s;   width: 280px; scale: .7; opacity: .42; }
+[data-theme="stardust"] .theme-fx i:nth-child(20) { top: 96%;  animation-duration: 6s;   animation-delay: -5.2s; width: 300px; scale: .9; opacity: .48; }
+[data-theme="stardust"] .theme-fx i:nth-child(21) { top: 136%; animation-duration: 8s;   animation-delay: -3.3s; width: 340px; opacity: .4; }
+[data-theme="stardust"] .theme-fx i:nth-child(22) { top: 82%;  animation-duration: 9s;   animation-delay: -6.6s; width: 210px; scale: .65; opacity: .4; }
+[data-theme="stardust"] .theme-fx i:nth-child(23) { top: 44%;  animation-duration: 8.5s; animation-delay: -0.4s; width: 180px; scale: .55; opacity: .36; }
+[data-theme="stardust"] .theme-fx i:nth-child(24) { top: 126%; animation-duration: 7.5s; animation-delay: -7.1s; width: 260px; scale: .85; opacity: .44; }
 @keyframes star-shoot {
     from { transform: rotate(-30deg) translateX(-35vw); }
     to   { transform: rotate(-30deg) translateX(max(160vw, 160vh)); }
