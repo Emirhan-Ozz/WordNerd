@@ -1670,8 +1670,8 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
 .nerdy i {
     /* the body colour flows slowly through the theme's palette, like the animated themes */
     background:
-        linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--accent) 55%, #fff) 48%, transparent 66%) 0 0 / 300% 100% no-repeat,
-        linear-gradient(160deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--present)), color-mix(in srgb, var(--accent) 65%, var(--correct)), var(--accent)) 0 0 / 100% 300%;
+        linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--nerdy-b) 50%, #fff) 48%, transparent 66%) 0 0 / 300% 100% no-repeat,
+        linear-gradient(160deg, var(--nerdy-a), var(--nerdy-b), var(--nerdy-a), var(--nerdy-b)) 0 0 / 100% 300%;
     mix-blend-mode: multiply;
     -webkit-mask-source-type: luminance; mask-mode: luminance;
     -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
@@ -1680,10 +1680,22 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
 }
 @keyframes nerdy-sheen { 0% { background-position: 130% 0, 0 0; } 60%, 100% { background-position: -130% 0, 0 0; } }
 @keyframes nerdy-hue {
-    0% { filter: hue-rotate(-14deg) saturate(1); }
-    50% { filter: hue-rotate(10deg) saturate(1.15); }
-    100% { filter: hue-rotate(22deg) saturate(1.05); }
+    0% { filter: hue-rotate(-5deg) saturate(1); }
+    100% { filter: hue-rotate(6deg) saturate(1.1); }
 }
+/* Nerdy's body colours: two tones per theme, picked to sit well on that theme's background */
+:root { --nerdy-a: var(--accent); --nerdy-b: var(--accent); }
+[data-theme="classic"]      { --nerdy-a: #5fae58; --nerdy-b: #93cf7b; }
+[data-theme="classic-dark"] { --nerdy-a: #5aa653; --nerdy-b: #8fcf6f; }
+[data-theme="aqua"]         { --nerdy-a: #16c4b2; --nerdy-b: #4cb6ea; }
+[data-theme="neon"]         { --nerdy-a: #ff2bd6; --nerdy-b: #9d5cff; }
+[data-theme="granite"]      { --nerdy-a: #6f9cc2; --nerdy-b: #9cc0d8; }
+[data-theme="chill"]        { --nerdy-a: #de7650; --nerdy-b: #efa761; }
+[data-theme="ruby"]         { --nerdy-a: #e8254f; --nerdy-b: #ff6b86; }
+[data-theme="forest"]       { --nerdy-a: #3fae60; --nerdy-b: #8ccb5c; }
+[data-theme="retro"]        { --nerdy-a: #ff4fa3; --nerdy-b: #a96bff; }
+[data-theme="gold"]         { --nerdy-a: #f2b705; --nerdy-b: #ffd84d; }
+[data-theme="stardust"]     { --nerdy-a: #b23fd8; --nerdy-b: #ff72b8; }
 .nerdy::after {
     content: ""; position: absolute; z-index: -1; left: 28%; right: 28%; bottom: 1%; height: 7%;
     border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent);
