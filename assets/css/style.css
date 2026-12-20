@@ -1932,12 +1932,7 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
     .tools > #uiLangBtn { padding: 0 7px; }
     .tools > #uiLangBtn span { display: none; }
 }
-@media (max-width: 480px) {
-    #resultDialog .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    #resultDialog .dialog-actions > * { width: 100%; margin: 0; justify-content: center; text-align: center; }
-    #resultDialog .dialog-actions > [hidden] { display: none; }
-    #resultDialog .dialog-actions > #shareBtn, #resultDialog .dialog-actions > #nextRoundBtn, #resultDialog .dialog-actions > #closeDialogBtn { grid-column: 1 / -1; }
-}
+
 
 /* ---------- Hover menus on the bell and the gear ---------- */
 .tool-menu { position: relative; display: inline-flex; }
@@ -2152,3 +2147,95 @@ html:not([data-theme="stardust"]) .theme-fx i:nth-child(n+11) { display: none !i
     .ab-board .tile { width: 38px; height: 38px; font-size: 1.15rem; }
     .ab-nerdy-card { flex-direction: column; text-align: center; }
 }
+
+/* ---------- Result dialog buttons: an even grid with lively emoji ---------- */
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.result-actions > [hidden] { display: none !important; }
+.result-actions > .btn { width: 100%; margin: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.result-actions > .wide { grid-column: 1 / -1; }
+.result-actions .bi { display: inline-block; font-size: 1.1em; line-height: 1; animation: bi-float 3.2s ease-in-out infinite; }
+.result-actions > .btn:nth-child(2) .bi { animation-delay: -.4s; } .result-actions > .btn:nth-child(3) .bi { animation-delay: -.8s; }
+.result-actions > .btn:nth-child(4) .bi { animation-delay: -1.2s; } .result-actions > .btn:nth-child(5) .bi { animation-delay: -1.6s; }
+.result-actions > .btn:nth-child(6) .bi { animation-delay: -2s; } .result-actions > .btn:nth-child(7) .bi { animation-delay: -2.4s; }
+.result-actions > .btn:nth-child(8) .bi { animation-delay: -2.8s; }
+@keyframes bi-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-4deg); } }
+/* each button's emoji does its own little move on hover */
+.result-actions > .btn:hover .bi, .result-actions > .btn:focus-visible .bi { animation: bi-hop .6s ease both; }
+#shareBtn:hover .bi { animation-name: bi-wiggle; }
+#cardBtn:hover .bi { animation-name: bi-flip; }
+#newGameBtn:hover .bi { animation-name: bi-spin; }
+#commentsLink:hover .bi { animation-name: bi-wiggle; }
+#closeDialogBtn:hover .bi { animation-name: bi-spin; }
+#shareBtn.done .bi { animation: bi-hop .6s ease both; }
+@keyframes bi-hop { 0% { transform: none; } 40% { transform: translateY(-6px) scale(1.2); } 70% { transform: translateY(1px) scale(.95); } 100% { transform: none; } }
+@keyframes bi-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-16deg) scale(1.15); } 50% { transform: rotate(12deg) scale(1.15); } 75% { transform: rotate(-6deg); } }
+@keyframes bi-flip { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@keyframes bi-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .result-actions .bi, .result-actions > .btn:hover .bi { animation: none !important; } }
+
+/* ---------- Corner chat window (bottom left) ---------- */
+.chat-widget { position: fixed; left: 18px; bottom: 18px; z-index: 55; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.cw-launch {
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--accent); color: var(--on-accent, #fff);
+    font: inherit; font-weight: 700; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform .15s;
+}
+.cw-launch:hover { transform: translateY(-2px); }
+.cw-bubble { font-size: 1.2rem; display: inline-block; animation: cw-nudge 4s ease-in-out infinite; }
+@keyframes cw-nudge { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-14deg) scale(1.1); } 95% { transform: rotate(10deg) scale(1.1); } }
+.chat-widget.open .cw-launch .cw-label { display: none; }
+.chat-widget.open .cw-launch { padding: 0 12px; }
+.cw-panel {
+    display: none; flex-direction: column; width: min(360px, calc(100vw - 36px)); height: min(500px, calc(100vh - 110px));
+    background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .35);
+}
+.chat-widget.open .cw-panel { display: flex; animation: cw-in .18s ease both; }
+@keyframes cw-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.cw-head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.cw-head select { flex: 1; min-width: 0; height: 32px; font-size: .88rem; font-weight: 600; padding: 0 8px; }
+.cw-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 0; background: none; color: var(--muted); cursor: pointer; text-decoration: none; font-size: .95rem; }
+.cw-icon:hover { background: var(--surface); color: var(--accent); }
+.cw-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px; }
+.cw-body .chat-wrap { flex: 1; min-height: 0; display: flex; }
+.cw-body .chat-list { height: auto; min-height: 0; flex: 1; padding: 8px 6px; gap: 8px; border-radius: 10px; }
+.cw-body .chat-msg { max-width: 94%; gap: 6px; }
+.cw-body .chat-av .avatar { width: 26px !important; height: 26px !important; }
+.cw-body .chat-bubble { padding: 5px 9px 7px; font-size: .9rem; }
+.cw-body .chat-gif { max-width: 180px; max-height: 150px; }
+.cw-body .chat-form { margin-top: 8px; gap: 6px; }
+.cw-body .chat-row { flex-wrap: wrap; gap: 6px; }
+.cw-body .chat-row textarea { order: -1; flex-basis: 100%; min-height: 38px; padding: 8px 10px; }
+.cw-body .chat-row .btn { min-height: 34px; }
+.cw-body .chat-row [data-el="send"] { margin-left: auto; }
+.cw-body .chat-spoiler { min-height: 34px; }
+.cw-body .chat-gate-box { padding: 12px; }
+.cw-body .gif-results { grid-template-columns: repeat(3, 1fr); max-height: 150px; }
+@media (max-width: 760px) {
+    .chat-widget { left: 10px; bottom: 10px; }
+    .cw-launch { height: 40px; }
+    .cw-launch .cw-label { display: none; }
+    .cw-launch { padding: 0 11px; }
+    .cw-panel { width: calc(100vw - 20px); height: min(70vh, 520px); }
+}
+@media print { .chat-widget { display: none; } }
+
+/* ---------- Timed mode chip next to hard mode ---------- */
+.timed-chip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 10px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
+    font-weight: 600; text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.timed-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tc-ico { display: inline-block; font-size: 1.05rem; }
+.timed-chip:hover .tc-ico { animation: bi-wiggle .6s ease both; }
+body.challenge-mode .timed-chip { display: none; }
+
+/* ---------- Log out at the bottom of the gear menu ---------- */
+.pop-logout { margin: 4px 0 0; padding-top: 4px; border-top: 1px solid var(--border); }
+.tools .pop-logout .logout-btn {
+    width: 100%; height: auto; min-height: 0; display: flex; align-items: center; gap: 8px; justify-content: flex-start;
+    border: 0; background: none; cursor: pointer; font: inherit; font-size: .9rem; color: var(--danger); padding: 8px 10px;
+}
+.tools .pop-logout .logout-btn:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.tools .pop-logout .logout-btn [data-i18n="logout"] { display: inline !important; }

@@ -1,18 +1,19 @@
 // Daily-word comments and general chat: polling list, spoilers, GIFs.
+// WN.chat(root) runs one chat inside `root` (the chat page or the corner window).
 (function () {
-  const root = document.getElementById('chat');
-  if (!root) return;
-  const $ = id => document.getElementById(id);
-  const room = root.dataset.room, lang = root.dataset.lang, giphy = root.dataset.giphy;
-  const list = $('chatList'), gate = $('chatGate'), form = $('chatForm'), text = $('chatText');
-  const note = $('chatNote'), sendBtn = $('chatSend'), spoilerBox = $('chatSpoiler');
+  WN.chat = function (root) {
+  const $ = name => root.querySelector('[data-el="' + name + '"]');
+  let room = root.dataset.room, lang = root.dataset.lang;
+  const giphy = root.dataset.giphy || '';
+  const list = $('list'), gate = $('gate'), form = $('form'), text = $('text');
+  const note = $('note'), sendBtn = $('send'), spoilerBox = $('spoiler');
   const gifBtn = $('gifBtn'), gifPanel = $('gifPanel'), gifInput = $('gifInput'), gifResults = $('gifResults');
   const gifPreview = $('gifPreview'), gifPreviewImg = $('gifPreviewImg');
   const csrf = document.querySelector('meta[name="csrf"]').content;
-  const revealKey = 'wn_chat_reveal_' + lang + '_' + new Date().toISOString().slice(0, 10);
+  const revealKey = () => 'wn_chat_reveal_' + lang + '_' + new Date().toISOString().slice(0, 10);
 
-  let last = 0, gif = '', busy = false, timer = null, canPost = true, solved = true;
-  const seen = new Set();
+  let last = 0, gif = '', busy = false, timer = null, canPost = true, solved = true, running = false;
+  let seen = new Set();
 
   const query = extra => 'api/sohbet.php?' + new URLSearchParams(Object.assign({ room, lang }, extra));
 
@@ -82,7 +83,7 @@
   }
 
   function applyGate() {
-    const reveal = (() => { try { return sessionStorage.getItem(revealKey) === '1'; } catch (e) { return false; } })();
+    const reveal = (() => { try { return sessionStorage.getItem(revealKey()) === '1'; } catch (e) { return false; } })();
     const hidden = room === 'daily' && !solved && !reveal;
     gate.hidden = !hidden;
     list.classList.toggle('gated', hidden);
@@ -100,6 +101,7 @@
 
   async function poll() {
     clearTimeout(timer);
+    if (!running) return;
     try {
       const r = await fetch(query({ after: last }), { cache: 'no-store', credentials: 'same-origin' });
       const data = await r.json();
@@ -113,9 +115,9 @@
         setNote();
       }
     } catch (e) { /* try again on the next tick */ }
-    timer = setTimeout(poll, document.hidden ? 15000 : 4000);
+    if (running) timer = setTimeout(poll, document.hidden ? 15000 : 4000);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && running) poll(); });
 
   async function post(body) {
     const r = await fetch('api/sohbet.php', {
@@ -177,8 +179,8 @@
   function autosize() { text.style.height = 'auto'; text.style.height = Math.min(text.scrollHeight, 140) + 'px'; }
   text.addEventListener('input', autosize);
 
-  $('chatReveal').addEventListener('click', () => {
-    try { sessionStorage.setItem(revealKey, '1'); } catch (e) {}
+  $('reveal').addEventListener('click', () => {
+    try { sessionStorage.setItem(revealKey(), '1'); } catch (e) {}
     applyGate();
     list.scrollTop = list.scrollHeight;
   });
@@ -252,5 +254,52 @@
     setNote();
   });
 
-  poll();
+  return {
+    start() { if (!running) { running = true; poll(); } },
+    stop() { running = false; clearTimeout(timer); },
+    setRoom(r, l) {
+      room = r; lang = l; root.dataset.room = r; root.dataset.lang = l;
+      last = 0; seen = new Set(); list.innerHTML = '';
+      if (running) poll();
+    },
+  };
+  };
+
+  // the full chat page starts at once
+  const page = document.getElementById('chat');
+  if (page) WN.chat(page).start();
+
+  // corner window: opens on demand, polls only while open
+  const widget = document.getElementById('chatWidget');
+  if (widget) {
+    const ui = widget.querySelector('.chat-ui');
+    const chat = WN.chat(ui);
+    const roomSel = widget.querySelector('[data-el="room"]');
+    const expand = widget.querySelector('.cw-expand');
+    const syncExpand = () => {
+      const [r, l] = roomSel.value.split(':');
+      expand.href = 'sohbet.php?room=' + r + (l ? '&lang=' + l : '');
+    };
+    const setOpen = open => {
+      widget.classList.toggle('open', open);
+      widget.querySelector('.cw-launch').setAttribute('aria-expanded', String(open));
+      try { sessionStorage.setItem('wn_cw_open', open ? '1' : '0'); } catch (e) {}
+      if (open) { chat.start(); setTimeout(() => ui.querySelector('[data-el="list"]').scrollTop = 1e6, 50); } else chat.stop();
+    };
+    widget.querySelector('.cw-launch').addEventListener('click', () => setOpen(!widget.classList.contains('open')));
+    widget.querySelector('.cw-close').addEventListener('click', () => setOpen(false));
+    roomSel.addEventListener('change', () => {
+      const [r, l] = roomSel.value.split(':');
+      chat.setRoom(r, l || 'tr');
+      syncExpand();
+      try { sessionStorage.setItem('wn_cw_room', roomSel.value); } catch (e) {}
+    });
+    try {
+      const saved = sessionStorage.getItem('wn_cw_room');
+      if (saved && [...roomSel.options].some(o => o.value === saved)) { roomSel.value = saved; const [r, l] = saved.split(':'); chat.setRoom(r, l || 'tr'); }
+    } catch (e) {}
+    syncExpand();
+    try { if (sessionStorage.getItem('wn_cw_open') === '1') setOpen(true); } catch (e) {}
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && widget.classList.contains('open')) setOpen(false); });
+  }
 })();

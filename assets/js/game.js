@@ -594,8 +594,10 @@
 
   function setNoteButton(textKey, disabled) {
     if (!noteBtn) return;
-    noteBtn.dataset.i18n = textKey;
-    noteBtn.textContent = WN.t(textKey);
+    const label = noteBtn.querySelector('.bl');
+    label.dataset.i18n = textKey;
+    label.textContent = WN.t(textKey);
+    noteBtn.querySelector('.bi').textContent = textKey === 'note_add_btn' ? '📒' : (disabled ? '✅' : '📒');
     noteBtn.disabled = disabled;
   }
 
@@ -665,10 +667,12 @@
       document.execCommand('copy');
       ta.remove();
     }
-    const btn = $('shareBtn');
-    btn.textContent = WN.t('copied');
+    const btn = $('shareBtn'), label = btn.querySelector('.bl'), icon = btn.querySelector('.bi');
+    label.textContent = WN.t('copied');
+    icon.textContent = '✅';
+    btn.classList.add('done');
     clearTimeout(copy.timer);
-    copy.timer = setTimeout(() => { btn.textContent = WN.t('share'); }, 1800);
+    copy.timer = setTimeout(() => { label.textContent = WN.t('share'); icon.textContent = '📋'; btn.classList.remove('done'); }, 1800);
   }
 
   $('shareBtn').addEventListener('click', () => copy(shareText()));

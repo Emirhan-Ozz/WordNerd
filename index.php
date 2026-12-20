@@ -29,6 +29,7 @@ page_header('nav_play', 'Oyna', 'index.php');
             <span class="tip-locked" data-i18n="hard_locked">Zor mod sadece ilk tahminden önce değiştirilebilir.</span>
         </div>
     </div>
+    <a class="timed-chip" href="timed.php" title="1 ve 2 dakikalık zamanlı mod" data-i18n-title="timed_chip_title"><span class="tc-ico" aria-hidden="true">⏱️</span><span data-i18n="nav_timed">Zamanlı</span></a>
 </section>
 
 <p class="game-sub" id="gameSub"></p>
@@ -78,18 +79,18 @@ page_header('nav_play', 'Oyna', 'index.php');
     </div>
     <div class="definition" id="definitionBox" aria-live="polite"></div>
     <pre id="shareText" class="share-text"></pre>
-    <div class="dialog-actions">
-        <button type="button" class="btn primary" id="shareBtn" data-i18n="share">Sonucu kopyala</button>
-        <button type="button" class="btn" id="cardBtn" data-i18n="share_card">Kartı paylaş</button>
-        <button type="button" class="btn" id="newGameBtn" data-i18n="new_game">Yeni oyun</button>
-        <button type="button" class="btn primary" id="nextRoundBtn" hidden data-i18n="next_round">Sonraki tur</button>
-        <a class="btn" id="seriesLink" href="#" hidden data-i18n="back_to_series">Seriye dön</a>
-        <a class="btn" id="commentsLink" href="sohbet.php" hidden data-i18n="chat_go_comments">Yorumlar</a>
+    <div class="dialog-actions result-actions">
+        <button type="button" class="btn primary wide" id="shareBtn"><span class="bi" aria-hidden="true">📋</span><span class="bl" data-i18n="share">Sonucu kopyala</span></button>
+        <button type="button" class="btn primary wide" id="nextRoundBtn" hidden><span class="bi" aria-hidden="true">▶️</span><span class="bl" data-i18n="next_round">Sonraki tur</span></button>
+        <button type="button" class="btn" id="cardBtn"><span class="bi" aria-hidden="true">🖼️</span><span class="bl" data-i18n="share_card">Kartı paylaş</span></button>
+        <button type="button" class="btn" id="newGameBtn"><span class="bi" aria-hidden="true">🔄</span><span class="bl" data-i18n="new_game">Yeni oyun</span></button>
+        <a class="btn" id="seriesLink" href="#" hidden><span class="bi" aria-hidden="true">🏁</span><span class="bl" data-i18n="back_to_series">Seriye dön</span></a>
+        <a class="btn" id="commentsLink" href="sohbet.php" hidden><span class="bi" aria-hidden="true">💬</span><span class="bl" data-i18n="chat_comments">Yorumlar</span></a>
         <?php if (!is_guest($user)): ?>
-            <button type="button" class="btn" id="noteBtn" data-i18n="note_add_btn">Deftere ekle</button>
-            <a class="btn ghost" href="profile.php" data-i18n="nav_profile">Profil</a>
+            <button type="button" class="btn" id="noteBtn"><span class="bi" aria-hidden="true">📒</span><span class="bl" data-i18n="note_add_btn">Deftere ekle</span></button>
+            <a class="btn" href="profile.php"><span class="bi" aria-hidden="true">👤</span><span class="bl" data-i18n="nav_profile">Profil</span></a>
         <?php endif; ?>
-        <button type="button" class="btn ghost" id="closeDialogBtn" data-i18n="close">Kapat</button>
+        <button type="button" class="btn ghost wide" id="closeDialogBtn"><span class="bi" aria-hidden="true">✖️</span><span class="bl" data-i18n="close">Kapat</span></button>
     </div>
 </dialog>
 <?php page_footer(['assets/js/challenge.js', 'assets/js/game.js']); ?>

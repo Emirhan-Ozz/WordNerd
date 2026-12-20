@@ -134,3 +134,73 @@ function chat_remove_user(string $username): void
     }
     write_json(CHAT_FILE, $data);
 }
+
+/** The chat body: message list, spoiler gate and the write form (used by the chat page and the corner window). */
+function chat_ui(): void
+{
+    ?>
+    <div class="chat-wrap">
+        <div class="chat-list" data-el="list" aria-live="polite"></div>
+        <div class="chat-gate" data-el="gate" hidden>
+            <div class="chat-gate-box">
+                <b data-i18n="chat_spoiler_title">Spoiler uyarısı</b>
+                <p data-i18n="chat_spoiler_text">Bugünkü kelimeyi henüz bitirmedin. Yorumlarda cevap ya da ipuçları olabilir.</p>
+                <div class="chat-gate-actions">
+                    <a class="btn primary" href="index.php" data-i18n="chat_play_first">Önce oyna</a>
+                    <button type="button" class="btn" data-el="reveal" data-i18n="chat_show_anyway">Yine de göster</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form class="chat-form" data-el="form" autocomplete="off">
+        <p class="chat-note muted small" data-el="note" hidden></p>
+        <div class="chat-gif-preview" data-el="gifPreview" hidden>
+            <img alt="GIF" data-el="gifPreviewImg">
+            <button type="button" class="btn small ghost" data-el="gifClear" aria-label="GIF'i kaldır">✕</button>
+        </div>
+        <div class="chat-gif-panel" data-el="gifPanel" hidden>
+            <input type="text" data-el="gifInput" placeholder="Giphy / Tenor GIF linki yapıştır" data-i18n-placeholder="chat_gif_placeholder">
+            <div class="gif-results" data-el="gifResults"></div>
+            <p class="muted small" data-el="gifHelp" data-i18n="chat_gif_help">giphy.com veya tenor.com'da bir GIF'e sağ tıklayıp "Resim adresini kopyala" de, buraya yapıştır.</p>
+        </div>
+        <div class="chat-row">
+            <button type="button" class="btn small chat-gif-btn" data-el="gifBtn" aria-expanded="false">GIF</button>
+            <textarea data-el="text" rows="1" maxlength="<?= CHAT_MAX_LEN ?>" placeholder="Mesaj yaz…" data-i18n-placeholder="chat_placeholder"></textarea>
+            <label class="chat-spoiler" title="Spoiler olarak gizle" data-i18n-title="chat_spoiler_label">
+                <input type="checkbox" data-el="spoiler"> <span data-i18n="chat_spoiler_short">Spoiler</span>
+            </label>
+            <button class="btn primary" data-el="send" data-i18n="chat_send">Gönder</button>
+        </div>
+    </form>
+    <?php
+}
+
+/** Small chat window in the bottom-left corner of every page. */
+function chat_widget(array $user): void
+{
+    $giphy = defined('GIPHY_KEY') ? (string)GIPHY_KEY : '';
+    ?>
+<aside class="chat-widget" id="chatWidget" aria-label="Sohbet">
+    <div class="cw-panel" role="dialog" aria-label="Sohbet">
+        <div class="cw-head">
+            <select data-el="room" aria-label="Oda" data-i18n-title="chat_room">
+                <option value="general" data-i18n="chat_general">Genel sohbet</option>
+                <option value="daily:tr" data-i18n="chat_daily_tr">Günün kelimesi (TR)</option>
+                <option value="daily:en" data-i18n="chat_daily_en">Günün kelimesi (EN)</option>
+            </select>
+            <a class="cw-icon cw-expand" href="sohbet.php?room=general" title="Sohbet sayfasında aç" data-i18n-title="chat_open_page" aria-label="Sohbet sayfasında aç">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button type="button" class="cw-icon cw-close" title="Kapat" data-i18n-title="close" aria-label="Kapat">✕</button>
+        </div>
+        <div class="chat-ui cw-body" data-room="general" data-lang="tr" data-giphy="<?= e($giphy) ?>">
+            <?php chat_ui(); ?>
+        </div>
+    </div>
+    <button type="button" class="cw-launch" aria-expanded="false" title="Sohbet" data-i18n-title="nav_chat">
+        <span class="cw-bubble" aria-hidden="true">💬</span><span class="cw-label" data-i18n="nav_chat">Sohbet</span>
+    </button>
+</aside>
+    <?php
+}

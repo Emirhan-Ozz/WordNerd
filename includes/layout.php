@@ -19,9 +19,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
         'index.php'      => ['nav_play', 'Oyna'],
         'challenges.php' => ['nav_challenges', 'Meydan oku'],
     ];
-    $nav['timed.php'] = ['nav_timed', 'Zamanlı'];
     $nav['leaderboard.php'] = ['nav_leaderboard', 'Liderlik'];
-    $nav['sohbet.php'] = ['nav_chat', 'Sohbet'];
     ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="classic"<?= $user !== null && !$guest ? ' data-idle="' . IDLE_TIMEOUT . '"' : '' ?>>
@@ -148,12 +146,12 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
                     <a class="pop-link" href="profile.php" role="menuitem" data-i18n="edit_avatar">Avatarı düzenle</a>
                     <?php if ($user['role'] !== 'admin'): ?><a class="pop-link danger" href="settings.php#delete" role="menuitem" data-i18n="delete_account">Hesabı sil</a><?php endif; ?>
                     <a class="pop-more" href="settings.php" data-i18n="settings_all">Tüm ayarlar</a>
+                    <form method="post" action="logout.php" class="pop-logout">
+                        <?= csrf_field() ?>
+                        <button class="pop-link logout-btn" role="menuitem"><svg class="ico-logout" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="door" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="arrow"><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg> <span data-i18n="logout">Çıkış</span></button>
+                    </form>
                 </div>
             </div>
-            <form method="post" action="logout.php" class="logout-form">
-                <?= csrf_field() ?>
-                <button class="btn small ghost logout-btn" title="Çıkış" data-i18n-title="logout"><svg class="ico-logout" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="door" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="arrow"><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg> <span data-i18n="logout">Çıkış</span></button>
-            </form>
         <?php endif; ?>
     </div>
 </header>
@@ -175,6 +173,7 @@ function page_footer(array $scripts = []): void
 {
     ?>
 </main>
+<?php $cwUser = current_user(); if ($cwUser !== null && basename($_SERVER['SCRIPT_NAME']) !== 'sohbet.php') { chat_widget($cwUser); } ?>
 <footer class="footer"><a class="footer-link" href="about.php" title="Hakkında" data-i18n-title="nav_about">WordNerd · Made by Emirhan Öz</a></footer>
 <?php $u = current_user(); if ($u !== null && $u['role'] === 'admin'): ?>
 <nav class="admin-fab" aria-label="Yönetim">
@@ -188,7 +187,7 @@ function page_footer(array $scripts = []): void
     <a class="admin-fab-btn" href="admin.php" title="Yönetim paneli" data-i18n-title="admin_title"><span aria-hidden="true">🛠️</span> <span data-i18n="nav_admin">Yönetim</span></a>
 </nav>
 <?php endif; ?>
-<?php foreach (array_merge(['assets/js/i18n.js', 'assets/js/common.js', 'assets/js/avatar.js', 'assets/js/suggest.js', 'assets/js/themefx.js'], $scripts) as $src): ?>
+<?php foreach (array_unique(array_merge(['assets/js/i18n.js', 'assets/js/common.js', 'assets/js/avatar.js', 'assets/js/suggest.js', 'assets/js/themefx.js'], $scripts, $cwUser !== null ? ['assets/js/sohbet.js'] : [])) as $src): ?>
 <script src="<?= e(asset_url($src)) ?>"></script>
 <?php endforeach; ?>
 </body>
