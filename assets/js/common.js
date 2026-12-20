@@ -101,6 +101,7 @@
     forest:  ['#13291d', '#3daf62', '#dcb446'],
     retro:   ['#120b2a', '#ff4fa3', '#1fcfc0'],
     gold:    ['#17130b', '#f5c518', '#46b06a'],
+    stardust: ['#590283', '#ff6fb5', '#36b98a'],
   };
   const swatch = theme => '<span class="theme-swatch" aria-hidden="true">' +
     (THEME_COLORS[theme] || THEME_COLORS.classic).map(c => `<i style="background:${c}"></i>`).join('') + '</span>';

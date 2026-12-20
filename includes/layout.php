@@ -82,6 +82,7 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
             <option value="forest" data-i18n="theme_forest">Orman</option>
             <option value="retro" data-i18n="theme_retro">Retro Dalga</option>
             <option value="gold" data-i18n="theme_gold">Altın</option>
+            <option value="stardust" data-i18n="theme_stardust">Yıldız Tozu</option>
         </select>
         <button id="colorblindBtn" class="btn small" type="button" aria-pressed="false" title="Renk körü modu" data-i18n-title="colorblind_mode" aria-label="Renk körü modu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tool-label" data-i18n="cb_short">Renk körü</span></button>
         <button id="uiLangBtn" class="btn small lang-btn" type="button" title="Arayüz dili" data-i18n-title="ui_language">TR</button>
