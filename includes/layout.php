@@ -172,6 +172,13 @@ function page_header(string $titleKey, string $titleTr, string $active = ''): vo
 </header>
 <main class="page">
 <h1 class="sr-only" data-i18n="<?= e($titleKey) ?>"><?= e($titleTr) ?></h1>
+<div class="migrate-banner" role="status">
+    <span class="mb-ico" aria-hidden="true">⚠️</span>
+    <div class="mb-text">
+        <strong class="mb-title" data-i18n="migrate_title">WordNerd yeni sürüme taşınıyor</strong>
+        <p class="mb-body" data-i18n="migrate_body">Hesabın ve 22 Aralık'a kadarki skorların yeni siteye aktarılacak. Bu tarihten sonra oynanan oyunlar, skorlar, meydan okumalar, sohbet mesajları ve açılan yeni hesaplar yeni sürüme TAŞINMAYACAK.</p>
+    </div>
+</div>
     <?php
     if (isset($_SESSION['flash'])) {
         [$key, $type] = $_SESSION['flash'];

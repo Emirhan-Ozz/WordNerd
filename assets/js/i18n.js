@@ -1,5 +1,8 @@
 const I18N = {
   tr: {
+    migrate_title: "WordNerd yeni sürüme taşınıyor",
+    migrate_body: "Hesabın ve 22 Aralık'a kadarki skorların yeni siteye aktarılacak. Bu tarihten sonra oynanan oyunlar, skorlar, meydan okumalar, sohbet mesajları ve açılan yeni hesaplar yeni sürüme TAŞINMAYACAK.",
+    migrate_register: "Şu an açılan yeni hesaplar yeni sürüme taşınmayacak. Yeni site açılınca orada tekrar kayıt olman gerekecek.",
     nav_play: 'Oyna', nav_leaderboard: 'Liderlik', nav_admin: 'Yönetim',
     notif_more: 'Tümünü gör', pm_profile: 'Profilim', pm_stats: 'İstatistiklerim', pm_follows: 'Takipçilerim', prefs_title: 'Tercihler', settings_all: 'Tüm ayarlar', settings_intro: 'Hesabınla ilgili her şey burada. Bir bölüme gitmek için listeden seç.', settings_account: 'Hesap', settings_security: 'Güvenlik', settings_danger: 'Tehlikeli bölge',
     ab_kicker: 'Türkçe + İngilizce kelime oyunu', ab_lead: 'Her gün yeni bir kelime, arkadaşlarınla canlı düellolar, zamana karşı yarış ve oynadıkça büyüyen bir kelime defteri. Hepsi tek bir sitede, iki dilde.',
@@ -564,6 +567,9 @@ const I18N = {
   },
 
   en: {
+    migrate_title: "WordNerd is moving to a new version",
+    migrate_body: "Your account and your scores up to December 22 will be carried over. Games, scores, challenges, chat messages and new accounts created after that date will NOT be moved to the new version.",
+    migrate_register: "Accounts created now will not be moved to the new version. You will need to sign up again once the new site opens.",
     nav_play: 'Play', nav_leaderboard: 'Leaderboards', nav_admin: 'Admin',
     notif_more: 'See all', pm_profile: 'My profile', pm_stats: 'My stats', pm_follows: 'My followers', prefs_title: 'Preferences', settings_all: 'All settings', settings_intro: 'Everything about your account. Pick a section from the list to jump to it.', settings_account: 'Account', settings_security: 'Security', settings_danger: 'Danger zone',
     ab_kicker: 'A Turkish + English word game', ab_lead: 'A new word every day, live duels with friends, races against the clock and a word notebook that grows as you play. All on one site, in two languages.',

@@ -2268,3 +2268,27 @@ body.challenge-mode .timed-chip { display: none; }
 /* the "Ayarlar" block sits with equal space under the upper divider and above the lower one */
 .settings-pop .pop-title-sep { padding-top: 11px; }
 .settings-pop .pop-more { margin-top: 2px; }
+
+/* Geçiş uyarısı (Supabase sürümüne taşınma) */
+.migrate-banner {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin: 0 auto 18px; max-width: 980px; padding: 16px 20px;
+    border: 3px solid var(--present); border-radius: 14px;
+    background: color-mix(in srgb, var(--present) 16%, var(--surface));
+    color: var(--text); box-shadow: var(--shadow);
+}
+.migrate-banner .mb-ico { font-size: 2rem; line-height: 1; }
+.migrate-banner .mb-title { display: block; font-size: 1.45rem; font-weight: 800; margin-bottom: 4px; }
+.migrate-banner .mb-body { margin: 0; font-size: 1.12rem; line-height: 1.45; font-weight: 600; }
+.migrate-note {
+    margin: 0 0 14px; padding: 12px 14px; border-radius: 10px;
+    border: 2px solid var(--danger); color: var(--text);
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+    font-size: 1.08rem; font-weight: 700; line-height: 1.4;
+}
+@media (max-width: 520px) {
+    .migrate-banner { padding: 12px 14px; gap: 10px; margin-bottom: 12px; }
+    .migrate-banner .mb-ico { font-size: 1.6rem; }
+    .migrate-banner .mb-title { font-size: 1.2rem; }
+    .migrate-banner .mb-body { font-size: 1rem; }
+}

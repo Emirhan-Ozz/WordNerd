@@ -35,6 +35,7 @@ page_header('register_title', 'Kayıt ol');
 </section>
 <section class="card auth">
     <h2 data-i18n="register_title">Kayıt ol</h2>
+    <p class="migrate-note" data-i18n="migrate_register">Şu an açılan yeni hesaplar yeni sürüme taşınmayacak. Yeni site açılınca orada tekrar kayıt olman gerekecek.</p>
     <?= alert_box($error) ?>
     <?php if (isset($_GET['guest'])): ?>
         <?= alert_box('msg_guest_only', 'success') ?>
